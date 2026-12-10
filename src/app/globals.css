@@ -1,26 +1,221 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-void: #06050a;
+  --bg-surface: #0e0b18;
+  --bg-card: rgba(20, 15, 34, 0.74);
+  --accent-primary: #c084fc;
+  --accent-secondary: #7c3aed;
+  --accent-soft: #e9d5ff;
+  --accent-glow: rgba(192, 132, 252, 0.28);
+  --border-subtle: rgba(192, 132, 252, 0.16);
+  --border-strong: rgba(192, 132, 252, 0.36);
+  --text-primary: #f5f3ff;
+  --text-muted: rgba(245, 243, 255, 0.64);
+}
+
+[data-theme="amethyst"] {
+  --accent-primary: #a855f7;
+  --accent-secondary: #6d28d9;
+  --accent-soft: #ddd6fe;
+  --accent-glow: rgba(168, 85, 247, 0.3);
+}
+
+[data-theme="orchid"] {
+  --accent-primary: #e879f9;
+  --accent-secondary: #9333ea;
+  --accent-soft: #f5d0fe;
+  --accent-glow: rgba(232, 121, 249, 0.28);
+}
+
+[data-theme="ultraviolet"] {
+  --accent-primary: #8b5cf6;
+  --accent-secondary: #4c1d95;
+  --accent-soft: #ede9fe;
+  --accent-glow: rgba(139, 92, 246, 0.3);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), monospace;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #06050a;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(192, 132, 252, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(192, 132, 252, 0.5);
+}
+
+/* Marquee animation for Tech Stack & Offcanvas Menu */
+@keyframes marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 18s linear infinite;
+}
+
+.animate-marquee-fast {
+  display: flex;
+  width: max-content;
+  animation: marquee 9s linear infinite;
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+@keyframes blink-cursor {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.animate-blink-underscore {
+  animation: blink-cursor 1.1s steps(2, start) infinite;
+}
+
+/* Luxury purple ambient grid */
+.hx-grid-bg {
+  background-image: linear-gradient(
+      to right,
+      rgba(192, 132, 252, 0.06) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(192, 132, 252, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Floating-label input polish */
+.hx-field {
+  position: relative;
+}
+.hx-input {
+  width: 100%;
+  background: rgba(14, 11, 24, 0.7);
+  border: 1px solid rgba(192, 132, 252, 0.2);
+  border-radius: 14px;
+  padding: 22px 18px 10px;
+  color: #f5f3ff;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+.hx-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  background: rgba(20, 14, 36, 0.9);
+}
+.hx-label {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  font-size: 14px;
+  color: rgba(245, 243, 255, 0.56);
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+.hx-input:focus + .hx-label,
+.hx-input:not(:placeholder-shown) + .hx-label {
+  top: 7px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+/* Print Stylesheet for /cv */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .cv-sheet {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .cv-sheet * {
+    color: #111111 !important;
+    border-color: #d4d4d8 !important;
+  }
+
+  .cv-print-accent {
+    color: #6d28d9 !important;
+  }
+
+  .cv-print-muted {
+    color: #52525b !important;
+  }
+
+  .cv-print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

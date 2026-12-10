@@ -1,0 +1,42 @@
+"use client";
+
+import type { BrandItem } from "@/types/portfolio";
+
+export function BrandsSection({ brands }: { brands: BrandItem[] }) {
+  if (brands.length === 0) return null;
+
+  return (
+    <section className="border-t border-white/10 bg-[#06050A] py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <p className="text-center font-mono-tech text-xs tracking-[0.22em] text-white/55">
+          BRANDS AND PARTNERS
+        </p>
+
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {brands.map((b) => (
+            <a
+              key={b.id}
+              href={b.linkUrl || "#"}
+              target={b.linkUrl && b.linkUrl !== "#" ? "_blank" : undefined}
+              rel="noreferrer"
+              className="group flex h-24 items-center justify-center rounded-2xl border border-white/10 bg-[#0B0914] px-6 transition hover:border-[var(--accent-primary)] hover:bg-[var(--accent-secondary)]/10"
+            >
+              {b.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={b.logoUrl}
+                  alt={b.name}
+                  className="max-h-10 w-auto opacity-70 grayscale transition group-hover:opacity-100 group-hover:grayscale-0"
+                />
+              ) : (
+                <span className="font-display text-lg font-semibold tracking-[0.22em] text-white/55 transition group-hover:text-[var(--accent-soft)]">
+                  {b.name}
+                </span>
+              )}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

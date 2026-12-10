@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local SQLite database and uploaded media
+/data/portfolio.db
+/data/portfolio.db-*
+/data/uploads/*
+!/data/uploads/.gitkeep

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" width="480" height="600">
+  <defs>
+    <radialGradient id="pg" cx="50%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#9333EA" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#1E1033" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#06050A"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="600" fill="#06050A"/>
+  <rect width="480" height="600" fill="url(#pg)"/>
+  <circle cx="240" cy="215" r="95" fill="#C084FC" fill-opacity="0.18" stroke="#E9D5FF" stroke-opacity="0.45" stroke-width="1.5"/>
+  <circle cx="240" cy="215" r="62" fill="#0E0B18" stroke="#C084FC" stroke-opacity="0.65"/>
+  <path d="M110 560 C110 400 370 400 370 560" fill="#0E0B18" stroke="#C084FC" stroke-opacity="0.45" stroke-width="1.5"/>
+  <polygon points="240,145 298,178 298,245 240,278 182,245 182,178" fill="none" stroke="#E9D5FF" stroke-opacity="0.5"/>
+  <text x="240" y="535" text-anchor="middle" fill="#D8B4FE" fill-opacity="0.7" font-family="monospace" font-size="13" letter-spacing="4">HEXAGON // STUDIO</text>
+</svg>

@@ -1,0 +1,1524 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Award,
+  Briefcase,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  FolderKanban,
+  HelpCircle,
+  Inbox,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  MessageSquareQuote,
+  RotateCcw,
+  Save,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  Trash2,
+  Upload,
+  User,
+  Wrench,
+} from "lucide-react";
+import type {
+  CollectionName,
+  ContactMessage,
+  PortfolioData,
+  SectionVisibility,
+  ThemePreset,
+} from "@/types/portfolio";
+import { CollectionManager, type FieldSchema } from "./CollectionManager";
+import { ImageUploader } from "./ImageUploader";
+
+type NavId =
+  | "overview"
+  | "profile"
+  | "visibility"
+  | "works"
+  | "featured"
+  | "services"
+  | "process"
+  | "cv"
+  | "tech"
+  | "brands"
+  | "awards"
+  | "testimonials"
+  | "pricing"
+  | "faqs"
+  | "contact"
+  | "inbox"
+  | "security";
+
+const COLLECTION_SCHEMAS: Record<
+  CollectionName,
+  {
+    title: string;
+    description: string;
+    fields: FieldSchema[];
+    getSummary: (item: Record<string, unknown>) => {
+      heading: string;
+      subheading?: string;
+      badge?: string;
+      thumb?: string;
+    };
+  }
+> = {
+  works: {
+    title: "Selected Works",
+    description: "Manage portfolio projects, case studies, tags, and visuals.",
+    fields: [
+      { key: "title", label: "Project Title", type: "text", required: true },
+      { key: "year", label: "Year", type: "text", defaultValue: "2026", required: true },
+      { key: "category", label: "Category", type: "text", required: true },
+      { key: "tags", label: "Tag Pills", type: "lines" },
+      { key: "imageUrl", label: "Cover Image", type: "image" },
+      { key: "summary", label: "Short Summary", type: "textarea" },
+      { key: "caseStudy", label: "Full Case Study", type: "textarea" },
+      { key: "liveUrl", label: "Live URL", type: "text" },
+      { key: "repoUrl", label: "Repository URL", type: "text" },
+      { key: "featured", label: "Highlight as Featured Work", type: "boolean" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.title),
+      subheading: `${String(i.category)} — ${String(i.summary ?? "")}`,
+      badge: String(i.year),
+      thumb: String(i.imageUrl ?? ""),
+    }),
+  },
+  featured: {
+    title: "Featured Highlights",
+    description: "Manage the 2-column featured templates/highlights slider.",
+    fields: [
+      { key: "tag", label: "Category Tag", type: "text", required: true },
+      { key: "title", label: "Title", type: "text", required: true },
+      { key: "priceOrBadge", label: "Price or Badge", type: "text" },
+      { key: "imageUrl", label: "Preview Image", type: "image" },
+      { key: "linkUrl", label: "Link URL", type: "text", defaultValue: "#workScroll" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.title),
+      subheading: String(i.tag),
+      badge: String(i.priceOrBadge ?? ""),
+      thumb: String(i.imageUrl ?? ""),
+    }),
+  },
+  services: {
+    title: "Services",
+    description: "Manage your service pillars, deliverables, and visual slots.",
+    fields: [
+      { key: "title", label: "Service Title", type: "text", required: true },
+      { key: "description", label: "Description", type: "textarea", required: true },
+      { key: "deliverables", label: "Deliverables", type: "lines" },
+      { key: "imageUrl", label: "Main Visual", type: "image" },
+      { key: "bgImageUrl", label: "Background Image", type: "image" },
+      { key: "miniImageUrl", label: "Mini Preview Image", type: "image" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.title),
+      subheading: String(i.description ?? ""),
+      thumb: String(i.imageUrl ?? ""),
+    }),
+  },
+  process: {
+    title: "The Process",
+    description: "Manage workflow steps (S1, S2, S3).",
+    fields: [
+      { key: "code", label: "Step Code (e.g. S1)", type: "text", required: true },
+      { key: "title", label: "Step Title", type: "text", required: true },
+      { key: "description", label: "Description", type: "textarea", required: true },
+      { key: "iconUrl", label: "Icon / Visual", type: "image" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.title),
+      subheading: String(i.description ?? ""),
+      badge: String(i.code),
+      thumb: String(i.iconUrl ?? ""),
+    }),
+  },
+  experiences: {
+    title: "Work Experience",
+    description: "Manage career roles shown in About & Printable CV.",
+    fields: [
+      { key: "role", label: "Role / Position", type: "text", required: true },
+      { key: "company", label: "Company / Studio", type: "text", required: true },
+      { key: "period", label: "Period (e.g. 2024 – Present)", type: "text", required: true },
+      { key: "location", label: "Location", type: "text" },
+      { key: "description", label: "Summary", type: "textarea" },
+      { key: "highlights", label: "Key Achievements / Bullets", type: "lines" },
+    ],
+    getSummary: (i) => ({
+      heading: `${String(i.role)} @ ${String(i.company)}`,
+      subheading: String(i.location ?? ""),
+      badge: String(i.period),
+    }),
+  },
+  education: {
+    title: "Education",
+    description: "Manage degrees and academic background.",
+    fields: [
+      { key: "degree", label: "Degree / Program", type: "text", required: true },
+      { key: "institution", label: "Institution", type: "text", required: true },
+      { key: "period", label: "Period", type: "text", required: true },
+      { key: "location", label: "Location", type: "text" },
+      { key: "description", label: "Details / Honors", type: "textarea" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.degree),
+      subheading: String(i.institution),
+      badge: String(i.period),
+    }),
+  },
+  certifications: {
+    title: "Certifications",
+    description: "Manage professional credentials and licenses.",
+    fields: [
+      { key: "name", label: "Certification Name", type: "text", required: true },
+      { key: "issuer", label: "Issuing Body", type: "text", required: true },
+      { key: "year", label: "Year", type: "text", required: true },
+      { key: "credentialUrl", label: "Verification URL", type: "text" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.name),
+      subheading: String(i.issuer),
+      badge: String(i.year),
+    }),
+  },
+  tech: {
+    title: "Tech Stack",
+    description: "Manage skills, proficiency levels, and marquee strips.",
+    fields: [
+      { key: "name", label: "Tool / Technology Name", type: "text", required: true },
+      { key: "proficiency", label: "Proficiency (%)", type: "slider" },
+      { key: "category", label: "Category", type: "text" },
+      { key: "iconUrl", label: "Badge Icon", type: "image" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.name),
+      subheading: String(i.category ?? ""),
+      badge: `${String(i.proficiency)}%`,
+    }),
+  },
+  brands: {
+    title: "Brands & Partners",
+    description: "Manage partner names and optional logo images.",
+    fields: [
+      { key: "name", label: "Brand Name", type: "text", required: true },
+      { key: "logoUrl", label: "Logo Image (optional)", type: "image" },
+      { key: "linkUrl", label: "Website URL", type: "text", defaultValue: "#" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.name),
+      subheading: String(i.linkUrl ?? ""),
+      thumb: String(i.logoUrl ?? ""),
+    }),
+  },
+  awards: {
+    title: "Awards & Honors",
+    description: "Manage award platforms, counts, and showcase cards.",
+    fields: [
+      { key: "platform", label: "Platform / Honor", type: "text", required: true },
+      { key: "countLabel", label: "Count Label (e.g. x14)", type: "text" },
+      { key: "year", label: "Year", type: "text", defaultValue: "2026" },
+      { key: "imageUrl", label: "Showcase Card Image", type: "image" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.platform),
+      subheading: `Year ${String(i.year ?? "")}`,
+      badge: String(i.countLabel ?? ""),
+      thumb: String(i.imageUrl ?? ""),
+    }),
+  },
+  testimonials: {
+    title: "Testimonials",
+    description: "Manage founder and client quotes.",
+    fields: [
+      { key: "authorName", label: "Author Name", type: "text", required: true },
+      { key: "authorTitle", label: "Role & Company", type: "text", required: true },
+      { key: "quote", label: "Quote", type: "textarea", required: true },
+      { key: "avatarUrl", label: "Avatar Image", type: "image" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.authorName),
+      subheading: String(i.authorTitle),
+      thumb: String(i.avatarUrl ?? ""),
+    }),
+  },
+  metrics: {
+    title: "Impact Metrics",
+    description: "Manage animated counters below testimonials.",
+    fields: [
+      { key: "label", label: "Metric Label", type: "text", required: true },
+      { key: "valueNumber", label: "Target Number", type: "number", required: true },
+      { key: "suffix", label: "Suffix (+, %, etc.)", type: "text", defaultValue: "+" },
+      { key: "subtitle", label: "Subtitle", type: "text" },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.label),
+      subheading: String(i.subtitle ?? ""),
+      badge: `${String(i.valueNumber)}${String(i.suffix ?? "")}`,
+    }),
+  },
+  pricing: {
+    title: "Pricing Plans",
+    description: "Manage monthly and annual service packages.",
+    fields: [
+      {
+        key: "billingCycle",
+        label: "Billing Cycle",
+        type: "select",
+        options: [
+          { value: "monthly", label: "Monthly" },
+          { value: "annual", label: "Annual" },
+        ],
+      },
+      { key: "name", label: "Plan Name", type: "text", required: true },
+      { key: "price", label: "Display Price", type: "text", required: true },
+      { key: "periodLabel", label: "Period Label", type: "text", defaultValue: "/month" },
+      { key: "description", label: "Description", type: "textarea" },
+      { key: "features", label: "Included Features", type: "lines" },
+      { key: "ctaLabel", label: "Button Text", type: "text", defaultValue: "CHOOSE THIS PLAN" },
+      { key: "isFeatured", label: "Highlight as Featured Plan", type: "boolean" },
+    ],
+    getSummary: (i) => ({
+      heading: `${String(i.name)} (${String(i.billingCycle)})`,
+      subheading: String(i.description ?? ""),
+      badge: `${String(i.price)} ${String(i.periodLabel ?? "")}`,
+    }),
+  },
+  faqs: {
+    title: "Frequently Asked Questions",
+    description: "Manage accordion questions and answers.",
+    fields: [
+      { key: "question", label: "Question", type: "text", required: true },
+      { key: "answer", label: "Answer", type: "textarea", required: true },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.question),
+      subheading: String(i.answer ?? ""),
+    }),
+  },
+  socials: {
+    title: "Social Links",
+    description: "Manage external social profiles shown in Menu, CV, and Footer.",
+    fields: [
+      { key: "platform", label: "Platform Name", type: "text", required: true },
+      { key: "url", label: "Profile URL", type: "text", required: true },
+    ],
+    getSummary: (i) => ({
+      heading: String(i.platform),
+      subheading: String(i.url),
+    }),
+  },
+};
+
+export function AdminDashboard({
+  initialData,
+  initialMessages,
+  adminEmail,
+  onLogout,
+}: {
+  initialData: PortfolioData;
+  initialMessages: ContactMessage[];
+  adminEmail: string;
+  onLogout: () => void;
+}) {
+  const [data, setData] = useState<PortfolioData>(initialData);
+  const [messages, setMessages] = useState<ContactMessage[]>(initialMessages);
+  const [activeNav, setActiveNav] = useState<NavId>("overview");
+  const [cvSubTab, setCvSubTab] = useState<"experiences" | "education" | "certifications">(
+    "experiences"
+  );
+  const [tesSubTab, setTesSubTab] = useState<"testimonials" | "metrics">("testimonials");
+  const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
+
+  // Security state
+  const [currentEmail, setCurrentEmail] = useState(adminEmail);
+  const [secEmail, setSecEmail] = useState(adminEmail);
+  const [secCurrentPw, setSecCurrentPw] = useState("");
+  const [secNewPw, setSecNewPw] = useState("");
+
+  const showToast = (text: string, isError = false) => {
+    setToast({ text, isError });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  const unreadCount = messages.filter((m) => !m.isRead).length;
+
+  const saveSetting = async (
+    key: "profile" | "sectionVisibility" | "awardsMeta" | "contactOptions",
+    value: unknown
+  ) => {
+    setSavingSettings(true);
+    try {
+      const res = await fetch("/api/cms/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key, value }),
+      });
+      const json = (await res.json()) as { data?: PortfolioData; error?: string };
+      if (!res.ok || !json.data) {
+        showToast(json.error || "Failed to save settings.", true);
+      } else {
+        setData(json.data);
+        showToast("Saved to SQLite database.");
+      }
+    } catch {
+      showToast("Network error saving settings.", true);
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const updateCollectionState = (
+    collection: CollectionName,
+    items: Array<Record<string, unknown> & { id: number }>
+  ) => {
+    setData((prev) => ({ ...prev, [collection]: items }));
+  };
+
+  const renderCollection = (collection: CollectionName) => {
+    const schema = COLLECTION_SCHEMAS[collection];
+    return (
+      <CollectionManager
+        key={collection}
+        collection={collection}
+        title={schema.title}
+        description={schema.description}
+        items={data[collection] as unknown as Array<Record<string, unknown> & { id: number }>}
+        fields={schema.fields}
+        getSummary={schema.getSummary}
+        onChanged={(items) => updateCollectionState(collection, items)}
+        onToast={showToast}
+      />
+    );
+  };
+
+  const toggleMessageRead = async (msg: ContactMessage) => {
+    try {
+      const res = await fetch(`/api/messages/${msg.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isRead: !msg.isRead }),
+      });
+      if (res.ok) {
+        setMessages((prev) =>
+          prev.map((m) => (m.id === msg.id ? { ...m, isRead: !m.isRead } : m))
+        );
+      }
+    } catch {
+      showToast("Failed to update message.", true);
+    }
+  };
+
+  const removeMessage = async (id: number) => {
+    if (!confirm("Delete this inquiry?")) return;
+    try {
+      const res = await fetch(`/api/messages/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setMessages((prev) => prev.filter((m) => m.id !== id));
+        showToast("Message deleted.");
+      }
+    } catch {
+      showToast("Failed to delete message.", true);
+    }
+  };
+
+  const handleResetDemo = async () => {
+    if (
+      !confirm(
+        "Reset all portfolio & CV content to the default Hexagon demo dataset? (Messages and your login password are kept.)"
+      )
+    ) {
+      return;
+    }
+    const res = await fetch("/api/cms/backup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "reset" }),
+    });
+    const json = (await res.json()) as { data?: PortfolioData; error?: string };
+    if (res.ok && json.data) {
+      setData(json.data);
+      showToast("Demo content restored.");
+    } else {
+      showToast(json.error || "Reset failed.", true);
+    }
+  };
+
+  const handleImportFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const snapshot = JSON.parse(text) as Partial<PortfolioData>;
+      const res = await fetch("/api/cms/backup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ snapshot }),
+      });
+      const json = (await res.json()) as { data?: PortfolioData; error?: string };
+      if (res.ok && json.data) {
+        setData(json.data);
+        showToast("Backup snapshot imported.");
+      } else {
+        showToast(json.error || "Import failed.", true);
+      }
+    } catch {
+      showToast("Invalid JSON backup file.", true);
+    }
+  };
+
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch("/api/auth/password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        currentPassword: secCurrentPw,
+        newEmail: secEmail,
+        newPassword: secNewPw,
+      }),
+    });
+    const json = (await res.json()) as { ok?: boolean; email?: string; error?: string };
+    if (!res.ok) {
+      showToast(json.error || "Failed to update credentials.", true);
+    } else {
+      setCurrentEmail(json.email || secEmail);
+      setSecCurrentPw("");
+      setSecNewPw("");
+      showToast("Admin credentials updated.");
+    }
+  };
+
+  const navItems: { id: NavId; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: "profile", label: "Profile, Hero & Theme", icon: <User className="h-4 w-4" /> },
+    { id: "visibility", label: "Section Visibility", icon: <Eye className="h-4 w-4" /> },
+    { id: "works", label: "Selected Works", icon: <FolderKanban className="h-4 w-4" /> },
+    { id: "featured", label: "Featured Highlights", icon: <Sparkles className="h-4 w-4" /> },
+    { id: "services", label: "Services", icon: <Layers className="h-4 w-4" /> },
+    { id: "process", label: "The Process", icon: <Settings className="h-4 w-4" /> },
+    { id: "cv", label: "CV: Exp, Edu & Certs", icon: <Briefcase className="h-4 w-4" /> },
+    { id: "tech", label: "Tech Stack", icon: <Wrench className="h-4 w-4" /> },
+    { id: "brands", label: "Brands & Partners", icon: <Tag className="h-4 w-4" /> },
+    { id: "awards", label: "Awards", icon: <Award className="h-4 w-4" /> },
+    {
+      id: "testimonials",
+      label: "Testimonials & Metrics",
+      icon: <MessageSquareQuote className="h-4 w-4" />,
+    },
+    { id: "pricing", label: "Pricing Plans", icon: <Tag className="h-4 w-4" /> },
+    { id: "faqs", label: "FAQs", icon: <HelpCircle className="h-4 w-4" /> },
+    { id: "contact", label: "Socials & Contact Form", icon: <Mail className="h-4 w-4" /> },
+    {
+      id: "inbox",
+      label: "Inbox",
+      icon: <Inbox className="h-4 w-4" />,
+      badge: unreadCount,
+    },
+    { id: "security", label: "Security & Backup", icon: <ShieldCheck className="h-4 w-4" /> },
+  ];
+
+  const visibilityKeys: { key: keyof SectionVisibility; label: string }[] = [
+    { key: "works", label: "Selected Works Showcase" },
+    { key: "featured", label: "Featured Highlights Slider" },
+    { key: "services", label: "Services Interactive Section" },
+    { key: "process", label: "The Process (S1–S3)" },
+    { key: "aboutCv", label: "About Me & CV Tabs" },
+    { key: "techStack", label: "Tech Stack Marquee" },
+    { key: "brands", label: "Brands & Partners Grid" },
+    { key: "awards", label: "Awards & Showcase Cards" },
+    { key: "testimonials", label: "Testimonials & Metrics" },
+    { key: "pricing", label: "Pricing Plans (Monthly/Annual)" },
+    { key: "faq", label: "FAQ Accordion" },
+    { key: "contact", label: "Contact CTA Form" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#06050A] text-[#F5F3FF]">
+      {/* Toast */}
+      {toast && (
+        <div
+          className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-2xl border px-5 py-3.5 text-sm shadow-2xl backdrop-blur-xl ${
+            toast.isError
+              ? "border-rose-500/40 bg-rose-950/90 text-rose-100"
+              : "border-[#C084FC]/50 bg-[#150E26]/95 text-[#E9D5FF]"
+          }`}
+        >
+          <CheckCircle2 className="h-4 w-4 text-[#C084FC]" />
+          <span>{toast.text}</span>
+        </div>
+      )}
+
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#080610]/90 px-5 py-4 backdrop-blur-xl sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#C084FC]/40 bg-[#140E24] font-mono-tech text-xs font-bold text-[#C084FC]">
+              {data.profile.monogram}
+            </div>
+            <div>
+              <p className="font-display text-base font-bold text-white">
+                {data.profile.displayName} CMS STUDIO
+              </p>
+              <p className="font-mono-tech text-[11px] text-white/50">
+                Signed in as {currentEmail}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/"
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 font-mono-tech text-xs text-white/85 transition hover:border-[#C084FC]"
+            >
+              LIVE SITE
+              <ExternalLink className="h-3.5 w-3.5 text-[#C084FC]" />
+            </Link>
+            <Link
+              href="/cv"
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 font-mono-tech text-xs text-white/85 transition hover:border-[#C084FC]"
+            >
+              <FileText className="h-3.5 w-3.5 text-[#C084FC]" />
+              PRINT CV
+            </Link>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2 font-mono-tech text-xs text-rose-200 transition hover:bg-rose-500/20"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              LOGOUT
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-8 px-4 py-7 sm:px-8 lg:grid-cols-12">
+        {/* Sidebar */}
+        <aside className="lg:col-span-3">
+          <nav className="sticky top-24 space-y-1 rounded-3xl border border-white/10 bg-[#0B0914] p-3">
+            {navItems.map((item) => {
+              const active = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveNav(item.id)}
+                  className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-sm transition ${
+                    active
+                      ? "bg-gradient-to-r from-[#7C3AED]/30 to-[#C084FC]/15 font-medium text-white border border-[#C084FC]/40"
+                      : "text-white/65 hover:bg-white/[0.04] hover:text-white"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span className={active ? "text-[#C084FC]" : "text-white/45"}>
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
+                  </span>
+                  {typeof item.badge === "number" && item.badge > 0 && (
+                    <span className="rounded-full bg-[#C084FC] px-2 py-0.5 font-mono-tech text-[10px] font-bold text-[#06050A]">
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
+
+        {/* Main Content Workspace */}
+        <main className="min-w-0 rounded-3xl border border-white/10 bg-[#0B0914] p-6 sm:p-8 lg:col-span-9">
+          {activeNav === "overview" && (
+            <div className="space-y-8">
+              <div>
+                <h1 className="font-display text-3xl font-bold text-white">
+                  Studio Overview
+                </h1>
+                <p className="mt-1 text-sm text-white/60">
+                  All changes saved here persist immediately to SQLite and reflect live on{" "}
+                  <Link href="/" className="text-[#C084FC] underline">
+                    /
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/cv" className="text-[#C084FC] underline">
+                    /cv
+                  </Link>
+                  .
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {[
+                  { label: "Works", count: data.works.length, nav: "works" as NavId },
+                  {
+                    label: "CV Roles",
+                    count: data.experiences.length,
+                    nav: "cv" as NavId,
+                  },
+                  {
+                    label: "Tech Stack",
+                    count: data.tech.length,
+                    nav: "tech" as NavId,
+                  },
+                  {
+                    label: "Unread Inquiries",
+                    count: unreadCount,
+                    nav: "inbox" as NavId,
+                  },
+                ].map((stat) => (
+                  <button
+                    key={stat.label}
+                    type="button"
+                    onClick={() => setActiveNav(stat.nav)}
+                    className="rounded-2xl border border-white/10 bg-[#110D1F] p-5 text-left transition hover:border-[#C084FC]"
+                  >
+                    <p className="font-mono-tech text-xs uppercase tracking-wider text-white/50">
+                      {stat.label}
+                    </p>
+                    <p className="mt-2 font-display text-4xl font-bold text-[#C084FC]">
+                      {stat.count}
+                    </p>
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-lg font-semibold text-white">
+                    Recent Inquiries
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setActiveNav("inbox")}
+                    className="font-mono-tech text-xs text-[#C084FC] hover:underline"
+                  >
+                    OPEN INBOX →
+                  </button>
+                </div>
+                <div className="mt-4 space-y-3">
+                  {messages.slice(0, 3).map((m) => (
+                    <div
+                      key={m.id}
+                      className="rounded-2xl border border-white/10 bg-[#110D1F] p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-medium text-white">
+                          {m.name}{" "}
+                          <span className="text-xs text-white/50">({m.email})</span>
+                        </p>
+                        <span className="font-mono-tech text-[11px] text-[#C084FC]">
+                          {m.interest || "General"} · {m.budget || "N/A"}
+                        </span>
+                      </div>
+                      <p className="mt-2 line-clamp-2 text-sm text-white/65">
+                        {m.details}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeNav === "profile" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveSetting("profile", data.profile);
+              }}
+              className="space-y-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-white">
+                    Profile, Hero &amp; Theme
+                  </h2>
+                  <p className="mt-1 text-sm text-white/60">
+                    Controls hero headline, contact details, portrait, CV summary, and
+                    default lilac/purple palette.
+                  </p>
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingSettings}
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#C084FC] px-6 py-2.5 font-mono-tech text-xs font-semibold text-white"
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  {savingSettings ? "SAVING..." : "SAVE PROFILE"}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Hero Display Brand (e.g. HEXAGON)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.displayName}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: { ...d.profile, displayName: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    2-Letter Monogram
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={3}
+                    value={data.profile.monogram}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: { ...d.profile, monogram: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.fullName}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: { ...d.profile, fullName: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Headline Title
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.title}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: { ...d.profile, title: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Contact Email
+                  </label>
+                  <input
+                    type="email"
+                    value={data.profile.email}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: { ...d.profile, email: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Phone
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.phone}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: { ...d.profile, phone: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Location
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.location}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: { ...d.profile, location: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Header Clock Timezone (IANA, e.g. UTC, America/New_York)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.timezone}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: { ...d.profile, timezone: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Availability Text
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.availabilityText}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: { ...d.profile, availabilityText: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Theme Accent Preset
+                  </label>
+                  <select
+                    value={data.profile.themePreset}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: {
+                          ...d.profile,
+                          themePreset: e.target.value as ThemePreset,
+                        },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  >
+                    <option value="lilac">Lilac Neon (Default)</option>
+                    <option value="amethyst">Royal Amethyst</option>
+                    <option value="orchid">Orchid Glow</option>
+                    <option value="ultraviolet">Ultraviolet</option>
+                  </select>
+                </div>
+              </div>
+
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-[#120E20] px-4 py-3">
+                <span className="text-sm text-white/85">
+                  Show pulsing green/lilac availability dot
+                </span>
+                <input
+                  type="checkbox"
+                  checked={data.profile.availabilityEnabled}
+                  onChange={(e) =>
+                    setData((d) => ({
+                      ...d,
+                      profile: { ...d.profile, availabilityEnabled: e.target.checked },
+                    }))
+                  }
+                  className="h-4 w-4 accent-[#C084FC]"
+                />
+              </label>
+
+              <div>
+                <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                  Hero Role List (one per line)
+                </label>
+                <textarea
+                  rows={3}
+                  value={data.profile.roles.join("\n")}
+                  onChange={(e) =>
+                    setData((d) => ({
+                      ...d,
+                      profile: {
+                        ...d.profile,
+                        roles: e.target.value
+                          .split("\n")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      },
+                    }))
+                  }
+                  className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                  Hero Bio
+                </label>
+                <textarea
+                  rows={3}
+                  value={data.profile.heroBio}
+                  onChange={(e) =>
+                    setData((d) => ({
+                      ...d,
+                      profile: { ...d.profile, heroBio: e.target.value },
+                    }))
+                  }
+                  className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                  About Section Statement (Scroll Reveal)
+                </label>
+                <textarea
+                  rows={3}
+                  value={data.profile.aboutBio}
+                  onChange={(e) =>
+                    setData((d) => ({
+                      ...d,
+                      profile: { ...d.profile, aboutBio: e.target.value },
+                    }))
+                  }
+                  className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                  Executive CV Summary
+                </label>
+                <textarea
+                  rows={3}
+                  value={data.profile.cvSummary}
+                  onChange={(e) =>
+                    setData((d) => ({
+                      ...d,
+                      profile: { ...d.profile, cvSummary: e.target.value },
+                    }))
+                  }
+                  className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                  Languages (one per line)
+                </label>
+                <textarea
+                  rows={2}
+                  value={data.profile.languages.join("\n")}
+                  onChange={(e) =>
+                    setData((d) => ({
+                      ...d,
+                      profile: {
+                        ...d.profile,
+                        languages: e.target.value
+                          .split("\n")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      },
+                    }))
+                  }
+                  className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <ImageUploader
+                  label="About Portrait Image"
+                  value={data.profile.portraitUrl}
+                  onChange={(url) =>
+                    setData((d) => ({
+                      ...d,
+                      profile: { ...d.profile, portraitUrl: url },
+                    }))
+                  }
+                />
+                <ImageUploader
+                  label="Optional Hero Backdrop Image (leave blank for animated violet corridor)"
+                  value={data.profile.heroMediaUrl}
+                  onChange={(url) =>
+                    setData((d) => ({
+                      ...d,
+                      profile: { ...d.profile, heroMediaUrl: url },
+                    }))
+                  }
+                />
+              </div>
+            </form>
+          )}
+
+          {activeNav === "visibility" && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-white">
+                    Section Visibility
+                  </h2>
+                  <p className="mt-1 text-sm text-white/60">
+                    Instantly show or hide any section on the public portfolio page.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={savingSettings}
+                  onClick={() =>
+                    saveSetting("sectionVisibility", data.sectionVisibility)
+                  }
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#C084FC] px-6 py-2.5 font-mono-tech text-xs font-semibold text-white"
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  SAVE VISIBILITY
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {visibilityKeys.map((item) => {
+                  const enabled = data.sectionVisibility[item.key];
+                  return (
+                    <label
+                      key={item.key}
+                      className="flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-[#110D1F] px-5 py-4 transition hover:border-[#C084FC]/40"
+                    >
+                      <span className="text-sm font-medium text-white">
+                        {item.label}
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={enabled}
+                        onChange={(e) =>
+                          setData((d) => ({
+                            ...d,
+                            sectionVisibility: {
+                              ...d.sectionVisibility,
+                              [item.key]: e.target.checked,
+                            },
+                          }))
+                        }
+                        className="h-4 w-4 accent-[#C084FC]"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {activeNav === "works" && renderCollection("works")}
+          {activeNav === "featured" && renderCollection("featured")}
+          {activeNav === "services" && renderCollection("services")}
+          {activeNav === "process" && renderCollection("process")}
+
+          {activeNav === "cv" && (
+            <div className="space-y-6">
+              <div className="inline-flex rounded-full border border-white/10 bg-[#120E20] p-1">
+                {[
+                  { id: "experiences" as const, label: "Work Experience" },
+                  { id: "education" as const, label: "Education" },
+                  { id: "certifications" as const, label: "Certifications" },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setCvSubTab(t.id)}
+                    className={`rounded-full px-4 py-2 font-mono-tech text-xs transition ${
+                      cvSubTab === t.id
+                        ? "bg-[#7C3AED] text-white"
+                        : "text-white/60 hover:text-white"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              {renderCollection(cvSubTab)}
+            </div>
+          )}
+
+          {activeNav === "tech" && renderCollection("tech")}
+          {activeNav === "brands" && renderCollection("brands")}
+
+          {activeNav === "awards" && (
+            <div className="space-y-8">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  saveSetting("awardsMeta", data.awardsMeta);
+                }}
+                className="space-y-4 rounded-2xl border border-white/10 bg-[#110D1F] p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-lg font-semibold text-white">
+                    Awards Statement &amp; Summary
+                  </h3>
+                  <button
+                    type="submit"
+                    className="rounded-full bg-[#7C3AED] px-4 py-2 font-mono-tech text-xs font-medium text-white"
+                  >
+                    SAVE HEADER
+                  </button>
+                </div>
+                <textarea
+                  rows={2}
+                  value={data.awardsMeta.statement}
+                  onChange={(e) =>
+                    setData((d) => ({
+                      ...d,
+                      awardsMeta: { ...d.awardsMeta, statement: e.target.value },
+                    }))
+                  }
+                  className="w-full rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    value={data.awardsMeta.summaryLine1}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        awardsMeta: { ...d.awardsMeta, summaryLine1: e.target.value },
+                      }))
+                    }
+                    className="rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                  <input
+                    type="text"
+                    value={data.awardsMeta.summaryLine2}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        awardsMeta: { ...d.awardsMeta, summaryLine2: e.target.value },
+                      }))
+                    }
+                    className="rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  />
+                </div>
+              </form>
+              {renderCollection("awards")}
+            </div>
+          )}
+
+          {activeNav === "testimonials" && (
+            <div className="space-y-6">
+              <div className="inline-flex rounded-full border border-white/10 bg-[#120E20] p-1">
+                <button
+                  type="button"
+                  onClick={() => setTesSubTab("testimonials")}
+                  className={`rounded-full px-4 py-2 font-mono-tech text-xs transition ${
+                    tesSubTab === "testimonials"
+                      ? "bg-[#7C3AED] text-white"
+                      : "text-white/60 hover:text-white"
+                  }`}
+                >
+                  Testimonials
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTesSubTab("metrics")}
+                  className={`rounded-full px-4 py-2 font-mono-tech text-xs transition ${
+                    tesSubTab === "metrics"
+                      ? "bg-[#7C3AED] text-white"
+                      : "text-white/60 hover:text-white"
+                  }`}
+                >
+                  Impact Metrics
+                </button>
+              </div>
+              {renderCollection(tesSubTab)}
+            </div>
+          )}
+
+          {activeNav === "pricing" && renderCollection("pricing")}
+          {activeNav === "faqs" && renderCollection("faqs")}
+
+          {activeNav === "contact" && (
+            <div className="space-y-8">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  saveSetting("contactOptions", data.contactOptions);
+                }}
+                className="space-y-4 rounded-2xl border border-white/10 bg-[#110D1F] p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-lg font-semibold text-white">
+                    Contact Form Dropdown Options
+                  </h3>
+                  <button
+                    type="submit"
+                    className="rounded-full bg-[#7C3AED] px-4 py-2 font-mono-tech text-xs font-medium text-white"
+                  >
+                    SAVE OPTIONS
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                      Interest Options (one per line)
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={data.contactOptions.interests.join("\n")}
+                      onChange={(e) =>
+                        setData((d) => ({
+                          ...d,
+                          contactOptions: {
+                            ...d.contactOptions,
+                            interests: e.target.value
+                              .split("\n")
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          },
+                        }))
+                      }
+                      className="w-full rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                      Budget Tiers (one per line)
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={data.contactOptions.budgets.join("\n")}
+                      onChange={(e) =>
+                        setData((d) => ({
+                          ...d,
+                          contactOptions: {
+                            ...d.contactOptions,
+                            budgets: e.target.value
+                              .split("\n")
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          },
+                        }))
+                      }
+                      className="w-full rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                    />
+                  </div>
+                </div>
+              </form>
+              {renderCollection("socials")}
+            </div>
+          )}
+
+          {activeNav === "inbox" && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-white">
+                  Contact Inbox ({messages.length})
+                </h2>
+                <p className="mt-1 text-sm text-white/60">
+                  Inquiries submitted from your portfolio contact form.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                {messages.length === 0 ? (
+                  <p className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-sm text-white/50">
+                    Inbox is empty.
+                  </p>
+                ) : (
+                  messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`rounded-2xl border p-5 transition ${
+                        msg.isRead
+                          ? "border-white/10 bg-[#100C1D]"
+                          : "border-[#C084FC]/50 bg-[#17102B]"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2.5">
+                            {!msg.isRead && (
+                              <span className="h-2 w-2 rounded-full bg-[#C084FC]" />
+                            )}
+                            <h3 className="font-display text-lg font-semibold text-white">
+                              {msg.name}
+                            </h3>
+                            <a
+                              href={`mailto:${msg.email}`}
+                              className="font-mono-tech text-xs text-[#C084FC] hover:underline"
+                            >
+                              {msg.email}
+                            </a>
+                          </div>
+                          <p className="mt-1 font-mono-tech text-[11px] text-white/50">
+                            {msg.interest || "General Inquiry"} ·{" "}
+                            {msg.budget || "No budget"} ·{" "}
+                            {new Date(msg.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleMessageRead(msg)}
+                            className="rounded-full border border-white/15 px-3.5 py-1.5 font-mono-tech text-[11px] text-white/80 hover:border-[#C084FC]"
+                          >
+                            {msg.isRead ? "MARK UNREAD" : "MARK READ"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeMessage(msg.id)}
+                            className="rounded-full border border-rose-500/30 p-2 text-rose-300 hover:bg-rose-500/15"
+                            title="Delete message"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                      <p className="mt-4 text-sm leading-relaxed text-white/85">
+                        {msg.details}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeNav === "security" && (
+            <div className="space-y-8">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-white">
+                  Security &amp; Backup
+                </h2>
+                <p className="mt-1 text-sm text-white/60">
+                  Update your CMS login credentials or export/restore your portfolio
+                  database.
+                </p>
+              </div>
+
+              <form
+                onSubmit={handlePasswordUpdate}
+                className="space-y-4 rounded-2xl border border-white/10 bg-[#110D1F] p-6"
+              >
+                <h3 className="font-display text-lg font-semibold text-white">
+                  Admin Credentials
+                </h3>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                      Admin Email
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={secEmail}
+                      onChange={(e) => setSecEmail(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                      Current Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={secCurrentPw}
+                      onChange={(e) => setSecCurrentPw(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                      New Password (optional)
+                    </label>
+                    <input
+                      type="password"
+                      value={secNewPw}
+                      onChange={(e) => setSecNewPw(e.target.value)}
+                      placeholder="Leave blank to keep"
+                      className="w-full rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="rounded-full bg-[#7C3AED] px-6 py-2.5 font-mono-tech text-xs font-semibold text-white hover:brightness-110"
+                >
+                  UPDATE CREDENTIALS
+                </button>
+              </form>
+
+              <div className="rounded-2xl border border-white/10 bg-[#110D1F] p-6">
+                <h3 className="font-display text-lg font-semibold text-white">
+                  Database Backup &amp; Reset
+                </h3>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await fetch("/api/cms/backup");
+                      if (!res.ok) {
+                        showToast("Failed to export backup.", true);
+                        return;
+                      }
+                      const blob = await res.blob();
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = "hexagon-portfolio-backup.json";
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#C084FC]/40 bg-[#7C3AED]/20 px-5 py-2.5 font-mono-tech text-xs text-[#E9D5FF] hover:bg-[#7C3AED]/35"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    EXPORT JSON BACKUP
+                  </button>
+
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 font-mono-tech text-xs text-white/85 hover:border-[#C084FC]">
+                    <Upload className="h-3.5 w-3.5 text-[#C084FC]" />
+                    IMPORT JSON SNAPSHOT
+                    <input
+                      type="file"
+                      accept="application/json"
+                      className="hidden"
+                      onChange={(e) => handleImportFile(e.target.files?.[0])}
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={handleResetDemo}
+                    className="inline-flex items-center gap-2 rounded-full border border-rose-500/35 bg-rose-500/10 px-5 py-2.5 font-mono-tech text-xs text-rose-200 hover:bg-rose-500/20"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    RESET DEMO CONTENT
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}

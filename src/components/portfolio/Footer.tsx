@@ -1,0 +1,129 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import type { SiteProfile, SocialLink } from "@/types/portfolio";
+
+export function Footer({
+  profile,
+  socials,
+}: {
+  profile: SiteProfile;
+  socials: SocialLink[];
+}) {
+  return (
+    <footer className="border-t border-white/10 bg-[#06050A] pt-16 pb-10">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <p className="inline-flex items-center gap-2.5 font-mono-tech text-xs tracking-[0.18em] text-white/90">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent-primary)]" />
+              WORKING GLOBALLY
+            </p>
+            <p className="mt-3 text-xs text-white/45">
+              {profile.location} · {profile.phone}
+            </p>
+          </div>
+
+          <div className="md:col-span-4">
+            <p className="font-mono-tech text-xs tracking-[0.2em] text-white/45">
+              SITEMAP
+            </p>
+            <ul className="mt-4 space-y-2.5">
+              <li>
+                <a
+                  href="#aboutScroll"
+                  className="font-display text-xl text-white/85 transition hover:text-[var(--accent-primary)]"
+                >
+                  About
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#workScroll"
+                  className="font-display text-xl text-white/85 transition hover:text-[var(--accent-primary)]"
+                >
+                  Works
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#serviceScroll"
+                  className="font-display text-xl text-white/85 transition hover:text-[var(--accent-primary)]"
+                >
+                  Services
+                </a>
+              </li>
+              <li>
+                <Link
+                  href="/cv"
+                  className="font-display text-xl text-white/85 transition hover:text-[var(--accent-primary)]"
+                >
+                  Curriculum Vitae
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="#contactScroll"
+                  className="font-display text-xl text-white/85 transition hover:text-[var(--accent-primary)]"
+                >
+                  Contact
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-4">
+            <p className="font-mono-tech text-xs tracking-[0.2em] text-white/45">
+              SOCIALS
+            </p>
+            <ul className="mt-4 space-y-2.5">
+              {socials.map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 font-display text-xl text-white/85 transition hover:text-[var(--accent-primary)]"
+                  >
+                    {s.platform}
+                    <ArrowUpRight className="h-4 w-4 text-white/35" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Giant Editorial Watermark */}
+        <div className="mt-16 select-none overflow-hidden border-y border-white/10 py-6 text-center">
+          <p className="font-display text-[clamp(3.2rem,14vw,11.5rem)] font-bold leading-none tracking-[-0.05em] text-transparent bg-clip-text bg-gradient-to-b from-white/20 via-[var(--accent-primary)]/20 to-transparent">
+            {profile.displayName}
+          </p>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 font-mono-tech text-xs tracking-[0.14em] text-white/50">
+          <p>
+            © {profile.copyrightYear} {profile.fullName.toUpperCase()} — PERSONAL PORTFOLIO &amp; CV
+          </p>
+
+          <div className="flex items-center gap-6">
+            <Link
+              href="/admin"
+              className="text-white/55 transition hover:text-[var(--accent-primary)]"
+            >
+              CMS PORTAL
+            </Link>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="text-white/75 transition hover:text-[var(--accent-primary)]"
+            >
+              BACK TO TOP ↑
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

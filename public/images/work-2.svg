@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540" width="860" height="540">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#6D28D9" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#140D24" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#06050A" stop-opacity="1"/>
+    </radialGradient>
+    <pattern id="p" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#C084FC" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="860" height="540" fill="#06050A"/>
+  <rect width="860" height="540" fill="url(#g)"/>
+  <rect width="860" height="540" fill="url(#p)"/>
+  <polygon points="430,115 565,192 565,348 430,425 295,348 295,192" fill="none" stroke="#E879F9" stroke-width="2" stroke-opacity="0.65"/>
+         <polygon points="430,155 530,212 530,328 430,385 330,328 330,212" fill="#6D28D9" fill-opacity="0.18" stroke="#E879F9" stroke-opacity="0.35"/>
+         <circle cx="430" cy="270" r="34" fill="#E879F9" fill-opacity="0.85"/>
+  <text x="48" y="492" fill="#E9D5FF" fill-opacity="0.72" font-family="monospace" font-size="14" letter-spacing="3">AETHER OS // SPATIAL CANVAS</text>
+</svg>
