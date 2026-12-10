@@ -1,4 +1,6 @@
 export type ThemePreset = "lilac" | "amethyst" | "orchid" | "ultraviolet" | "olive";
+export type SurfaceMode = "light" | "gray" | "dark" | "system";
+export type ResolvedSurface = "light" | "gray" | "dark";
 
 export interface SiteProfile {
   displayName: string;
@@ -20,6 +22,7 @@ export interface SiteProfile {
   cvSummary: string;
   languages: string[];
   themePreset: ThemePreset;
+  surfaceMode?: SurfaceMode;
 }
 
 export interface SectionVisibility {

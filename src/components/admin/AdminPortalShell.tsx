@@ -43,6 +43,11 @@ export function AdminPortalShell() {
   }, []);
 
   useEffect(() => {
+    document.documentElement.setAttribute("data-surface", "dark");
+    document.documentElement.style.colorScheme = "dark";
+  }, []);
+
+  useEffect(() => {
     let active = true;
     (async () => {
       if (active) {

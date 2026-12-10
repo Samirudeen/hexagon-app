@@ -15,11 +15,11 @@
 ### App Pages & Styling
 | Path | Responsibility |
 |---|---|
-| `src/app/layout.tsx` | Root HTML shell, Google Fonts (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`), SEO metadata |
+| `src/app/layout.tsx` | Root HTML shell, Google Fonts (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`), SEO metadata, global `.hx-grain-overlay` |
 | `src/app/page.tsx` | Dynamic SSR home portfolio page; loads `getPortfolioData()` and renders `PortfolioApp` |
 | `src/app/cv/page.tsx` | Dynamic SSR printable CV/PDF page; loads `getPortfolioData()` and renders `CvDocument` |
 | `src/app/admin/page.tsx` | Dynamic SSR entry for CMS portal; renders `AdminPortalShell` |
-| `src/app/globals.css` | Tailwind v4 import, `:root` obsidian/purple + `--accent-olive` dual tokens, `[data-theme]` presets, print & form CSS |
+| `src/app/globals.css` | Tailwind v4 import, Dark/Gray/Light surface tokens + olive dual-accents, `[data-theme]`/`[data-surface]` presets, SVG `feTurbulence` grain overlay, print & form CSS |
 | `src/app/favicon.ico` | Browser site icon |
 
 ### API Routes
@@ -42,7 +42,8 @@
 ### Core Lib & Types
 | Path | Responsibility |
 |---|---|
-| `src/types/portfolio.ts` | TypeScript interfaces for `ThemePreset`, `PortfolioData`, `CollectionName`, and all domain models |
+| `src/types/portfolio.ts` | TypeScript interfaces for `ThemePreset`, `SurfaceMode`, `ResolvedSurface`, `PortfolioData`, `CollectionName`, domain models |
+| `src/lib/surface-mode.ts` | Client hook `useSurfaceMode()` resolving `light`/`gray`/`dark` + secondary `system` OS listener & `localStorage` |
 | `src/lib/db.ts` | Lazy `pg.Pool` + SSL normalization, `withTransaction`, advisory-locked schema init & auto-seeding |
 | `src/lib/auth.ts` | Scrypt password verification, HMAC token sign/verify, `getAdminSession`, credential updates |
 | `src/lib/portfolio-repo.ts` | Async PostgreSQL CRUD repository (`getPortfolioData`, collections, messages, backup import/reset) |
@@ -51,9 +52,9 @@
 ### Portfolio UI Components (`src/components/portfolio/`)
 | Path | Responsibility |
 |---|---|
-| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme` (`localStorage` synced), cursor trail, and section visibility |
-| `src/components/portfolio/Header.tsx` | Fixed glass nav, hexagon monogram, live IANA clock with olive indicator, full-screen menu |
-| `src/components/portfolio/HeroSection.tsx` | Hero media/animated corridor backdrop, roles, olive availability indicator, `START A PROJECT` & `VIEW CV` CTAs |
+| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme`, `data-surface` (`light`/`gray`/`dark`/secondary `system`), trail, and visibility |
+| `src/components/portfolio/Header.tsx` | Fixed glass nav, quick surface switcher, hexagon monogram, live IANA clock with olive dot, full-screen menu |
+| `src/components/portfolio/HeroSection.tsx` | Adaptive corridor canvas/media backdrop, roles, olive availability indicator, `START A PROJECT` & `VIEW CV` CTAs |
 | `src/components/portfolio/SelectedWorksSection.tsx` | Interactive project wheel, 16:10 cover showcase, olive tag pills, case study modal |
 | `src/components/portfolio/FeaturedSection.tsx` | Paginated 2-col featured highlights grid with mouse-follower arrow & olive badges |
 | `src/components/portfolio/ServicesSection.tsx` | Interactive service tabs, crossfading backdrop, deliverables list, mini preview |
@@ -67,20 +68,20 @@
 | `src/components/portfolio/FaqSection.tsx` | Expandable FAQ accordion |
 | `src/components/portfolio/ContactSection.tsx` | Crosshair monogram + floating-label inquiry form posting to `/api/messages` |
 | `src/components/portfolio/Footer.tsx` | Location/status footer, sitemap, social links, display watermark |
-| `src/components/portfolio/LeftSettingsBar.tsx` | Slide-out Theme Studio (`lilac`, `amethyst`, `orchid`, `ultraviolet`, `olive`) & trail toggle |
-| `src/components/portfolio/CursorTrail.tsx` | Desktop canvas cursor aura dynamically colored per active `ThemePreset` (incl. `olive`) |
-| `src/components/portfolio/ScrollRevealText.tsx` | Scroll-progress character opacity reveal |
+| `src/components/portfolio/LeftSettingsBar.tsx` | Slide-out Theme Studio (`Light`/`Gray`/`Dark` + secondary `System`), 5 accent palettes & trail toggle |
+| `src/components/portfolio/CursorTrail.tsx` | Desktop canvas cursor aura dynamically colored per active `ThemePreset` & `ResolvedSurface` |
+| `src/components/portfolio/ScrollRevealText.tsx` | Scroll-progress character opacity reveal synced to `--text-primary` / `--text-reveal-dim` |
 | `src/components/portfolio/ScrollTopButton.tsx` | Floating scroll-to-top button after `420px` |
 
 ### Admin CMS & CV Components
 | Path | Responsibility |
 |---|---|
-| `src/components/admin/AdminPortalShell.tsx` | Auth check bootstrapper switching between `AdminLogin` and `AdminDashboard` |
+| `src/components/admin/AdminPortalShell.tsx` | Auth check bootstrapper (`data-surface="dark"`) switching between `AdminLogin` and `AdminDashboard` |
 | `src/components/admin/AdminLogin.tsx` | Admin email/password login card calling `/api/auth/login` |
-| `src/components/admin/AdminDashboard.tsx` | Full CMS studio: overview, profile/theme, `Media & Backgrounds`, visibility, CRUD, inbox, security/backup |
+| `src/components/admin/AdminDashboard.tsx` | Full CMS studio: overview, profile/theme/surface mode, `Media & Backgrounds`, visibility, CRUD, inbox, backup |
 | `src/components/admin/CollectionManager.tsx` | Schema-driven CRUD + drag/button reorder modal for all 15 CMS collections |
 | `src/components/admin/ImageUploader.tsx` | URL input + file upload widget calling `/api/upload` |
-| `src/components/cv/CvDocument.tsx` | Printable A4 CV view synced with active `data-theme` + olive accents, Paper toggle & PDF print |
+| `src/components/cv/CvDocument.tsx` | Printable A4 CV view synced with `data-theme`, `data-surface` (`Light`/`Gray`/`Dark`/secondary `Sys`), & PDF print |
 
 ### Scripts & Root Config
 | Path | Responsibility |
@@ -111,7 +112,8 @@
 
 ## Recent Changes (Last 10)
 
-- **2026-12-10 (`pending`):** Propagated active theme + olive accents to `CvDocument.tsx` & `CursorTrail.tsx`, persisted visitor `hx_theme` in `localStorage`, replaced remaining hardcoded purple shadows/text with CSS tokens, and hardened `scripts/check-codebase-map.mjs` (`<=250`-line budget, `CHANGELOG.md`, and `AGENTS.md` checks).
+- **2026-12-10 (`pending`):** Added **Light**, **Gray**, and **Dark** primary surface modes + secondary **System** auto-follow mode (`src/lib/surface-mode.ts`), tactile SVG `feTurbulence` grainy texture overlay (`hx-grain-overlay` in `globals.css`/`layout.tsx`), semantic tokens across all portfolio sections, `/cv`, Header, Theme Studio, and CMS default surface setting.
+- **2026-12-10 (`bafd322`):** Propagated active theme + olive accents to `CvDocument.tsx` & `CursorTrail.tsx`, persisted visitor `hx_theme` in `localStorage`, replaced remaining hardcoded purple shadows/text with CSS tokens, and hardened `scripts/check-codebase-map.mjs` (`<=250`-line budget, `CHANGELOG.md`, and `AGENTS.md` checks).
 - **2026-12-10 (`46daacc`):** Infused Option A olive green dual-accents (`--accent-olive*`) + `olive` (`Olive Obsidian`) theme preset across CSS tokens, Theme Studio, `/admin`, and 8 portfolio components; added `CODEBASE_MAP.md`, `CHANGELOG.md`, `AGENTS.md` protocol, and `npm run map:check`.
 - **2026-12-10 (`79aa785`):** Removed background from Samir's portrait (`samir-portrait.png`), optimized 9 organization logos (incl. 24MB `payzamfara` & `.avif` `sustyvibes`), created 4 branded work covers, updated `BrandsSection.tsx`/`AboutCvSection.tsx`/`AdminDashboard.tsx`, synced Neon Postgres, deployed to `https://samir.hexagon.com.ng`.
 - **2026-12-10 (`b9861ef`):** Generated & uploaded 10 dark obsidian/violet backgrounds to Vercel Blob, added `Media & Backgrounds` tab in `AdminDashboard.tsx`, set `timezone: "Africa/Lagos"`, synced Neon Postgres.

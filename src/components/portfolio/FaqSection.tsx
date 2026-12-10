@@ -10,14 +10,14 @@ export function FaqSection({ faqs }: { faqs: FaqItem[] }) {
   if (faqs.length === 0) return null;
 
   return (
-    <section className="border-t border-white/10 bg-[#06050A] py-24 sm:py-32">
+    <section className="border-t border-[var(--line-subtle)] bg-[var(--bg-void)] py-24 sm:py-32">
       <div className="mx-auto max-w-4xl px-5 sm:px-8">
-        <h2 className="text-center font-display text-4xl font-semibold tracking-tight text-white sm:text-6xl">
+        <h2 className="text-center font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-6xl">
           Frequently <br />
           asked questions
         </h2>
 
-        <div className="mt-14 divide-y divide-white/10 border-y border-white/10">
+        <div className="mt-14 divide-y divide-[var(--line-subtle)] border-y border-[var(--line-subtle)]">
           {faqs.map((item, idx) => {
             const isOpen = openId === item.id;
             const order = String(idx + 1).padStart(2, "0");
@@ -32,7 +32,7 @@ export function FaqSection({ faqs }: { faqs: FaqItem[] }) {
                     <span className="font-mono-tech text-xs text-[var(--accent-primary)]">
                       {order}
                     </span>
-                    <span className="font-display text-lg font-medium text-white sm:text-xl">
+                    <span className="font-display text-lg font-medium text-[var(--text-primary)] sm:text-xl">
                       {item.question}
                     </span>
                   </div>

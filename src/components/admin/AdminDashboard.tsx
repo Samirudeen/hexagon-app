@@ -35,6 +35,7 @@ import type {
   ContactMessage,
   PortfolioData,
   SectionVisibility,
+  SurfaceMode,
   ThemePreset,
 } from "@/types/portfolio";
 import { CollectionManager, type FieldSchema } from "./CollectionManager";
@@ -780,8 +781,9 @@ export function AdminDashboard({
                     Profile, Hero &amp; Theme
                   </h2>
                   <p className="mt-1 text-sm text-white/60">
-                    Controls hero headline, contact details, portrait, CV summary, and
-                    default lilac/purple palette.
+                    Controls hero headline, contact details, portrait, CV summary,
+                    default surface mode (Light / Gray / Dark / System), and accent
+                    palette.
                   </p>
                 </div>
                 <button
@@ -962,6 +964,29 @@ export function AdminDashboard({
                     <option value="orchid">Orchid Glow</option>
                     <option value="ultraviolet">Ultraviolet</option>
                     <option value="olive">Olive Obsidian</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
+                    Default Surface Mode (Grainy Texture)
+                  </label>
+                  <select
+                    value={data.profile.surfaceMode || "dark"}
+                    onChange={(e) =>
+                      setData((d) => ({
+                        ...d,
+                        profile: {
+                          ...d.profile,
+                          surfaceMode: e.target.value as SurfaceMode,
+                        },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
+                  >
+                    <option value="dark">Dark — Obsidian Grain (Default)</option>
+                    <option value="gray">Gray — Architectural Slate Grain</option>
+                    <option value="light">Light — Warm Paper Grain</option>
+                    <option value="system">System — Secondary Auto (OS Preference)</option>
                   </select>
                 </div>
               </div>

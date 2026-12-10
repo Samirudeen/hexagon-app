@@ -24,13 +24,13 @@ export function AwardsSection({
   if (awards.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden border-t border-white/10 bg-[#080610] py-24 sm:py-32">
+    <section className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-section-alt)] py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left: Summary & Vertical Ticker */}
           <div className="flex flex-col justify-between lg:col-span-5">
             <div>
-              <p className="font-mono-tech text-xs tracking-[0.22em] text-white/55">
+              <p className="font-mono-tech text-xs tracking-[0.22em] text-[var(--text-muted)]">
                 AWARDS &amp; RECOGNITION
               </p>
               <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
@@ -50,7 +50,9 @@ export function AwardsSection({
                     type="button"
                     onClick={() => setTickerIdx(idx)}
                     className={`flex w-full items-baseline justify-between py-1 text-left transition ${
-                      isActive ? "text-white" : "text-white/30 hover:text-white/60"
+                      isActive
+                        ? "text-[var(--text-primary)]"
+                        : "text-[var(--text-faint)] hover:text-[var(--text-secondary)]"
                     }`}
                   >
                     <span className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -84,11 +86,11 @@ export function AwardsSection({
                 onMouseEnter={() => setTickerIdx(idx)}
                 className={`group relative overflow-hidden rounded-2xl border p-3 transition duration-300 ${
                   highlighted
-                    ? "-translate-y-2 border-[var(--accent-primary)] bg-[#140E24] shadow-[0_18px_45px_var(--accent-glow)]"
-                    : "border-white/10 bg-[#0C0915] hover:-translate-y-1 hover:border-[var(--border-strong)]"
+                    ? "-translate-y-2 border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_18px_45px_var(--accent-glow)]"
+                    : "border-[var(--line-subtle)] bg-[var(--bg-surface)] hover:-translate-y-1 hover:border-[var(--border-strong)]"
                 }`}
               >
-                <div className="aspect-square overflow-hidden rounded-xl bg-[#06050A]">
+                <div className="aspect-square overflow-hidden rounded-xl bg-[var(--bg-void)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={award.imageUrl || `/images/award-${(idx % 6) + 1}.svg`}
@@ -97,7 +99,7 @@ export function AwardsSection({
                   />
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <p className="truncate font-display text-xs font-medium text-white">
+                  <p className="truncate font-display text-xs font-medium text-[var(--text-primary)]">
                     {award.platform}
                   </p>
                   <span className="font-mono-tech text-[11px] text-[var(--accent-olive)]">

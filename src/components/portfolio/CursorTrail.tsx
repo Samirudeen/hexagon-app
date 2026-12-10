@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { ThemePreset } from "@/types/portfolio";
+import type { ResolvedSurface, ThemePreset } from "@/types/portfolio";
 
 interface TrailPoint {
   x: number;
@@ -21,9 +21,11 @@ const TRAIL_COLORS: Record<ThemePreset, { primary: string; soft: string; seconda
 export function CursorTrail({
   enabled,
   theme = "lilac",
+  surface = "dark",
 }: {
   enabled: boolean;
   theme?: ThemePreset;
+  surface?: ResolvedSurface;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -58,6 +60,7 @@ export function CursorTrail({
     window.addEventListener("mousemove", onMove, { passive: true });
 
     const colors = TRAIL_COLORS[theme] ?? TRAIL_COLORS.lilac;
+    const isLight = surface === "light";
 
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -70,15 +73,21 @@ export function CursorTrail({
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(next.x, next.y);
-          ctx.strokeStyle = `rgba(${colors.primary}, ${p.alpha * 0.45})`;
+          ctx.strokeStyle = `rgba(${isLight ? colors.secondary : colors.primary}, ${p.alpha * (isLight ? 0.35 : 0.45)})`;
           ctx.lineWidth = Math.max(1, p.radius * p.alpha);
           ctx.lineCap = "round";
           ctx.stroke();
         }
 
         const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 3);
-        gradient.addColorStop(0, `rgba(${colors.soft}, ${p.alpha * 0.4})`);
-        gradient.addColorStop(0.5, `rgba(${colors.secondary}, ${p.alpha * 0.16})`);
+        gradient.addColorStop(
+          0,
+          `rgba(${isLight ? colors.secondary : colors.soft}, ${p.alpha * (isLight ? 0.24 : 0.4)})`
+        );
+        gradient.addColorStop(
+          0.5,
+          `rgba(${colors.secondary}, ${p.alpha * (isLight ? 0.12 : 0.16)})`
+        );
         gradient.addColorStop(1, `rgba(${colors.secondary}, 0)`);
 
         ctx.fillStyle = gradient;
@@ -103,7 +112,7 @@ export function CursorTrail({
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMove);
     };
-  }, [enabled, theme]);
+  }, [enabled, theme, surface]);
 
   if (!enabled) return null;
 

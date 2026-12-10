@@ -63,14 +63,21 @@ export function ContactSection({
   return (
     <section
       id="contactScroll"
-      className="relative overflow-hidden border-t border-white/10 bg-[#080611] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-section-alt)] py-24 sm:py-32"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(124,58,237,0.22),transparent_55%)]" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 75% 25%, var(--accent-glow), transparent 55%)",
+          opacity: 0.65,
+        }}
+      />
 
       <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8">
         <div className="flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end">
           {/* Architectural Crosshair Monogram */}
-          <div className="relative flex h-24 w-24 items-center justify-center border border-[var(--border-strong)] bg-[#0E0B18]">
+          <div className="relative flex h-24 w-24 items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]">
             <span className="absolute -left-2 top-1/2 h-px w-4 bg-[var(--accent-primary)]" />
             <span className="absolute -right-2 top-1/2 h-px w-4 bg-[var(--accent-primary)]" />
             <span className="absolute -top-2 left-1/2 h-4 w-px bg-[var(--accent-primary)]" />
@@ -87,7 +94,7 @@ export function ContactSection({
                 x="12"
                 y="16"
                 textAnchor="middle"
-                fill="#F5F3FF"
+                fill="currentColor"
                 fontSize="8"
                 fontWeight="700"
                 fontFamily="monospace"
@@ -97,7 +104,7 @@ export function ContactSection({
             </svg>
           </div>
 
-          <h2 className="font-display text-4xl font-semibold tracking-tight text-white sm:text-right sm:text-6xl">
+          <h2 className="font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-right sm:text-6xl">
             Let’s start <br />
             creating together
           </h2>
@@ -138,11 +145,17 @@ export function ContactSection({
             <select
               value={interest}
               onChange={(e) => setInterest(e.target.value)}
-              className="h-[54px] w-full rounded-[14px] border border-[var(--border-subtle)] bg-[#0E0B18]/85 px-4 text-sm text-white outline-none transition focus:border-[var(--accent-primary)]"
+              className="h-[54px] w-full rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-primary)]"
             >
-              <option value="">You are interested in...</option>
+              <option value="" className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                You are interested in...
+              </option>
               {options.interests.map((opt) => (
-                <option key={opt} value={opt} className="bg-[#0E0B18] text-white">
+                <option
+                  key={opt}
+                  value={opt}
+                  className="bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                >
                   {opt}
                 </option>
               ))}
@@ -151,11 +164,17 @@ export function ContactSection({
             <select
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
-              className="h-[54px] w-full rounded-[14px] border border-[var(--border-subtle)] bg-[#0E0B18]/85 px-4 text-sm text-white outline-none transition focus:border-[var(--accent-primary)]"
+              className="h-[54px] w-full rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-primary)]"
             >
-              <option value="">Budget in USD...</option>
+              <option value="" className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                Budget in USD...
+              </option>
               {options.budgets.map((opt) => (
-                <option key={opt} value={opt} className="bg-[#0E0B18] text-white">
+                <option
+                  key={opt}
+                  value={opt}
+                  className="bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                >
                   {opt}
                 </option>
               ))}
@@ -181,7 +200,7 @@ export function ContactSection({
               className={`flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm ${
                 status.type === "success"
                   ? "border-[var(--border-olive)] bg-[var(--accent-olive-deep)]/20 text-[var(--accent-olive-soft)]"
-                  : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                  : "border-rose-500/40 bg-rose-500/10 text-rose-500"
               }`}
             >
               {status.type === "success" && (
@@ -201,7 +220,7 @@ export function ContactSection({
               {submitting ? "SENDING..." : "SUBMIT MESSAGE"}
             </button>
 
-            <p className="text-sm text-white/65">
+            <p className="text-sm text-[var(--text-muted)]">
               say hello —{" "}
               <a
                 href={`mailto:${profile.email}`}

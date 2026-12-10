@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { PortfolioData, ThemePreset } from "@/types/portfolio";
+import {
+  THEME_STORAGE_KEY,
+  VALID_THEMES,
+  useSurfaceMode,
+} from "@/lib/surface-mode";
 import { CursorTrail } from "./CursorTrail";
 import { ScrollTopButton } from "./ScrollTopButton";
 import { LeftSettingsBar } from "./LeftSettingsBar";
@@ -21,23 +26,17 @@ import { FaqSection } from "./FaqSection";
 import { ContactSection } from "./ContactSection";
 import { Footer } from "./Footer";
 
-const VALID_THEMES = new Set<ThemePreset>([
-  "lilac",
-  "amethyst",
-  "orchid",
-  "ultraviolet",
-  "olive",
-]);
-
 export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
   const [theme, setTheme] = useState<ThemePreset>(
     initialData.profile.themePreset || "lilac"
   );
   const [trailEnabled, setTrailEnabled] = useState(true);
+  const { surfaceMode, resolvedSurface, systemPref, setSurfaceMode } =
+    useSurfaceMode(initialData.profile.surfaceMode || "dark");
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("hx_theme") as ThemePreset | null;
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemePreset | null;
       if (saved && VALID_THEMES.has(saved)) {
         queueMicrotask(() => setTheme(saved));
       }
@@ -53,7 +52,7 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
   const handleThemeChange = (nextTheme: ThemePreset) => {
     setTheme(nextTheme);
     try {
-      localStorage.setItem("hx_theme", nextTheme);
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch {
       // ignore storage access errors
     }
@@ -62,12 +61,16 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
   const v = initialData.sectionVisibility;
 
   return (
-    <div className="min-h-screen bg-[#06050A] text-[#F5F3FF]">
-      <CursorTrail enabled={trailEnabled} theme={theme} />
+    <div className="min-h-screen bg-[var(--bg-void)] text-[var(--text-primary)] transition-colors duration-300">
+      <CursorTrail enabled={trailEnabled} theme={theme} surface={resolvedSurface} />
       <ScrollTopButton />
       <LeftSettingsBar
         theme={theme}
         onThemeChange={handleThemeChange}
+        surfaceMode={surfaceMode}
+        resolvedSurface={resolvedSurface}
+        systemPref={systemPref}
+        onSurfaceModeChange={setSurfaceMode}
         trailEnabled={trailEnabled}
         onToggleTrail={() => setTrailEnabled((prev) => !prev)}
       />
@@ -76,10 +79,14 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
         profile={initialData.profile}
         visibility={v}
         socials={initialData.socials}
+        surfaceMode={surfaceMode}
+        resolvedSurface={resolvedSurface}
+        systemPref={systemPref}
+        onSurfaceModeChange={setSurfaceMode}
       />
 
       <main>
-        <HeroSection profile={initialData.profile} />
+        <HeroSection profile={initialData.profile} resolvedSurface={resolvedSurface} />
 
         {v.works && <SelectedWorksSection works={initialData.works} />}
         {v.featured && <FeaturedSection items={initialData.featured} />}

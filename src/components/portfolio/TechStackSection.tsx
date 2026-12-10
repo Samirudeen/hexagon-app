@@ -9,14 +9,14 @@ export function TechStackSection({ tech }: { tech: TechItem[] }) {
   if (tech.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden border-t border-white/10 bg-[#06050A] py-24">
+    <section className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-void)] py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <p className="text-center font-mono-tech text-xs tracking-[0.22em] text-white/55">
+        <p className="text-center font-mono-tech text-xs tracking-[0.22em] text-[var(--text-muted)]">
           TECH STACK
         </p>
       </div>
 
-      <ul className="mt-12 divide-y divide-white/10 border-y border-white/10">
+      <ul className="mt-12 divide-y divide-[var(--line-subtle)] border-y border-[var(--line-subtle)]">
         {tech.map((item) => {
           const isActive = item.id === activeId;
           return (
@@ -25,7 +25,7 @@ export function TechStackSection({ tech }: { tech: TechItem[] }) {
               onMouseEnter={() => setActiveId(item.id)}
               onClick={() => setActiveId(item.id)}
               className={`group relative cursor-pointer overflow-hidden transition-colors duration-300 ${
-                isActive ? "bg-[var(--accent-secondary)]/12" : "hover:bg-white/[0.02]"
+                isActive ? "bg-[var(--accent-secondary)]/10" : "hover:bg-[var(--bg-chip)]"
               }`}
             >
               {/* Static Centered Row */}
@@ -35,10 +35,10 @@ export function TechStackSection({ tech }: { tech: TechItem[] }) {
                 }`}
               >
                 <div className="flex items-baseline gap-4">
-                  <span className="font-display text-3xl font-normal tracking-tight text-white/85 sm:text-5xl">
+                  <span className="font-display text-3xl font-normal tracking-tight text-[var(--text-secondary)] sm:text-5xl">
                     {item.name}
                   </span>
-                  <span className="font-mono-tech text-xs uppercase tracking-widest text-white/40">
+                  <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--text-faint)]">
                     {item.category}
                   </span>
                 </div>
@@ -57,14 +57,14 @@ export function TechStackSection({ tech }: { tech: TechItem[] }) {
                   {[0, 1, 2, 3, 4, 5, 6, 7].map((dup) => (
                     <div key={dup} className="flex items-center gap-8 whitespace-nowrap">
                       <div className="flex items-baseline gap-3">
-                        <span className="font-display text-4xl font-semibold tracking-tight text-white sm:text-6xl">
+                        <span className="font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-6xl">
                           {item.name}
                         </span>
                         <span className="font-mono-tech text-base text-[var(--accent-primary)]">
                           {item.proficiency}%
                         </span>
                       </div>
-                      <span className="inline-flex h-11 w-24 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[#0E0B18] px-3 font-mono-tech text-[11px] uppercase tracking-widest text-[var(--accent-soft)]">
+                      <span className="inline-flex h-11 w-24 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 font-mono-tech text-[11px] uppercase tracking-widest text-[var(--accent-soft)]">
                         {item.category || "STACK"}
                       </span>
                     </div>

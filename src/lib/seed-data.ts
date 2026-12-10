@@ -32,6 +32,7 @@ export const DEFAULT_PROFILE: SiteProfile = {
     "I started my journey in tech through project management and software testing, ensuring things work as they should. Over time, I transitioned into IT Business Analysis to shape solutions from the ground up. Most recently, I expanded my focus on operational excellence by spearheading the end-to-end efforts toward achieving ISO 27001 certification, bridging the gap between product innovation and rigorous information security. With over 4 years of experience, I now combine my background in BA, QA, and security governance with product strategy to build secure, high-value products that solve real problems.",
   languages: ["English (Fluent)"],
   themePreset: "lilac",
+  surfaceMode: "dark",
 };
 
 export const DEFAULT_SECTION_VISIBILITY: SectionVisibility = {

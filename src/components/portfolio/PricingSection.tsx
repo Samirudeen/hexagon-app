@@ -12,23 +12,30 @@ export function PricingSection({ plans }: { plans: PricingPlan[] }) {
   const displayPlans = filtered.length > 0 ? filtered : plans;
 
   return (
-    <section className="relative overflow-hidden border-t border-white/10 bg-[#080610] py-24 sm:py-32">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[500px] bg-[radial-gradient(ellipse_at_top,rgba(192,132,252,0.16),transparent_65%)]" />
+    <section className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-section-alt)] py-24 sm:py-32">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[500px]"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at top, var(--accent-glow), transparent 65%)",
+          opacity: 0.7,
+        }}
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
-        <h2 className="text-center font-display text-4xl font-semibold tracking-tight text-white sm:text-6xl">
+        <h2 className="text-center font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-6xl">
           Pricing made easy
         </h2>
 
         <div className="mt-8 flex justify-center">
-          <div className="inline-flex rounded-full border border-white/15 bg-[#0E0B18] p-1.5">
+          <div className="inline-flex rounded-full border border-[var(--line-subtle)] bg-[var(--bg-surface)] p-1.5">
             <button
               type="button"
               onClick={() => setCycle("monthly")}
               className={`flex items-center gap-2 rounded-full px-5 py-2.5 font-mono-tech text-xs font-medium transition ${
                 cycle === "monthly"
                   ? "bg-[var(--accent-secondary)] text-white shadow-[0_0_20px_var(--accent-glow)]"
-                  : "text-white/65 hover:text-white"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
               <span
@@ -44,7 +51,7 @@ export function PricingSection({ plans }: { plans: PricingPlan[] }) {
               className={`flex items-center gap-2 rounded-full px-5 py-2.5 font-mono-tech text-xs font-medium transition ${
                 cycle === "annual"
                   ? "bg-[var(--accent-secondary)] text-white shadow-[0_0_20px_var(--accent-glow)]"
-                  : "text-white/65 hover:text-white"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
               <span
@@ -53,7 +60,10 @@ export function PricingSection({ plans }: { plans: PricingPlan[] }) {
                 }`}
               />
               <span>
-                Annually — <span className="text-[var(--accent-soft)]">Save 20%</span>
+                Annually —{" "}
+                <span className={cycle === "annual" ? "text-white/90" : "text-[var(--accent-soft)]"}>
+                  Save 20%
+                </span>
               </span>
             </button>
           </div>
@@ -65,24 +75,32 @@ export function PricingSection({ plans }: { plans: PricingPlan[] }) {
               key={plan.id}
               className={`relative flex flex-col justify-between overflow-hidden rounded-3xl border p-8 transition ${
                 plan.isFeatured
-                  ? "border-[var(--accent-primary)] bg-gradient-to-b from-[#231242] via-[#130C24] to-[#0B0814] shadow-[0_24px_80px_rgba(124,58,237,0.28)]"
-                  : "border-white/12 bg-[#0D0A17]/90 hover:border-[var(--border-strong)]"
+                  ? "border-[var(--accent-primary)] shadow-[0_24px_80px_var(--accent-glow)]"
+                  : "border-[var(--line-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
               }`}
+              style={
+                plan.isFeatured
+                  ? {
+                      backgroundImage:
+                        "linear-gradient(to bottom, var(--bg-featured-from), var(--bg-featured-via), var(--bg-featured-to))",
+                    }
+                  : undefined
+              }
             >
               <div>
                 <div
                   className={`h-1 w-16 rounded-full ${
-                    plan.isFeatured ? "bg-[var(--accent-primary)]" : "bg-white/25"
+                    plan.isFeatured ? "bg-[var(--accent-primary)]" : "bg-[var(--line-strong)]"
                   }`}
                 />
-                <p className="mt-6 font-mono-tech text-xs uppercase tracking-[0.18em] text-white/75">
+                <p className="mt-6 font-mono-tech text-xs uppercase tracking-[0.18em] text-[var(--text-secondary)]">
                   {plan.name}
                 </p>
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-4xl font-semibold text-white sm:text-5xl">
+                  <span className="font-display text-4xl font-semibold text-[var(--text-primary)] sm:text-5xl">
                     {plan.price}
                   </span>
-                  <span className="text-sm text-white/55">{plan.periodLabel}</span>
+                  <span className="text-sm text-[var(--text-muted)]">{plan.periodLabel}</span>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
                   {plan.description}
@@ -92,23 +110,23 @@ export function PricingSection({ plans }: { plans: PricingPlan[] }) {
                   href="#contactScroll"
                   className={`mt-7 block w-full rounded-full py-3.5 text-center font-mono-tech text-xs font-semibold tracking-[0.16em] transition ${
                     plan.isFeatured
-                      ? "bg-[var(--accent-primary)] text-[#06050A] hover:brightness-110"
-                      : "border border-white/20 text-white hover:border-[var(--accent-primary)] hover:bg-[var(--accent-secondary)]/20"
+                      ? "bg-[var(--accent-secondary)] text-white shadow-[0_0_20px_var(--accent-glow)] hover:brightness-110"
+                      : "border border-[var(--line-strong)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-secondary)]/15"
                   }`}
                 >
                   {plan.ctaLabel || "CHOOSE THIS PLAN"}
                 </a>
 
-                <div className="my-7 h-px bg-white/10" />
+                <div className="my-7 h-px bg-[var(--line-subtle)]" />
 
-                <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-white/45">
+                <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[var(--text-faint)]">
                   What’s included:
                 </p>
                 <ul className="mt-4 space-y-3">
                   {plan.features.map((feat, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 text-sm text-white/85"
+                      className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]"
                     >
                       <span className="font-mono-tech text-[var(--accent-primary)]">
                         {"//"}

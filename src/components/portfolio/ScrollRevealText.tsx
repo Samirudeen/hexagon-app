@@ -45,7 +45,7 @@ export function ScrollRevealText({
             key={`${word}-${idx}`}
             className="inline-block transition-colors duration-300"
             style={{
-              color: lit ? "#F5F3FF" : "rgba(245, 243, 255, 0.28)",
+              color: lit ? "var(--text-primary)" : "var(--text-reveal-dim)",
             }}
           >
             {word}

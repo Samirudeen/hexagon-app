@@ -4,7 +4,22 @@ Append-only chronological audit trail of architectural, UI, database, media, and
 
 ---
 
-## 2026-12-10 — Theme Propagation Hardening (`/cv`, `CursorTrail`) & Governance Checks
+## 2026-12-10 — Light / Gray / Dark Surface Modes, Secondary System Auto & Grainy Texture
+- **Scope:** Surface Architecture, CSS Grain Texture, Portfolio Components, `/cv`, Admin CMS
+- **Summary:**
+  - Added three primary explicit surface modes (**Light** warm paper, **Gray** architectural slate, **Dark** obsidian) plus **System** as a secondary OS-following mode via `SurfaceMode` / `ResolvedSurface` types and `useSurfaceMode()` (`src/lib/surface-mode.ts`) with `hx_surface_mode` persistence.
+  - Added a system-wide tactile **grainy texture** overlay (`.hx-grain-overlay` in `src/app/globals.css` and `src/app/layout.tsx`) using pure inline SVG `feTurbulence` monochrome noise with mode-tuned `--grain-opacity` & `--grain-blend` (`hidden` in `@media print`).
+  - Refactored all 18 portfolio components, `Header.tsx` (compact surface switcher + offcanvas controls), `LeftSettingsBar.tsx` (3-button primary Surface Mode + secondary System toggle), `HeroSection.tsx` (surface-aware corridor canvas & scrims), `CursorTrail.tsx`, and `CvDocument.tsx` to semantic surface/ink CSS custom properties with contrast-tuned light/olive overrides.
+  - Added `Default Surface Mode` selector in `AdminDashboard.tsx` (`Profile, Hero & Theme`) and locked `AdminPortalShell.tsx` to `data-surface="dark"`.
+- **Files Touched:**
+  - Added: `src/lib/surface-mode.ts`
+  - Modified: `src/types/portfolio.ts`, `src/lib/seed-data.ts`, `src/app/globals.css`, `src/app/layout.tsx`, all portfolio components (`PortfolioApp.tsx`, `Header.tsx`, `HeroSection.tsx`, `LeftSettingsBar.tsx`, `CursorTrail.tsx`, `ScrollRevealText.tsx`, `ScrollTopButton.tsx`, `SelectedWorksSection.tsx`, `FeaturedSection.tsx`, `ServicesSection.tsx`, `ProcessSection.tsx`, `AboutCvSection.tsx`, `TechStackSection.tsx`, `BrandsSection.tsx`, `AwardsSection.tsx`, `TestimonialsSection.tsx`, `PricingSection.tsx`, `FaqSection.tsx`, `ContactSection.tsx`, `Footer.tsx`), `src/components/cv/CvDocument.tsx`, `src/components/admin/AdminDashboard.tsx`, `src/components/admin/AdminPortalShell.tsx`, `CODEBASE_MAP.md`, `CHANGELOG.md`
+- **DB / Env Impact:** Backward-compatible optional `profile.surfaceMode` JSON field (defaults to `"dark"` when unset in existing Neon Postgres rows).
+- **Verification:** `npm run map:check`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, and live production check on `https://samir.hexagon.com.ng`.
+
+---
+
+## 2026-12-10 (`bafd322`) — Theme Propagation Hardening (`/cv`, `CursorTrail`) & Governance Checks
 - **Scope:** Theme Tokens, `/cv` & Portfolio UI, `npm run map:check` Governance
 - **Summary:**
   - Extended active `data-theme` + `hx_theme` persistence and Option A olive green dual-accents to `CvDocument.tsx` (`/cv`), `CursorTrail.tsx` (dynamic RGB palettes per `ThemePreset`), `ScrollTopButton.tsx`, `LeftSettingsBar.tsx`, `SelectedWorksSection.tsx`, `FeaturedSection.tsx`, and `ContactSection.tsx`.

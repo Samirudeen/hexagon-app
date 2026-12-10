@@ -21,16 +21,22 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
   return (
     <section
       id="workScroll"
-      className="relative overflow-hidden border-t border-white/10 bg-[#06050A] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-void)] py-24 sm:py-32"
     >
-      {/* Subtle violet mountain/horizon glow */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.22),transparent_70%)]" />
+      {/* Subtle horizon glow */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-96"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at top, var(--accent-glow), transparent 70%)",
+        }}
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           {/* Left: Vertical Title Wheel & Rotating Seal */}
           <div className="lg:col-span-5">
-            <p className="font-mono-tech text-xs tracking-[0.22em] text-white/55">
+            <p className="font-mono-tech text-xs tracking-[0.22em] text-[var(--text-muted)]">
               SELECTED WORKS
             </p>
 
@@ -44,8 +50,8 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
                     onClick={() => setActiveIndex(idx)}
                     className={`block w-full text-left font-display text-3xl font-semibold tracking-tight transition-all duration-300 sm:text-5xl ${
                       isActive
-                        ? "translate-x-2 text-white"
-                        : "text-white/25 hover:text-white/65"
+                        ? "translate-x-2 text-[var(--text-primary)]"
+                        : "text-[var(--text-faint)] hover:text-[var(--text-secondary)]"
                     }`}
                   >
                     <span className="inline-flex items-center gap-3">
@@ -60,7 +66,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
 
               {/* Rotating Award Emblem */}
               <div className="mt-8 inline-flex items-center gap-4 pt-2">
-                <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[#0E0B18]">
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]">
                   <svg
                     viewBox="0 0 100 100"
                     className="animate-spin-slow h-14 w-14 text-[var(--accent-soft)]"
@@ -79,14 +85,14 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
                   </svg>
                   <Sparkles className="absolute h-4 w-4 text-[var(--accent-primary)]" />
                 </div>
-                <p className="max-w-[220px] text-xs leading-relaxed text-white/60">
+                <p className="max-w-[220px] text-xs leading-relaxed text-[var(--text-muted)]">
                   {activeWork.summary}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right: Showcase Image */}
+          {/* Right: Showcase Image (keeps dark caption scrim inside image frame for readability) */}
           <div className="lg:col-span-7">
             <div
               onClick={() => setModalWork(activeWork)}
@@ -104,17 +110,17 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
                 alt={activeWork.title}
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#06050A]/85 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#06050A]/90 via-[#06050A]/25 to-transparent" />
               <div className="absolute bottom-5 left-6 right-6 flex items-end justify-between gap-4">
                 <div>
-                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[var(--accent-soft)]">
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#E9D5FF]">
                     {activeWork.category}
                   </p>
                   <h3 className="mt-1 font-display text-2xl font-semibold text-white">
                     {activeWork.title}
                   </h3>
                 </div>
-                <span className="rounded-full border border-[var(--border-strong)] bg-[#06050A]/80 px-4 py-2 font-mono-tech text-xs text-[var(--accent-soft)] backdrop-blur-md transition group-hover:bg-[var(--accent-secondary)] group-hover:text-white">
+                <span className="rounded-full border border-white/25 bg-[#06050A]/80 px-4 py-2 font-mono-tech text-xs text-[#E9D5FF] backdrop-blur-md transition group-hover:bg-[var(--accent-secondary)] group-hover:text-white">
                   OPEN CASE STUDY
                 </span>
               </div>
@@ -123,7 +129,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
         </div>
 
         {/* Bottom Controls Bar */}
-        <div className="mt-10 grid grid-cols-1 items-center gap-6 border-t border-white/10 pt-8 md:grid-cols-12">
+        <div className="mt-10 grid grid-cols-1 items-center gap-6 border-t border-[var(--line-subtle)] pt-8 md:grid-cols-12">
           <div className="flex flex-wrap gap-2 md:col-span-5">
             {activeWork.tags.map((tag) => (
               <span
@@ -139,18 +145,18 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
             <button
               type="button"
               onClick={prev}
-              className="inline-flex items-center gap-2 font-mono-tech text-xs font-medium tracking-[0.16em] text-white/75 transition hover:text-[var(--accent-primary)]"
+              className="inline-flex items-center gap-2 font-mono-tech text-xs font-medium tracking-[0.16em] text-[var(--text-secondary)] transition hover:text-[var(--accent-primary)]"
             >
               <ArrowLeft className="h-4 w-4" />
               PREV
             </button>
-            <span className="font-mono-tech text-xs text-white/35">
+            <span className="font-mono-tech text-xs text-[var(--text-faint)]">
               0{activeIndex + 1} / 0{works.length}
             </span>
             <button
               type="button"
               onClick={next}
-              className="inline-flex items-center gap-2 font-mono-tech text-xs font-medium tracking-[0.16em] text-white/75 transition hover:text-[var(--accent-primary)]"
+              className="inline-flex items-center gap-2 font-mono-tech text-xs font-medium tracking-[0.16em] text-[var(--text-secondary)] transition hover:text-[var(--accent-primary)]"
             >
               NEXT
               <ArrowRight className="h-4 w-4" />
@@ -158,7 +164,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
           </div>
 
           <div className="text-left md:col-span-3 md:text-right">
-            <p className="font-display text-5xl font-semibold tracking-tighter text-white sm:text-6xl">
+            <p className="font-display text-5xl font-semibold tracking-tighter text-[var(--text-primary)] sm:text-6xl">
               {yearPrefix}
               <span className="text-[var(--accent-primary)]">{yearSuffix}</span>
             </p>
@@ -170,29 +176,30 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
       {modalWork && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 bg-black/75 backdrop-blur-md"
             onClick={() => setModalWork(null)}
           />
-          <div className="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[var(--border-strong)] bg-[#0C0915] p-6 shadow-2xl sm:p-9">
+          <div className="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-2xl sm:p-9">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[var(--accent-primary)]">
                   {modalWork.category} — {modalWork.year}
                 </p>
-                <h3 className="mt-1 font-display text-3xl font-bold text-white">
+                <h3 className="mt-1 font-display text-3xl font-bold text-[var(--text-primary)]">
                   {modalWork.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setModalWork(null)}
-                className="rounded-full border border-white/15 p-2 text-white/70 transition hover:border-[var(--accent-primary)] hover:text-white"
+                aria-label="Close case study"
+                className="rounded-full border border-[var(--line-subtle)] p-2 text-[var(--text-muted)] transition hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-6 aspect-[16/10] overflow-hidden rounded-2xl border border-white/10">
+            <div className="mt-6 aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--line-subtle)] bg-[#0E0B18]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={modalWork.imageUrl || "/images/work-1.svg"}
@@ -213,11 +220,11 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
             </div>
 
             <div className="mt-6 space-y-4">
-              <p className="text-base leading-relaxed text-white/90">
+              <p className="text-base leading-relaxed text-[var(--text-primary)]">
                 {modalWork.summary}
               </p>
               {modalWork.caseStudy && (
-                <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-sm leading-relaxed text-white/70">
+                <div className="rounded-2xl border border-[var(--line-subtle)] bg-[var(--bg-chip)] p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
                   {modalWork.caseStudy}
                 </div>
               )}
@@ -240,7 +247,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
                   href={modalWork.repoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 font-mono-tech text-xs font-medium text-white/85 transition hover:border-[var(--accent-primary)]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--line-subtle)] px-5 py-2.5 font-mono-tech text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
                 >
                   REPOSITORY
                   <Code2 className="h-3.5 w-3.5" />

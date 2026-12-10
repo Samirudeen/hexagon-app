@@ -32,16 +32,23 @@ export function AboutCvSection({
   return (
     <section
       id="aboutScroll"
-      className="relative overflow-hidden border-t border-white/10 bg-[#080611] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-section-alt)] py-24 sm:py-32"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_35%,rgba(124,58,237,0.18),transparent_55%),radial-gradient(circle_at_80%_75%,rgba(154,179,102,0.12),transparent_50%)]" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 25% 35%, var(--accent-glow), transparent 55%), radial-gradient(circle at 80% 75%, var(--accent-olive-glow), transparent 50%)",
+          opacity: 0.45,
+        }}
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
           {/* Left: Portrait, Signature & Spinning Badge */}
           <div className="lg:col-span-5">
             <div className="relative mx-auto max-w-md lg:mx-0">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[radial-gradient(circle_at_50%_28%,rgba(192,132,252,0.22),#0A0812_74%)] shadow-[0_24px_80px_rgba(124,58,237,0.22)]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[radial-gradient(circle_at_50%_28%,rgba(192,132,252,0.22),#0E0B18_74%)] shadow-[0_24px_80px_var(--accent-glow)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={profile.portraitUrl || "/images/portrait.svg"}
@@ -53,14 +60,14 @@ export function AboutCvSection({
                   <p className="font-display text-2xl font-semibold italic tracking-tight text-white">
                     {profile.fullName}
                   </p>
-                  <p className="mt-1 font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[var(--accent-soft)]">
+                  <p className="mt-1 font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#E9D5FF]">
                     {profile.location}
                   </p>
                 </div>
               </div>
 
               {/* Spinning Seal */}
-              <div className="absolute -bottom-6 -right-4 flex h-28 w-28 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[#0A0812]/95 shadow-[0_0_30px_var(--accent-glow)] backdrop-blur-md sm:-right-7">
+              <div className="absolute -bottom-6 -right-4 flex h-28 w-28 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[0_0_30px_var(--accent-glow)] backdrop-blur-md sm:-right-7">
                 <svg
                   viewBox="0 0 100 100"
                   className="animate-spin-slow h-24 w-24 text-[var(--accent-primary)]"
@@ -77,7 +84,7 @@ export function AboutCvSection({
                     </textPath>
                   </text>
                 </svg>
-                <span className="absolute font-mono-tech text-xs font-bold text-white">
+                <span className="absolute font-mono-tech text-xs font-bold text-[var(--text-primary)]">
                   {profile.monogram}
                 </span>
               </div>
@@ -86,7 +93,7 @@ export function AboutCvSection({
 
           {/* Right: Scroll Reveal Statement + CV Tabs */}
           <div className="lg:col-span-7">
-            <p className="font-mono-tech text-xs tracking-[0.22em] text-white/55">
+            <p className="font-mono-tech text-xs tracking-[0.22em] text-[var(--text-muted)]">
               ABOUT ME &amp; CURRICULUM VITAE
             </p>
 
@@ -95,18 +102,18 @@ export function AboutCvSection({
               className="mt-5 font-display text-2xl font-normal leading-snug tracking-tight sm:text-4xl"
             />
 
-            <div className="my-8 h-px bg-gradient-to-r from-[var(--accent-primary)]/40 via-white/10 to-transparent" />
+            <div className="my-8 h-px bg-gradient-to-r from-[var(--accent-primary)]/40 via-[var(--line-subtle)] to-transparent" />
 
             {/* CV Tabs */}
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="inline-flex rounded-full border border-white/10 bg-[#0E0B18] p-1">
+              <div className="inline-flex rounded-full border border-[var(--line-subtle)] bg-[var(--bg-surface)] p-1">
                 <button
                   type="button"
                   onClick={() => setTab("experience")}
                   className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-tech text-xs transition ${
                     tab === "experience"
                       ? "bg-[var(--accent-secondary)] text-white"
-                      : "text-white/60 hover:text-white"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <Briefcase className="h-3.5 w-3.5" />
@@ -118,7 +125,7 @@ export function AboutCvSection({
                   className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-tech text-xs transition ${
                     tab === "education"
                       ? "bg-[var(--accent-secondary)] text-white"
-                      : "text-white/60 hover:text-white"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <GraduationCap className="h-3.5 w-3.5" />
@@ -130,7 +137,7 @@ export function AboutCvSection({
                   className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-tech text-xs transition ${
                     tab === "certifications"
                       ? "bg-[var(--accent-secondary)] text-white"
-                      : "text-white/60 hover:text-white"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <Award className="h-3.5 w-3.5" />
@@ -140,7 +147,7 @@ export function AboutCvSection({
 
               <Link
                 href="/cv"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-white/[0.03] px-4 py-2 font-mono-tech text-xs tracking-wider text-[var(--accent-olive-soft)] transition hover:border-[var(--accent-olive)] hover:bg-[var(--accent-olive-deep)]/25"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--bg-chip)] px-4 py-2 font-mono-tech text-xs tracking-wider text-[var(--accent-olive-soft)] transition hover:border-[var(--accent-olive)] hover:bg-[var(--accent-olive-deep)]/20"
               >
                 <FileText className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
                 OPEN PRINTABLE CV / PDF
@@ -148,7 +155,7 @@ export function AboutCvSection({
             </div>
 
             {/* Tab Body */}
-            <div className="mt-6 divide-y divide-white/10">
+            <div className="mt-6 divide-y divide-[var(--line-subtle)]">
               {tab === "experience" &&
                 experiences.map((exp) => {
                   const isOpen = expandedId === exp.id;
@@ -160,18 +167,18 @@ export function AboutCvSection({
                         className="flex w-full items-center justify-between gap-4 text-left"
                       >
                         <div>
-                          <p className="font-display text-lg font-medium text-white">
+                          <p className="font-display text-lg font-medium text-[var(--text-primary)]">
                             {exp.role}{" "}
                             <span className="text-[var(--accent-primary)]">
                               @ {exp.company}
                             </span>
                           </p>
-                          <p className="mt-0.5 text-xs text-white/50">
+                          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                             {exp.location}
                           </p>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="font-mono-tech text-xs text-white/70">
+                          <span className="font-mono-tech text-xs text-[var(--text-secondary)]">
                             {exp.period}
                           </span>
                           <ChevronDown
@@ -183,7 +190,7 @@ export function AboutCvSection({
                       </button>
 
                       {isOpen && (
-                        <div className="mt-3 space-y-2 pl-1 text-sm leading-relaxed text-white/70">
+                        <div className="mt-3 space-y-2 pl-1 text-sm leading-relaxed text-[var(--text-secondary)]">
                           {exp.description && <p>{exp.description}</p>}
                           {exp.highlights.length > 0 && (
                             <ul className="space-y-1.5 pt-1">
@@ -207,19 +214,19 @@ export function AboutCvSection({
                 education.map((edu) => (
                   <div key={edu.id} className="py-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="font-display text-lg font-medium text-white">
+                      <p className="font-display text-lg font-medium text-[var(--text-primary)]">
                         {edu.degree}
                       </p>
                       <span className="font-mono-tech text-xs text-[var(--accent-primary)]">
                         {edu.period}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-white/80">
+                    <p className="mt-1 text-sm font-medium text-[var(--text-secondary)]">
                       {edu.institution} —{" "}
-                      <span className="text-white/50">{edu.location}</span>
+                      <span className="text-[var(--text-muted)]">{edu.location}</span>
                     </p>
                     {edu.description && (
-                      <p className="mt-2 text-sm leading-relaxed text-white/65">
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
                         {edu.description}
                       </p>
                     )}
@@ -233,10 +240,10 @@ export function AboutCvSection({
                     className="flex flex-wrap items-center justify-between gap-3 py-4"
                   >
                     <div>
-                      <p className="font-display text-base font-medium text-white">
+                      <p className="font-display text-base font-medium text-[var(--text-primary)]">
                         {cert.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-white/55">
+                      <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                         {cert.issuer}
                       </p>
                     </div>
@@ -249,7 +256,7 @@ export function AboutCvSection({
                           href={cert.credentialUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-full border border-white/15 px-3 py-1 font-mono-tech text-[11px] text-white/75 hover:border-[var(--accent-primary)]"
+                          className="rounded-full border border-[var(--line-subtle)] px-3 py-1 font-mono-tech text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
                         >
                           VERIFY
                         </a>

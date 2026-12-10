@@ -36,8 +36,9 @@ export default function RootLayout({
       lang="en"
       className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
-      <body className="min-h-screen bg-[#06050A] text-[#F5F3FF] antialiased selection:bg-[#C084FC]/30 selection:text-[#F5F3FF]">
+      <body className="min-h-screen bg-[var(--bg-void)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent-glow)] selection:text-[var(--text-primary)]">
         {children}
+        <div className="hx-grain-overlay no-print" aria-hidden="true" />
       </body>
     </html>
   );

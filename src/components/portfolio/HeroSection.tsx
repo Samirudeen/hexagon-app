@@ -3,9 +3,15 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight, FileText } from "lucide-react";
-import type { SiteProfile } from "@/types/portfolio";
+import type { ResolvedSurface, SiteProfile } from "@/types/portfolio";
 
-export function HeroSection({ profile }: { profile: SiteProfile }) {
+export function HeroSection({
+  profile,
+  resolvedSurface = "dark",
+}: {
+  profile: SiteProfile;
+  resolvedSurface?: ResolvedSurface;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -30,11 +36,13 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Base void black
-      ctx.fillStyle = "#06050A";
+      const isLight = resolvedSurface === "light";
+      const isGray = resolvedSurface === "gray";
+
+      ctx.fillStyle = isLight ? "#f2efe8" : isGray ? "#23262b" : "#06050A";
       ctx.fillRect(0, 0, w, h);
 
-      // Perspective violet corridor frames inspired by hero video backdrop
+      // Perspective corridor frames adapting cleanly to Dark / Gray / Light
       const cx = w * 0.52;
       const cy = h * 0.46;
       const frameCount = 14;
@@ -43,17 +51,28 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
         const scale = Math.pow(progress, 1.85);
         const rw = w * 1.15 * scale;
         const rh = h * 1.05 * scale;
-        const alpha = Math.sin(progress * Math.PI) * 0.28;
+        const alpha = Math.sin(progress * Math.PI) * (isLight ? 0.24 : 0.28);
 
-        ctx.strokeStyle =
-          i % 2 === 0
-            ? `rgba(192, 132, 252, ${alpha})`
-            : `rgba(124, 58, 237, ${alpha * 0.9})`;
+        if (isLight) {
+          ctx.strokeStyle =
+            i % 2 === 0
+              ? `rgba(109, 40, 217, ${alpha * 0.65})`
+              : `rgba(75, 98, 36, ${alpha * 0.55})`;
+        } else if (isGray) {
+          ctx.strokeStyle =
+            i % 2 === 0
+              ? `rgba(192, 132, 252, ${alpha * 0.85})`
+              : `rgba(179, 201, 125, ${alpha * 0.7})`;
+        } else {
+          ctx.strokeStyle =
+            i % 2 === 0
+              ? `rgba(192, 132, 252, ${alpha})`
+              : `rgba(124, 58, 237, ${alpha * 0.9})`;
+        }
         ctx.lineWidth = 1 + scale * 1.6;
         ctx.strokeRect(cx - rw / 2, cy - rh / 2, rw, rh);
       }
 
-      // Soft ambient lilac & purple nebula glows
       const g1 = ctx.createRadialGradient(
         w * (0.28 + Math.sin(tick) * 0.05),
         h * 0.35,
@@ -62,9 +81,15 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
         h * 0.35,
         w * 0.48
       );
-      g1.addColorStop(0, "rgba(124, 58, 237, 0.28)");
-      g1.addColorStop(0.5, "rgba(88, 28, 135, 0.12)");
-      g1.addColorStop(1, "rgba(6, 5, 10, 0)");
+      if (isLight) {
+        g1.addColorStop(0, "rgba(124, 58, 237, 0.12)");
+        g1.addColorStop(0.5, "rgba(75, 98, 36, 0.06)");
+        g1.addColorStop(1, "rgba(242, 239, 232, 0)");
+      } else {
+        g1.addColorStop(0, "rgba(124, 58, 237, 0.24)");
+        g1.addColorStop(0.5, "rgba(85, 107, 47, 0.1)");
+        g1.addColorStop(1, "rgba(6, 5, 10, 0)");
+      }
       ctx.fillStyle = g1;
       ctx.fillRect(0, 0, w, h);
 
@@ -76,8 +101,8 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
         h * 0.65,
         w * 0.42
       );
-      g2.addColorStop(0, "rgba(192, 132, 252, 0.2)");
-      g2.addColorStop(1, "rgba(6, 5, 10, 0)");
+      g2.addColorStop(0, isLight ? "rgba(75, 98, 36, 0.1)" : "rgba(192, 132, 252, 0.18)");
+      g2.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = g2;
       ctx.fillRect(0, 0, w, h);
 
@@ -90,7 +115,7 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [resolvedSurface]);
 
   return (
     <section
@@ -104,13 +129,26 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
           <img
             src={profile.heroMediaUrl}
             alt="Hero backdrop"
-            className="h-full w-full object-cover opacity-40"
+            className="h-full w-full object-cover transition-opacity duration-300"
+            style={{ opacity: "var(--hero-media-opacity)" }}
           />
         ) : (
           <canvas ref={canvasRef} className="h-full w-full" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#06050A]/65 via-transparent to-[#06050A]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,transparent_30%,#06050A_95%)]" />
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "linear-gradient(to bottom, var(--hero-scrim-top), transparent 45%, var(--hero-scrim-bottom))",
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at top, transparent 32%, var(--hero-scrim-bottom) 95%)",
+          }}
+        />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
@@ -120,7 +158,7 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
             <ul className="mb-8 space-y-2">
               {profile.roles.map((role) => (
                 <li key={role} className="overflow-hidden">
-                  <span className="inline-flex items-center gap-2.5 font-mono-tech text-xs font-medium tracking-[0.2em] text-[#E9D5FF]/80">
+                  <span className="inline-flex items-center gap-2.5 font-mono-tech text-xs font-medium tracking-[0.2em] text-[var(--accent-soft)]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-olive)]" />
                     {role}
                   </span>
@@ -128,31 +166,31 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
               ))}
             </ul>
 
-            <h1 className="font-display text-[clamp(3.6rem,11.5vw,9.5rem)] font-bold leading-[0.88] tracking-[-0.04em] text-white">
+            <h1 className="font-display text-[clamp(3.6rem,11.5vw,9.5rem)] font-bold leading-[0.88] tracking-[-0.04em] text-[var(--text-primary)]">
               {profile.displayName}
               <span className="animate-blink-underscore text-[var(--accent-primary)]">
                 _
               </span>
             </h1>
-            <p className="mt-4 font-mono-tech text-xs uppercase tracking-[0.22em] text-white/60 sm:text-sm">
+            <p className="mt-4 font-mono-tech text-xs uppercase tracking-[0.22em] text-[var(--text-muted)] sm:text-sm">
               {profile.fullName} — {profile.title}
             </p>
           </div>
 
           {/* Right Column: Availability, Bio & CTAs */}
           <div className="flex flex-col justify-between gap-10 lg:col-span-4">
-            <div className="flex items-center justify-between border-b border-white/15 pb-4 font-mono-tech text-xs tracking-[0.16em]">
-              <div className="flex items-center gap-2.5 text-white/90">
+            <div className="flex items-center justify-between border-b border-[var(--line-subtle)] pb-4 font-mono-tech text-xs tracking-[0.16em]">
+              <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
                 <span
                   className={`h-2 w-2 rounded-full ${
                     profile.availabilityEnabled
                       ? "animate-pulse bg-[var(--accent-olive)] shadow-[0_0_12px_var(--accent-olive-glow)]"
-                      : "bg-white/30"
+                      : "bg-[var(--text-faint)]"
                   }`}
                 />
                 <span>{profile.availabilityText}</span>
               </div>
-              <span className="text-white/55">© {profile.copyrightYear}</span>
+              <span className="text-[var(--text-muted)]">© {profile.copyrightYear}</span>
             </div>
 
             <div>
@@ -171,7 +209,7 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
 
                 <Link
                   href="/cv"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[#0E0B18]/80 px-5 py-3.5 font-mono-tech text-xs font-medium tracking-[0.16em] text-[var(--accent-olive-soft)] transition hover:border-[var(--accent-olive)] hover:bg-[var(--accent-olive-deep)]/20"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--bg-surface)] px-5 py-3.5 font-mono-tech text-xs font-medium tracking-[0.16em] text-[var(--accent-olive-soft)] transition hover:border-[var(--accent-olive)] hover:bg-[var(--accent-olive-deep)]/20"
                 >
                   <FileText className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
                   VIEW CV
