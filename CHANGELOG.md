@@ -4,7 +4,18 @@ Append-only chronological audit trail of architectural, UI, database, media, and
 
 ---
 
-## 2026-12-10 — Olive Green Dual-Accent Design & Codebase Documentation System
+## 2026-12-10 — Theme Propagation Hardening (`/cv`, `CursorTrail`) & Governance Checks
+- **Scope:** Theme Tokens, `/cv` & Portfolio UI, `npm run map:check` Governance
+- **Summary:**
+  - Extended active `data-theme` + `hx_theme` persistence and Option A olive green dual-accents to `CvDocument.tsx` (`/cv`), `CursorTrail.tsx` (dynamic RGB palettes per `ThemePreset`), `ScrollTopButton.tsx`, `LeftSettingsBar.tsx`, `SelectedWorksSection.tsx`, `FeaturedSection.tsx`, and `ContactSection.tsx`.
+  - Hardened `scripts/check-codebase-map.mjs` to enforce the `<=250`-line token budget on `CODEBASE_MAP.md`, verify `CHANGELOG.md` audit entries, and verify `AGENTS.md` protocol markers.
+- **Files Touched:** `src/components/portfolio/PortfolioApp.tsx`, `src/components/portfolio/CursorTrail.tsx`, `src/components/cv/CvDocument.tsx`, `src/components/portfolio/ScrollTopButton.tsx`, `src/components/portfolio/LeftSettingsBar.tsx`, `src/components/portfolio/SelectedWorksSection.tsx`, `src/components/portfolio/FeaturedSection.tsx`, `src/components/portfolio/ContactSection.tsx`, `scripts/check-codebase-map.mjs`, `CODEBASE_MAP.md`, `CHANGELOG.md`
+- **DB / Env Impact:** None.
+- **Verification:** `npm run map:check`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, and live checks on `https://samir.hexagon.com.ng/` and `/cv`.
+
+---
+
+## 2026-12-10 (`46daacc`) — Olive Green Dual-Accent Design & Codebase Documentation System
 - **Scope:** UI Theme Tokens, Portfolio Components, Admin CMS, Tooling & Governance Docs
 - **Summary:**
   - Infused Option A olive green dual-accents (`--accent-olive`, `--accent-olive-deep`, `--accent-olive-soft`, `--accent-olive-glow`, `--border-olive`) and added a selectable `olive` (`Olive Obsidian`) theme preset alongside existing purple/lilac presets.

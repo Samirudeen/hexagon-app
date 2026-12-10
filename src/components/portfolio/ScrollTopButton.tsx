@@ -27,13 +27,13 @@ export function ScrollTopButton() {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Scroll to top"
-      className={`fixed bottom-7 right-7 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#0E0B18]/90 text-[#F5F3FF] shadow-[0_0_24px_rgba(124,58,237,0.35)] backdrop-blur-md transition-all duration-300 hover:scale-105 ${
+      className={`fixed bottom-7 right-7 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#0E0B18]/90 text-[#F5F3FF] shadow-[0_0_24px_var(--accent-glow)] backdrop-blur-md transition-all duration-300 hover:scale-105 ${
         visible
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-4 opacity-0"
       }`}
       style={{
-        backgroundImage: `conic-gradient(var(--accent-primary) ${angle}deg, rgba(192,132,252,0.14) ${angle}deg)`,
+        backgroundImage: `conic-gradient(var(--accent-primary) ${angle}deg, var(--border-subtle) ${angle}deg)`,
         padding: "2px",
       }}
     >

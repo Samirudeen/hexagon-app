@@ -21,6 +21,14 @@ import { FaqSection } from "./FaqSection";
 import { ContactSection } from "./ContactSection";
 import { Footer } from "./Footer";
 
+const VALID_THEMES = new Set<ThemePreset>([
+  "lilac",
+  "amethyst",
+  "orchid",
+  "ultraviolet",
+  "olive",
+]);
+
 export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
   const [theme, setTheme] = useState<ThemePreset>(
     initialData.profile.themePreset || "lilac"
@@ -28,18 +36,38 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
   const [trailEnabled, setTrailEnabled] = useState(true);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("hx_theme") as ThemePreset | null;
+      if (saved && VALID_THEMES.has(saved)) {
+        queueMicrotask(() => setTheme(saved));
+      }
+    } catch {
+      // ignore storage access errors
+    }
+  }, []);
+
+  useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
+
+  const handleThemeChange = (nextTheme: ThemePreset) => {
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem("hx_theme", nextTheme);
+    } catch {
+      // ignore storage access errors
+    }
+  };
 
   const v = initialData.sectionVisibility;
 
   return (
     <div className="min-h-screen bg-[#06050A] text-[#F5F3FF]">
-      <CursorTrail enabled={trailEnabled} />
+      <CursorTrail enabled={trailEnabled} theme={theme} />
       <ScrollTopButton />
       <LeftSettingsBar
         theme={theme}
-        onThemeChange={setTheme}
+        onThemeChange={handleThemeChange}
         trailEnabled={trailEnabled}
         onToggleTrail={() => setTrailEnabled((prev) => !prev)}
       />

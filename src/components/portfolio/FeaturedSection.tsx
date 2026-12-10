@@ -75,7 +75,7 @@ export function FeaturedSection({ items }: { items: FeaturedItem[] }) {
           </h2>
           <a
             href="#workScroll"
-            className="rounded-full border border-[var(--border-strong)] px-6 py-3 font-mono-tech text-xs tracking-[0.18em] text-[#E9D5FF] transition hover:bg-[var(--accent-secondary)] hover:text-white"
+            className="rounded-full border border-[var(--border-strong)] px-6 py-3 font-mono-tech text-xs tracking-[0.18em] text-[var(--accent-soft)] transition hover:bg-[var(--accent-secondary)] hover:text-white"
           >
             BROWSE ALL
           </a>

@@ -33,7 +33,7 @@ export function LeftSettingsBar({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open theme and studio settings"
-          className="group flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#0E0B18]/85 text-[#E9D5FF] shadow-[0_0_20px_rgba(124,58,237,0.22)] backdrop-blur-md transition hover:border-[var(--accent-primary)] hover:text-white"
+          className="group flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[#0E0B18]/85 text-[var(--accent-soft)] shadow-[0_0_20px_var(--accent-glow)] backdrop-blur-md transition hover:border-[var(--accent-primary)] hover:text-white"
         >
           <Settings className="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" />
         </button>
@@ -50,7 +50,7 @@ export function LeftSettingsBar({
               <div className="flex items-center justify-between border-b border-white/10 pb-5">
                 <div className="flex items-center gap-2.5">
                   <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" />
-                  <span className="font-mono-tech text-xs tracking-[0.2em] text-[#E9D5FF]">
+                  <span className="font-mono-tech text-xs tracking-[0.2em] text-[var(--accent-soft)]">
                     THEME STUDIO
                   </span>
                 </div>
@@ -124,7 +124,7 @@ export function LeftSettingsBar({
             <div className="space-y-2.5 border-t border-white/10 pt-5">
               <Link
                 href="/cv"
-                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs font-mono-tech uppercase tracking-wider text-[#E9D5FF] transition hover:border-[var(--accent-primary)]"
+                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs font-mono-tech uppercase tracking-wider text-[var(--accent-soft)] transition hover:border-[var(--accent-primary)]"
               >
                 <span>Printable CV / PDF</span>
                 <FileText className="h-4 w-4 text-[var(--accent-primary)]" />

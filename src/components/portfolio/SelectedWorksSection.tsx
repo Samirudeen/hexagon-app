@@ -95,7 +95,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") setModalWork(activeWork);
               }}
-              className="group relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[#0E0B18] shadow-[0_24px_80px_rgba(124,58,237,0.18)]"
+              className="group relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[#0E0B18] shadow-[0_24px_80px_var(--accent-glow)]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -114,7 +114,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
                     {activeWork.title}
                   </h3>
                 </div>
-                <span className="rounded-full border border-[var(--border-strong)] bg-[#06050A]/80 px-4 py-2 font-mono-tech text-xs text-[#E9D5FF] backdrop-blur-md transition group-hover:bg-[var(--accent-secondary)] group-hover:text-white">
+                <span className="rounded-full border border-[var(--border-strong)] bg-[#06050A]/80 px-4 py-2 font-mono-tech text-xs text-[var(--accent-soft)] backdrop-blur-md transition group-hover:bg-[var(--accent-secondary)] group-hover:text-white">
                   OPEN CASE STUDY
                 </span>
               </div>

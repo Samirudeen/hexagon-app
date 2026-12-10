@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ThemePreset } from "@/types/portfolio";
 
 interface TrailPoint {
   x: number;
@@ -9,7 +10,21 @@ interface TrailPoint {
   radius: number;
 }
 
-export function CursorTrail({ enabled }: { enabled: boolean }) {
+const TRAIL_COLORS: Record<ThemePreset, { primary: string; soft: string; secondary: string }> = {
+  lilac: { primary: "192, 132, 252", soft: "233, 213, 255", secondary: "124, 58, 237" },
+  amethyst: { primary: "168, 85, 247", soft: "221, 214, 254", secondary: "109, 40, 217" },
+  orchid: { primary: "232, 121, 249", soft: "245, 208, 254", secondary: "147, 51, 234" },
+  ultraviolet: { primary: "139, 92, 246", soft: "237, 233, 254", secondary: "76, 29, 149" },
+  olive: { primary: "163, 184, 108", soft: "220, 231, 186", secondary: "85, 107, 47" },
+};
+
+export function CursorTrail({
+  enabled,
+  theme = "lilac",
+}: {
+  enabled: boolean;
+  theme?: ThemePreset;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -42,6 +57,8 @@ export function CursorTrail({ enabled }: { enabled: boolean }) {
     };
     window.addEventListener("mousemove", onMove, { passive: true });
 
+    const colors = TRAIL_COLORS[theme] ?? TRAIL_COLORS.lilac;
+
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -53,16 +70,16 @@ export function CursorTrail({ enabled }: { enabled: boolean }) {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(next.x, next.y);
-          ctx.strokeStyle = `rgba(192, 132, 252, ${p.alpha * 0.45})`;
+          ctx.strokeStyle = `rgba(${colors.primary}, ${p.alpha * 0.45})`;
           ctx.lineWidth = Math.max(1, p.radius * p.alpha);
           ctx.lineCap = "round";
           ctx.stroke();
         }
 
         const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 3);
-        gradient.addColorStop(0, `rgba(233, 213, 255, ${p.alpha * 0.4})`);
-        gradient.addColorStop(0.5, `rgba(124, 58, 237, ${p.alpha * 0.16})`);
-        gradient.addColorStop(1, "rgba(124, 58, 237, 0)");
+        gradient.addColorStop(0, `rgba(${colors.soft}, ${p.alpha * 0.4})`);
+        gradient.addColorStop(0.5, `rgba(${colors.secondary}, ${p.alpha * 0.16})`);
+        gradient.addColorStop(1, `rgba(${colors.secondary}, 0)`);
 
         ctx.fillStyle = gradient;
         ctx.beginPath();
@@ -86,7 +103,7 @@ export function CursorTrail({ enabled }: { enabled: boolean }) {
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMove);
     };
-  }, [enabled]);
+  }, [enabled, theme]);
 
   if (!enabled) return null;
 

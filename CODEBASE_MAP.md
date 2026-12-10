@@ -51,7 +51,7 @@
 ### Portfolio UI Components (`src/components/portfolio/`)
 | Path | Responsibility |
 |---|---|
-| `src/components/portfolio/PortfolioApp.tsx` | Client shell applying `data-theme` attribute, trail toggle, and visibility-gated sections |
+| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme` (`localStorage` synced), cursor trail, and section visibility |
 | `src/components/portfolio/Header.tsx` | Fixed glass nav, hexagon monogram, live IANA clock with olive indicator, full-screen menu |
 | `src/components/portfolio/HeroSection.tsx` | Hero media/animated corridor backdrop, roles, olive availability indicator, `START A PROJECT` & `VIEW CV` CTAs |
 | `src/components/portfolio/SelectedWorksSection.tsx` | Interactive project wheel, 16:10 cover showcase, olive tag pills, case study modal |
@@ -68,7 +68,7 @@
 | `src/components/portfolio/ContactSection.tsx` | Crosshair monogram + floating-label inquiry form posting to `/api/messages` |
 | `src/components/portfolio/Footer.tsx` | Location/status footer, sitemap, social links, display watermark |
 | `src/components/portfolio/LeftSettingsBar.tsx` | Slide-out Theme Studio (`lilac`, `amethyst`, `orchid`, `ultraviolet`, `olive`) & trail toggle |
-| `src/components/portfolio/CursorTrail.tsx` | Desktop canvas lilac cursor aura effect |
+| `src/components/portfolio/CursorTrail.tsx` | Desktop canvas cursor aura dynamically colored per active `ThemePreset` (incl. `olive`) |
 | `src/components/portfolio/ScrollRevealText.tsx` | Scroll-progress character opacity reveal |
 | `src/components/portfolio/ScrollTopButton.tsx` | Floating scroll-to-top button after `420px` |
 
@@ -80,12 +80,12 @@
 | `src/components/admin/AdminDashboard.tsx` | Full CMS studio: overview, profile/theme, `Media & Backgrounds`, visibility, CRUD, inbox, security/backup |
 | `src/components/admin/CollectionManager.tsx` | Schema-driven CRUD + drag/button reorder modal for all 15 CMS collections |
 | `src/components/admin/ImageUploader.tsx` | URL input + file upload widget calling `/api/upload` |
-| `src/components/cv/CvDocument.tsx` | Printable A4 CV view with Obsidian/Paper toggle and `window.print()` PDF export |
+| `src/components/cv/CvDocument.tsx` | Printable A4 CV view synced with active `data-theme` + olive accents, Paper toggle & PDF print |
 
 ### Scripts & Root Config
 | Path | Responsibility |
 |---|---|
-| `scripts/check-codebase-map.mjs` | Zero-dep drift validator (`npm run map:check`) verifying 100% file parity with this map |
+| `scripts/check-codebase-map.mjs` | Zero-dep governance validator (`npm run map:check`): 0 file drift, `<=250`-line budget, `CHANGELOG.md` & `AGENTS.md` checks |
 | `AGENTS.md` | Next.js rules + mandatory Codebase Map & Audit Log maintenance protocol |
 | `CODEBASE_MAP.md` | This compact architecture & file reference |
 | `CHANGELOG.md` | Append-only chronological audit trail of repository, DB, and deployment changes |
@@ -111,7 +111,8 @@
 
 ## Recent Changes (Last 10)
 
-- **2026-12-10 (`pending`):** Infused Option A olive green dual-accents (`--accent-olive*`) + `olive` (`Olive Obsidian`) theme preset across CSS tokens, Theme Studio, `/admin`, and 8 portfolio components; added `CODEBASE_MAP.md`, `CHANGELOG.md`, `AGENTS.md` protocol, and `npm run map:check`.
+- **2026-12-10 (`pending`):** Propagated active theme + olive accents to `CvDocument.tsx` & `CursorTrail.tsx`, persisted visitor `hx_theme` in `localStorage`, replaced remaining hardcoded purple shadows/text with CSS tokens, and hardened `scripts/check-codebase-map.mjs` (`<=250`-line budget, `CHANGELOG.md`, and `AGENTS.md` checks).
+- **2026-12-10 (`46daacc`):** Infused Option A olive green dual-accents (`--accent-olive*`) + `olive` (`Olive Obsidian`) theme preset across CSS tokens, Theme Studio, `/admin`, and 8 portfolio components; added `CODEBASE_MAP.md`, `CHANGELOG.md`, `AGENTS.md` protocol, and `npm run map:check`.
 - **2026-12-10 (`79aa785`):** Removed background from Samir's portrait (`samir-portrait.png`), optimized 9 organization logos (incl. 24MB `payzamfara` & `.avif` `sustyvibes`), created 4 branded work covers, updated `BrandsSection.tsx`/`AboutCvSection.tsx`/`AdminDashboard.tsx`, synced Neon Postgres, deployed to `https://samir.hexagon.com.ng`.
 - **2026-12-10 (`b9861ef`):** Generated & uploaded 10 dark obsidian/violet backgrounds to Vercel Blob, added `Media & Backgrounds` tab in `AdminDashboard.tsx`, set `timezone: "Africa/Lagos"`, synced Neon Postgres.
 - **2026-12-10 (`4ae1233`):** Populated Samirudeen Abdulateef's 2-page CV into Neon Postgres & `src/lib/seed-data.ts`; updated `src/app/layout.tsx` metadata; connected custom domain `samir.hexagon.com.ng`.

@@ -78,7 +78,8 @@ export function ContactSection({
             <svg width="40" height="44" viewBox="0 0 24 26" fill="none">
               <path
                 d="M12 1.5L22 7.25V18.75L12 24.5L2 18.75V7.25L12 1.5Z"
-                fill="rgba(124,58,237,0.2)"
+                fill="var(--accent-glow)"
+                fillOpacity="0.4"
                 stroke="var(--accent-primary)"
                 strokeWidth="1.5"
               />
