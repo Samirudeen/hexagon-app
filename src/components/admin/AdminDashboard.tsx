@@ -12,6 +12,7 @@ import {
   FileText,
   FolderKanban,
   HelpCircle,
+  Image as ImageIcon,
   Inbox,
   Layers,
   LayoutDashboard,
@@ -42,6 +43,7 @@ import { ImageUploader } from "./ImageUploader";
 type NavId =
   | "overview"
   | "profile"
+  | "media"
   | "visibility"
   | "works"
   | "featured"
@@ -340,6 +342,7 @@ export function AdminDashboard({
   const [tesSubTab, setTesSubTab] = useState<"testimonials" | "metrics">("testimonials");
   const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [savingMediaKey, setSavingMediaKey] = useState<string | null>(null);
 
   // Security state
   const [currentEmail, setCurrentEmail] = useState(adminEmail);
@@ -370,7 +373,7 @@ export function AdminDashboard({
         showToast(json.error || "Failed to save settings.", true);
       } else {
         setData(json.data);
-        showToast("Saved to SQLite database.");
+        showToast("Saved to PostgreSQL database.");
       }
     } catch {
       showToast("Network error saving settings.", true);
@@ -384,6 +387,35 @@ export function AdminDashboard({
     items: Array<Record<string, unknown> & { id: number }>
   ) => {
     setData((prev) => ({ ...prev, [collection]: items }));
+  };
+
+  const saveMediaItem = async (
+    collection: CollectionName,
+    item: Record<string, unknown> & { id: number },
+    keyLabel: string
+  ) => {
+    setSavingMediaKey(`${collection}-${item.id}`);
+    try {
+      const res = await fetch(`/api/cms/${collection}/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item),
+      });
+      const json = (await res.json()) as {
+        items?: Array<Record<string, unknown> & { id: number }>;
+        error?: string;
+      };
+      if (!res.ok || !json.items) {
+        showToast(json.error || `Failed to save ${keyLabel}.`, true);
+      } else {
+        updateCollectionState(collection, json.items);
+        showToast(`${keyLabel} updated in PostgreSQL.`);
+      }
+    } catch {
+      showToast(`Network error saving ${keyLabel}.`, true);
+    } finally {
+      setSavingMediaKey(null);
+    }
   };
 
   const renderCollection = (collection: CollectionName) => {
@@ -502,6 +534,7 @@ export function AdminDashboard({
   const navItems: { id: NavId; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: "profile", label: "Profile, Hero & Theme", icon: <User className="h-4 w-4" /> },
+    { id: "media", label: "Media & Backgrounds", icon: <ImageIcon className="h-4 w-4" /> },
     { id: "visibility", label: "Section Visibility", icon: <Eye className="h-4 w-4" /> },
     { id: "works", label: "Selected Works", icon: <FolderKanban className="h-4 w-4" /> },
     { id: "featured", label: "Featured Highlights", icon: <Sparkles className="h-4 w-4" /> },
@@ -648,7 +681,7 @@ export function AdminDashboard({
                   Studio Overview
                 </h1>
                 <p className="mt-1 text-sm text-white/60">
-                  All changes saved here persist immediately to SQLite and reflect live on{" "}
+                  All changes saved here persist immediately to PostgreSQL and reflect live on{" "}
                   <Link href="/" className="text-[#C084FC] underline">
                     /
                   </Link>{" "}
@@ -1069,6 +1102,397 @@ export function AdminDashboard({
                 />
               </div>
             </form>
+          )}
+
+          {activeNav === "media" && (
+            <div className="space-y-10">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-white">
+                  Media &amp; Backgrounds
+                </h2>
+                <p className="mt-1 text-sm text-white/60">
+                  Upload or paste image URLs for every background and visual slot across your
+                  site. Uploaded images are stored permanently in Vercel Blob.
+                </p>
+              </div>
+
+              {/* Hero Backdrop & Portrait */}
+              <div className="space-y-5 rounded-2xl border border-white/10 bg-[#110D1F] p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-white">
+                      Hero Backdrop &amp; About Portrait
+                    </h3>
+                    <p className="text-xs text-white/55">
+                      Clear the Hero Backdrop URL at any time to switch back to the animated 3D
+                      violet corridor canvas.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {data.profile.heroMediaUrl && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setData((d) => ({
+                            ...d,
+                            profile: { ...d.profile, heroMediaUrl: "" },
+                          }))
+                        }
+                        className="rounded-full border border-white/15 px-4 py-2 font-mono-tech text-[11px] text-white/80 transition hover:border-[#C084FC]"
+                      >
+                        USE ANIMATED CORRIDOR (CLEAR)
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={savingSettings}
+                      onClick={() => saveSetting("profile", data.profile)}
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#C084FC] px-5 py-2 font-mono-tech text-xs font-semibold text-white disabled:opacity-50"
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      {savingSettings ? "SAVING..." : "SAVE HERO & PORTRAIT"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  <div className="space-y-3 rounded-xl border border-white/10 bg-[#0B0914] p-4">
+                    <div className="aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#06050A]">
+                      {data.profile.heroMediaUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={data.profile.heroMediaUrl}
+                          alt="Hero backdrop preview"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center font-mono-tech text-xs text-white/45">
+                          ANIMATED 3D VIOLET CORRIDOR ACTIVE
+                        </div>
+                      )}
+                    </div>
+                    <ImageUploader
+                      label="Hero Backdrop (16:9 widescreen)"
+                      value={data.profile.heroMediaUrl}
+                      onChange={(url) =>
+                        setData((d) => ({
+                          ...d,
+                          profile: { ...d.profile, heroMediaUrl: url },
+                        }))
+                      }
+                    />
+                  </div>
+
+                  <div className="space-y-3 rounded-xl border border-white/10 bg-[#0B0914] p-4">
+                    <div className="aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#06050A]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={data.profile.portraitUrl || "/images/portrait.svg"}
+                        alt="About portrait preview"
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <ImageUploader
+                      label="About & CV Portrait (4:5 vertical)"
+                      value={data.profile.portraitUrl}
+                      onChange={(url) =>
+                        setData((d) => ({
+                          ...d,
+                          profile: { ...d.profile, portraitUrl: url },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Services Backgrounds & Visuals */}
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-white">
+                    Services Section Backgrounds &amp; Visuals
+                  </h3>
+                  <p className="text-xs text-white/55">
+                    Each service has an atmospheric section backdrop, a main card visual, and a
+                    mini preview card.
+                  </p>
+                </div>
+                <div className="space-y-4">
+                  {data.services.map((service) => {
+                    const busy = savingMediaKey === `services-${service.id}`;
+                    return (
+                      <div
+                        key={service.id}
+                        className="space-y-4 rounded-2xl border border-white/10 bg-[#110D1F] p-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <h4 className="font-display text-base font-semibold text-white">
+                            {service.title}
+                          </h4>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              saveMediaItem(
+                                "services",
+                                service as unknown as Record<string, unknown> & { id: number },
+                                service.title
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#7C3AED] px-4 py-1.5 font-mono-tech text-[11px] font-semibold text-white hover:brightness-110 disabled:opacity-50"
+                          >
+                            <Save className="h-3 w-3" />
+                            {busy ? "SAVING..." : "SAVE SERVICE MEDIA"}
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                          <ImageUploader
+                            label="Atmospheric Backdrop (16:9)"
+                            value={service.bgImageUrl}
+                            onChange={(url) =>
+                              setData((d) => ({
+                                ...d,
+                                services: d.services.map((s) =>
+                                  s.id === service.id ? { ...s, bgImageUrl: url } : s
+                                ),
+                              }))
+                            }
+                          />
+                          <ImageUploader
+                            label="Main Visual (4:5)"
+                            value={service.imageUrl}
+                            onChange={(url) =>
+                              setData((d) => ({
+                                ...d,
+                                services: d.services.map((s) =>
+                                  s.id === service.id ? { ...s, imageUrl: url } : s
+                                ),
+                              }))
+                            }
+                          />
+                          <ImageUploader
+                            label="Mini Preview (4:5)"
+                            value={service.miniImageUrl}
+                            onChange={(url) =>
+                              setData((d) => ({
+                                ...d,
+                                services: d.services.map((s) =>
+                                  s.id === service.id ? { ...s, miniImageUrl: url } : s
+                                ),
+                              }))
+                            }
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Featured Highlights */}
+              <div className="space-y-4">
+                <h3 className="font-display text-lg font-semibold text-white">
+                  Featured Highlights Cards
+                </h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {data.featured.map((item) => {
+                    const busy = savingMediaKey === `featured-${item.id}`;
+                    return (
+                      <div
+                        key={item.id}
+                        className="space-y-3 rounded-2xl border border-white/10 bg-[#110D1F] p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate font-display text-sm font-semibold text-white">
+                            {item.title}
+                          </p>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              saveMediaItem(
+                                "featured",
+                                item as unknown as Record<string, unknown> & { id: number },
+                                item.title
+                              )
+                            }
+                            className="rounded-full bg-[#7C3AED] px-3.5 py-1 font-mono-tech text-[10px] font-semibold text-white hover:brightness-110 disabled:opacity-50"
+                          >
+                            {busy ? "SAVING..." : "SAVE"}
+                          </button>
+                        </div>
+                        <ImageUploader
+                          label={item.tag}
+                          value={item.imageUrl}
+                          onChange={(url) =>
+                            setData((d) => ({
+                              ...d,
+                              featured: d.featured.map((f) =>
+                                f.id === item.id ? { ...f, imageUrl: url } : f
+                              ),
+                            }))
+                          }
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Process Steps */}
+              <div className="space-y-4">
+                <h3 className="font-display text-lg font-semibold text-white">
+                  Process Step Visuals
+                </h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {data.process.map((step) => {
+                    const busy = savingMediaKey === `process-${step.id}`;
+                    return (
+                      <div
+                        key={step.id}
+                        className="space-y-3 rounded-2xl border border-white/10 bg-[#110D1F] p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate font-display text-sm font-semibold text-white">
+                            {step.code} · {step.title}
+                          </p>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              saveMediaItem(
+                                "process",
+                                step as unknown as Record<string, unknown> & { id: number },
+                                step.code
+                              )
+                            }
+                            className="rounded-full bg-[#7C3AED] px-3.5 py-1 font-mono-tech text-[10px] font-semibold text-white hover:brightness-110 disabled:opacity-50"
+                          >
+                            {busy ? "SAVING..." : "SAVE"}
+                          </button>
+                        </div>
+                        <ImageUploader
+                          label="Square Icon / Visual"
+                          value={step.iconUrl}
+                          onChange={(url) =>
+                            setData((d) => ({
+                              ...d,
+                              process: d.process.map((p) =>
+                                p.id === step.id ? { ...p, iconUrl: url } : p
+                              ),
+                            }))
+                          }
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Selected Works */}
+              <div className="space-y-4">
+                <h3 className="font-display text-lg font-semibold text-white">
+                  Selected Works Cover Images (16:10)
+                </h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {data.works.map((work) => {
+                    const busy = savingMediaKey === `works-${work.id}`;
+                    return (
+                      <div
+                        key={work.id}
+                        className="space-y-3 rounded-2xl border border-white/10 bg-[#110D1F] p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate font-display text-sm font-semibold text-white">
+                            {work.title}{" "}
+                            <span className="font-mono-tech text-[11px] text-white/45">
+                              ({work.year})
+                            </span>
+                          </p>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              saveMediaItem(
+                                "works",
+                                work as unknown as Record<string, unknown> & { id: number },
+                                work.title
+                              )
+                            }
+                            className="rounded-full bg-[#7C3AED] px-3.5 py-1 font-mono-tech text-[10px] font-semibold text-white hover:brightness-110 disabled:opacity-50"
+                          >
+                            {busy ? "SAVING..." : "SAVE"}
+                          </button>
+                        </div>
+                        <ImageUploader
+                          label={work.category}
+                          value={work.imageUrl}
+                          onChange={(url) =>
+                            setData((d) => ({
+                              ...d,
+                              works: d.works.map((w) =>
+                                w.id === work.id ? { ...w, imageUrl: url } : w
+                              ),
+                            }))
+                          }
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Impact Milestones / Awards */}
+              <div className="space-y-4">
+                <h3 className="font-display text-lg font-semibold text-white">
+                  Impact Milestones &amp; Awards Cards
+                </h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {data.awards.map((award) => {
+                    const busy = savingMediaKey === `awards-${award.id}`;
+                    return (
+                      <div
+                        key={award.id}
+                        className="space-y-3 rounded-2xl border border-white/10 bg-[#110D1F] p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate font-display text-sm font-semibold text-white">
+                            {award.platform}
+                          </p>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              saveMediaItem(
+                                "awards",
+                                award as unknown as Record<string, unknown> & { id: number },
+                                award.platform
+                              )
+                            }
+                            className="rounded-full bg-[#7C3AED] px-3.5 py-1 font-mono-tech text-[10px] font-semibold text-white hover:brightness-110 disabled:opacity-50"
+                          >
+                            {busy ? "SAVING..." : "SAVE"}
+                          </button>
+                        </div>
+                        <ImageUploader
+                          label={`${award.countLabel} · ${award.year}`}
+                          value={award.imageUrl}
+                          onChange={(url) =>
+                            setData((d) => ({
+                              ...d,
+                              awards: d.awards.map((a) =>
+                                a.id === award.id ? { ...a, imageUrl: url } : a
+                              ),
+                            }))
+                          }
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           )}
 
           {activeNav === "visibility" && (

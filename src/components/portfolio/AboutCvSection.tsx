@@ -73,7 +73,7 @@ export function AboutCvSection({
                   </defs>
                   <text fill="currentColor" fontSize="8.6" letterSpacing="2.2">
                     <textPath href="#aboutSealPath">
-                      DESIGN • SYSTEMS • ENGINEERING • CV •
+                      BUSINESS ANALYSIS • PRODUCT • ISO 27001 •
                     </textPath>
                   </text>
                 </svg>

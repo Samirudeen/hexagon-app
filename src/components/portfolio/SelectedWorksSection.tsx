@@ -73,7 +73,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
                     </defs>
                     <text fill="currentColor" fontSize="9.5" letterSpacing="2.4">
                       <textPath href="#workCirclePath">
-                        FEATURED CASE STUDY • HEXAGON •
+                        FEATURED CASE STUDY • SAMIRUDEEN •
                       </textPath>
                     </text>
                   </svg>

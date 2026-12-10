@@ -19,10 +19,11 @@ export const DEFAULT_PROFILE: SiteProfile = {
   email: "samirudeen@outlook.com",
   phone: "+234 818 5337 324 / +234 904 0521 021",
   location: "Abuja, Nigeria",
-  timezone: "WAT",
+  timezone: "Africa/Lagos",
   heroBio:
     "IT Business Analyst & Product Manager with 4+ years of experience combining Business Analysis, QA, and ISO 27001 security governance with product strategy to build secure, high-value digital products.",
-  heroMediaUrl: "",
+  heroMediaUrl:
+    "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/hero-backdrop.jpg",
   aboutBio:
     "I started my journey in tech through project management and software testing, transitioned into IT Business Analysis to shape solutions from the ground up, and spearheaded end-to-end ISO 27001 accreditation—bridging product innovation with rigorous information security.",
   portraitUrl: "/images/portrait.svg",
@@ -162,21 +163,24 @@ export const SEED_FEATURED = [
     tag: "Security Governance",
     title: "ISO 27001 Accreditation",
     priceOrBadge: "PRIMEGUAGE",
-    imageUrl: "/images/feature-1.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/featured-iso.jpg",
     linkUrl: "#aboutScroll",
   },
   {
     tag: "Product Delivery",
     title: "GovTech & Payment Platforms",
     priceOrBadge: "6 PRODUCTS",
-    imageUrl: "/images/feature-2.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/featured-govtech.jpg",
     linkUrl: "#workScroll",
   },
   {
     tag: "Change Management",
     title: "80% Month-1 User Adoption",
     priceOrBadge: "LBAN",
-    imageUrl: "/images/feature-3.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/featured-adoption.jpg",
     linkUrl: "#aboutScroll",
   },
 ];
@@ -193,9 +197,12 @@ export const SEED_SERVICES = [
       "Product Documentation, Feature Guides & Training",
       "Product Analytics & Adoption Monitoring",
     ],
-    imageUrl: "/images/service-1.svg",
-    bgImageUrl: "/images/service-1.svg",
-    miniImageUrl: "/images/service-mini-1.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/service-ba-pm.jpg",
+    bgImageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/service-ba-pm.jpg",
+    miniImageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/process-s1-discover.jpg",
   },
   {
     title: "ISO 27001 (ISMS) & Security Governance",
@@ -208,9 +215,12 @@ export const SEED_SERVICES = [
       "Change Management & Risk Mitigation Plans",
       "Operational Compliance & Process Alignment",
     ],
-    imageUrl: "/images/service-2.svg",
-    bgImageUrl: "/images/service-2.svg",
-    miniImageUrl: "/images/service-mini-2.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/service-iso27001.jpg",
+    bgImageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/service-iso27001.jpg",
+    miniImageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/process-s2-secure.jpg",
   },
   {
     title: "Quality Assurance & Project Delivery",
@@ -223,9 +233,12 @@ export const SEED_SERVICES = [
       "Milestone Tracking & Stakeholder Reporting",
       "Training Facilitation & Change Rollouts",
     ],
-    imageUrl: "/images/service-3.svg",
-    bgImageUrl: "/images/service-3.svg",
-    miniImageUrl: "/images/service-mini-3.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/service-qa-delivery.jpg",
+    bgImageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/service-qa-delivery.jpg",
+    miniImageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/process-s3-deliver.jpg",
   },
 ];
 
@@ -235,21 +248,24 @@ export const SEED_PROCESS = [
     title: "Discover & Align Requirements",
     description:
       "I lead cross-functional discovery sessions with stakeholders and business units to uncover customer needs, map operational workflows, and validate clear product requirements.",
-    iconUrl: "/images/service-mini-1.svg",
+    iconUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/process-s1-discover.jpg",
   },
   {
     code: "S2",
     title: "Specify, Validate & Secure",
     description:
       "I translate product vision into detailed specifications, user stories, and test plans while embedding ISO 27001 risk assessments and security controls early in the lifecycle.",
-    iconUrl: "/images/service-mini-2.svg",
+    iconUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/process-s2-secure.jpg",
   },
   {
     code: "S3",
     title: "Test, Roll Out & Drive Adoption",
     description:
       "I coordinate functional, integration, and regression QA alongside documentation, training facilitation, and analytics monitoring to ensure smooth delivery and lasting adoption.",
-    iconUrl: "/images/service-mini-3.svg",
+    iconUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/process-s3-deliver.jpg",
   },
 ];
 
@@ -511,37 +527,43 @@ export const SEED_AWARDS = [
   {
     platform: "ISO 27001 First Accreditation",
     countLabel: "Primeguage",
-    imageUrl: "/images/award-1.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/featured-iso.jpg",
     year: "2025",
   },
   {
     platform: "100% Data Completeness",
     countLabel: "PPFN",
-    imageUrl: "/images/award-2.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/process-s1-discover.jpg",
     year: "2021",
   },
   {
     platform: "80% Month-1 User Adoption",
     countLabel: "LBAN",
-    imageUrl: "/images/award-3.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/featured-adoption.jpg",
     year: "2024",
   },
   {
     platform: "30% Faster Defect Resolution",
     countLabel: "LBAN",
-    imageUrl: "/images/award-4.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/service-qa-delivery.jpg",
     year: "2024",
   },
   {
     platform: "20% Fewer Project Delays",
     countLabel: "LBAN",
-    imageUrl: "/images/award-5.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/featured-govtech.jpg",
     year: "2024",
   },
   {
     platform: "60% Program Participation Lift",
     countLabel: "PPFN",
-    imageUrl: "/images/award-6.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/process-s3-deliver.jpg",
     year: "2021",
   },
 ];
