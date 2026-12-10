@@ -21,9 +21,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "HEXAGON — Portfolio, CV & Studio",
+  title: "Samirudeen Abdulateef — IT Business Analyst & Product Manager",
   description:
-    "Creative Technologist, Product Designer & Full-Stack Engineer. Interactive portfolio, CV, and content management studio.",
+    "Portfolio & CV of Samirudeen Abdulateef — IT Business Analyst, Product Manager, QA Specialist & ISO 27001 Governance Lead.",
 };
 
 export default function RootLayout({

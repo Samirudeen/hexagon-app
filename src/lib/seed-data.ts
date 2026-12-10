@@ -1,32 +1,34 @@
 import type {
   AwardsMeta,
   ContactOptions,
+  PricingPlan,
   SectionVisibility,
   SiteProfile,
+  TestimonialItem,
 } from "@/types/portfolio";
 
 export const DEFAULT_PROFILE: SiteProfile = {
-  displayName: "HEXAGON",
-  monogram: "HX",
-  fullName: "Alex Vance",
-  title: "Creative Technologist, Product Designer & Full-Stack Engineer",
-  roles: ["PRODUCT DESIGNER", "CREATIVE DEVELOPER", "SYSTEM ARCHITECT"],
+  displayName: "SAMIR",
+  monogram: "SA",
+  fullName: "Samirudeen Abdulateef",
+  title: "IT Business Analyst & Product Manager",
+  roles: ["IT BUSINESS ANALYST", "PRODUCT MANAGER", "ISO 27001 & QA LEAD"],
   availabilityEnabled: true,
   availabilityText: "AVAILABLE FOR WORK",
   copyrightYear: "2026",
-  email: "hello@hexagon.studio",
-  phone: "+1 (415) 890-4412",
-  location: "San Francisco / Remote Worldwide",
-  timezone: "UTC",
+  email: "samirudeen@outlook.com",
+  phone: "+234 818 5337 324 / +234 904 0521 021",
+  location: "Abuja, Nigeria",
+  timezone: "WAT",
   heroBio:
-    "I craft bold digital identities, interactive web architectures, and resilient full-stack products. Every pixel balances editorial restraint with engineered performance.",
+    "IT Business Analyst & Product Manager with 4+ years of experience combining Business Analysis, QA, and ISO 27001 security governance with product strategy to build secure, high-value digital products.",
   heroMediaUrl: "",
   aboutBio:
-    "I’m a creative technologist and full-stack product designer building bold, functional, and award-winning digital experiences that help ambitious brands connect with their audience.",
+    "I started my journey in tech through project management and software testing, transitioned into IT Business Analysis to shape solutions from the ground up, and spearheaded end-to-end ISO 27001 accreditation—bridging product innovation with rigorous information security.",
   portraitUrl: "/images/portrait.svg",
   cvSummary:
-    "Multidisciplinary Product Designer & Full-Stack Engineer with 9+ years of experience leading end-to-end brand systems, motion-rich web applications, and scalable TypeScript/Next.js platforms for venture-backed startups and global creative studios.",
-  languages: ["English (Native)", "French (Fluent)", "Spanish (Conversational)"],
+    "I started my journey in tech through project management and software testing, ensuring things work as they should. Over time, I transitioned into IT Business Analysis to shape solutions from the ground up. Most recently, I expanded my focus on operational excellence by spearheading the end-to-end efforts toward achieving ISO 27001 certification, bridging the gap between product innovation and rigorous information security. With over 4 years of experience, I now combine my background in BA, QA, and security governance with product strategy to build secure, high-value products that solve real problems.",
+  languages: ["English (Fluent)"],
   themePreset: "lilac",
 };
 
@@ -39,159 +41,187 @@ export const DEFAULT_SECTION_VISIBILITY: SectionVisibility = {
   techStack: true,
   brands: true,
   awards: true,
-  testimonials: true,
-  pricing: true,
+  testimonials: false,
+  pricing: false,
   faq: true,
   contact: true,
 };
 
 export const DEFAULT_AWARDS_META: AwardsMeta = {
   statement:
-    "Since 2018, my work has been honored by leading design and engineering platforms around the world. Each award represents a collaboration where creativity, precision, and impact came together.",
-  summaryLine1: "42 industry honors.",
-  summaryLine2: "Bold ideas. Flawless execution.",
+    "Across GovTech, fintech payments, enterprise analytics, and public health, my work focuses on delivering measurable operational improvements, high user adoption, and internationally accredited security governance.",
+  summaryLine1: "ISO 27001 & 4+ yrs impact.",
+  summaryLine2: "Strategy. Quality. Governance.",
 };
 
 export const DEFAULT_CONTACT_OPTIONS: ContactOptions = {
   interests: [
-    "Full-Stack Web Application",
-    "Brand & Visual Identity",
-    "Interactive Portfolio / Marketing Site",
-    "Design System & Product UX",
-    "Advisory & Fractional Lead",
+    "Product Management",
+    "IT Business Analysis",
+    "ISO 27001 (ISMS) Readiness",
+    "Quality Assurance & Testing",
+    "Project Coordination & Delivery",
   ],
   budgets: [
-    "$2,500 – $5,000",
-    "$5,000 – $12,000",
-    "$12,000 – $25,000",
-    "$25,000+",
+    "Advisory / Audit",
+    "Contract / Retainer",
+    "Full-Time Opportunity",
+    "Project-Based",
   ],
 };
 
 export const SEED_WORKS = [
   {
-    title: "NexoPay",
-    year: "2026",
-    category: "Fintech Platform",
-    tags: ["PRODUCT DESIGN", "BRANDING", "NEXT.JS ARCHITECTURE"],
+    title: "PayJigawa",
+    year: "2025",
+    category: "GovTech & Payments",
+    tags: ["PRODUCT MANAGEMENT", "BUSINESS ANALYSIS", "ISO 27001"],
     imageUrl: "/images/work-1.svg",
     summary:
-      "End-to-end treasury dashboard, brand architecture, and kinetic marketing experience for an institutional digital settlement platform.",
+      "Public sector revenue and digital payment platform delivered at Primeguage Solution with structured product documentation, user requirement discovery, and ISO 27001 security governance.",
     caseStudy:
-      "Reimagined NexoPay from an early prototype into a category-defining fintech platform. Designed a modular violet-on-obsidian design system, real-time FX settlement visualizations, and a 99-Lighthouse Next.js marketing front.",
-    liveUrl: "https://example.com/nexopay",
-    repoUrl: "https://github.com/example/nexopay",
+      "Supported end-to-end product rollout at Primeguage Solution by leading cross-functional discovery sessions, maintaining feature guides and training materials, monitoring adoption analytics, and embedding ISO 27001 security controls.",
+    liveUrl: "https://payjigawa.com",
+    repoUrl: "",
     featured: true,
   },
   {
-    title: "Aether OS",
-    year: "2026",
-    category: "Spatial Workspace",
-    tags: ["DESIGN SYSTEM", "WEBGL", "UI/UX DESIGN"],
+    title: "FusionNG",
+    year: "2025",
+    category: "Digital Platform",
+    tags: ["PRODUCT STRATEGY", "DISCOVERY", "DOCUMENTATION"],
     imageUrl: "/images/work-2.svg",
     summary:
-      "Command-driven creative operating environment with zero-latency keyboard orchestration and atmospheric dark glassmorphism.",
+      "Digital service platform shaped through stakeholder discovery, actionable user stories, feature adoption tracking, and customer-driven roadmap prioritization.",
     caseStudy:
-      "Architected an ultra-responsive workspace interface combining multiplayer canvas primitives with sub-16ms motion choreography and custom shader backdrops.",
-    liveUrl: "https://example.com/aether",
-    repoUrl: "https://github.com/example/aether",
+      "Acted as liaison between business units and product engineering at Primeguage Solution—translating operational insights into clear product specifications, rollout guides, and continuous usability improvements.",
+    liveUrl: "https://fusionng.com",
+    repoUrl: "",
     featured: true,
   },
   {
-    title: "Obsidian Labs",
+    title: "PayKaduna",
     year: "2025",
-    category: "AI Research Studio",
-    tags: ["VISUAL IDENTITY", "INTERACTIVE WEB", "FULL-STACK"],
+    category: "GovTech & Revenue",
+    tags: ["BUSINESS ANALYSIS", "ANALYTICS", "SECURITY GOVERNANCE"],
     imageUrl: "/images/work-3.svg",
     summary:
-      "Editorial research portal, custom publication engine, and interactive model benchmark explorer for an independent AI lab.",
+      "State revenue collection platform backed by rigorous business requirements analysis, analytics-led feature refinement, and external audit-ready ISMS governance.",
     caseStudy:
-      "Crafted a stark obsidian and lilac editorial system featuring interactive benchmark charts, technical paper reader modes, and a bespoke CMS for researchers.",
-    liveUrl: "https://example.com/obsidian",
-    repoUrl: "https://github.com/example/obsidian",
+      "Aligned business objectives and user needs across stakeholder workshops while supporting Primeguage Solution's journey to achieving its first ISO 27001 accreditation.",
+    liveUrl: "https://paykaduna.com",
+    repoUrl: "",
     featured: true,
   },
   {
-    title: "Velvet AI",
-    year: "2025",
-    category: "Audio Synthesis",
-    tags: ["BRANDING", "PRODUCT DESIGN", "MOTION"],
+    title: "BIRS Revenue Portal",
+    year: "2024",
+    category: "Public Sector Tech",
+    tags: ["PRODUCT MANAGEMENT", "QA LEADERSHIP", "SPECIFICATIONS"],
     imageUrl: "/images/work-4.svg",
     summary:
-      "Neural sound synthesis studio web app and generative identity system built for music producers and film composers.",
+      "Tax and revenue portal delivered at Softnet Limited with detailed functional specifications, comprehensive QA testing, and cross-functional milestone governance.",
     caseStudy:
-      "Designed a tactile hardware-inspired browser synthesizer interface paired with real-time waveform telemetry and dark studio ergonomics.",
-    liveUrl: "https://example.com/velvet",
-    repoUrl: "https://github.com/example/velvet",
+      "Conducted customer needs analysis, translated product vision into detailed engineering specifications, and led QA validation with engineering teams to ensure timely, within-budget delivery.",
+    liveUrl: "https://birs.be.gov.ng",
+    repoUrl: "",
+    featured: true,
+  },
+  {
+    title: "ShopLife NG",
+    year: "2024",
+    category: "E-Commerce",
+    tags: ["BUSINESS ANALYSIS", "QA TESTING", "PRODUCT DELIVERY"],
+    imageUrl: "/images/work-1.svg",
+    summary:
+      "Digital commerce platform supported at Softnet Limited from gap analysis and requirements definition through end-to-end QA and customer feedback loops.",
+    caseStudy:
+      "Identified market gaps, coordinated cross-functional project plans, and supported comprehensive QA processes to keep quality and customer satisfaction high across releases.",
+    liveUrl: "https://shoplife.ng",
+    repoUrl: "",
+    featured: false,
+  },
+  {
+    title: "STA Platform",
+    year: "2024",
+    category: "Enterprise Solution",
+    tags: ["PROJECT PLANNING", "REQUIREMENTS", "STAKEHOLDER ALIGNMENT"],
+    imageUrl: "/images/work-2.svg",
+    summary:
+      "Enterprise digital solution coordinated at Softnet Limited with structured project schedules, risk management, and iterative stakeholder alignment.",
+    caseStudy:
+      "Managed comprehensive project plans, risk registers, and QA verification cycles to keep engineering delivery aligned with business goals.",
+    liveUrl: "https://sta.com.ng",
+    repoUrl: "",
     featured: false,
   },
 ];
 
 export const SEED_FEATURED = [
   {
-    tag: "Design System",
-    title: "Obsidian UI Kit",
-    priceOrBadge: "OPEN SOURCE",
+    tag: "Security Governance",
+    title: "ISO 27001 Accreditation",
+    priceOrBadge: "PRIMEGUAGE",
     imageUrl: "/images/feature-1.svg",
-    linkUrl: "#workScroll",
+    linkUrl: "#aboutScroll",
   },
   {
-    tag: "Full-Stack Template",
-    title: "Hexagon Studio",
-    priceOrBadge: "$79",
+    tag: "Product Delivery",
+    title: "GovTech & Payment Platforms",
+    priceOrBadge: "6 PRODUCTS",
     imageUrl: "/images/feature-2.svg",
     linkUrl: "#workScroll",
   },
   {
-    tag: "Engineering Playbook",
-    title: "Kinetic Motion Spec",
-    priceOrBadge: "FEATURED",
+    tag: "Change Management",
+    title: "80% Month-1 User Adoption",
+    priceOrBadge: "LBAN",
     imageUrl: "/images/feature-3.svg",
-    linkUrl: "#workScroll",
+    linkUrl: "#aboutScroll",
   },
 ];
 
 export const SEED_SERVICES = [
   {
-    title: "Brand & Visual Identity",
+    title: "IT Business Analysis & Product Management",
     description:
-      "I create distinctive brand identities through strategic positioning and sharp visual craft—helping ambitious teams stand out and leave an unmistakable imprint.",
+      "I bridge business units and engineering teams—running structured discovery sessions, translating operational insights into user stories, and prioritizing high-impact product roadmaps.",
     deliverables: [
-      "Brand Strategy & Positioning",
-      "Visual Identity & Art Direction",
-      "Monogram, Logo & Typography",
-      "Color System & Dark-Mode Guidelines",
-      "Interactive Brand Books",
+      "Cross-Functional Discovery & Stakeholder Alignment",
+      "Business Process Analysis & Detailed Specifications",
+      "Actionable User Stories & Feature Prioritization",
+      "Product Documentation, Feature Guides & Training",
+      "Product Analytics & Adoption Monitoring",
     ],
     imageUrl: "/images/service-1.svg",
     bgImageUrl: "/images/service-1.svg",
     miniImageUrl: "/images/service-mini-1.svg",
   },
   {
-    title: "Interactive Web Design",
+    title: "ISO 27001 (ISMS) & Security Governance",
     description:
-      "I design modern websites engineered around clarity, kinetic storytelling, and tactile micro-interactions that express your brand and convert discerning visitors.",
+      "I spearhead end-to-end Information Security Management System (ISMS) implementation—connecting product innovation with rigorous risk assessment, security controls, and audit readiness.",
     deliverables: [
-      "UI/UX Architecture & Wireframing",
-      "Responsive Editorial Layouts",
-      "Scroll Choreography & Motion",
-      "WCAG Accessibility Optimization",
-      "Scalable Component Libraries",
+      "ISMS Risk Assessments & Control Definition",
+      "Security Governance Policies & Documentation",
+      "External Audit Preparation & Management",
+      "Change Management & Risk Mitigation Plans",
+      "Operational Compliance & Process Alignment",
     ],
     imageUrl: "/images/service-2.svg",
     bgImageUrl: "/images/service-2.svg",
     miniImageUrl: "/images/service-mini-2.svg",
   },
   {
-    title: "Full-Stack Engineering",
+    title: "Quality Assurance & Project Delivery",
     description:
-      "I build resilient production applications with Next.js, TypeScript, and modern databases—delivering sub-second performance, clean CMS workflows, and long-term maintainability.",
+      "I lead structured test planning, defect resolution, and cross-functional project execution so teams ship reliable software on schedule, within budget, and with strong user adoption.",
     deliverables: [
-      "Next.js & React Architecture",
-      "Custom CMS & Admin Portals",
-      "REST / Edge APIs & SQLite / Postgres",
-      "Core Web Vitals & SEO Tuning",
-      "Deployment & Post-Launch Stewardship",
+      "Test Planning, Execution & Defect Resolution",
+      "Functional, Integration & Regression Testing",
+      "Project Planning, Scope & Resource Management",
+      "Milestone Tracking & Stakeholder Reporting",
+      "Training Facilitation & Change Rollouts",
     ],
     imageUrl: "/images/service-3.svg",
     bgImageUrl: "/images/service-3.svg",
@@ -202,426 +232,379 @@ export const SEED_SERVICES = [
 export const SEED_PROCESS = [
   {
     code: "S1",
-    title: "Discover the Essence that drives your product",
+    title: "Discover & Align Requirements",
     description:
-      "I begin by clarifying your goals, audience, and competitive edge. Research and technical discovery align everyone on a sharp direction and measurable success criteria.",
+      "I lead cross-functional discovery sessions with stakeholders and business units to uncover customer needs, map operational workflows, and validate clear product requirements.",
     iconUrl: "/images/service-mini-1.svg",
   },
   {
     code: "S2",
-    title: "Design Bold Ideas with clear intention",
+    title: "Specify, Validate & Secure",
     description:
-      "I translate strategy into expressive visual systems, interactive prototypes, and clean information architecture. Every detail balances aesthetic gravity with usability.",
+      "I translate product vision into detailed specifications, user stories, and test plans while embedding ISO 27001 risk assessments and security controls early in the lifecycle.",
     iconUrl: "/images/service-mini-2.svg",
   },
   {
     code: "S3",
-    title: "Deliver with Speed and lasting impact",
+    title: "Test, Roll Out & Drive Adoption",
     description:
-      "I engineer and ship the production build with full CMS autonomy, automated QA, and tuned performance so your team stays in control as you scale.",
+      "I coordinate functional, integration, and regression QA alongside documentation, training facilitation, and analytics monitoring to ensure smooth delivery and lasting adoption.",
     iconUrl: "/images/service-mini-3.svg",
   },
 ];
 
 export const SEED_EXPERIENCES = [
   {
-    role: "Principal Creative Technologist",
-    company: "Hexagon Studio",
-    period: "2024 – Present",
-    location: "San Francisco / Remote",
+    role: "IT Business Analyst / Product Manager",
+    company: "Primeguage Solution",
+    period: "February 2025 – Present",
+    location: "FCT, Nigeria",
     description:
-      "Leading independent design engineering engagements for AI, fintech, and developer-tool companies.",
+      "Products: payjigawa.com | fusionng.com | paykaduna.com",
     highlights: [
-      "Shipped 14+ flagship web platforms and design systems with average Lighthouse performance scores of 98+.",
-      "Architected custom Next.js + SQLite/Postgres content portals empowering founders to iterate without engineering bottlenecks.",
+      "Created and maintained product documentation, including feature guides, and training materials to support product rollouts and drive adoption.",
+      "Led cross-functional discovery sessions with stakeholders to gather, and validate user requirements, ensuring product features aligned with strategic goals and customer needs.",
+      "Acted as the liaison between business units and product development, translating operational insights into actionable product requirements and user stories.",
+      "Utilized customer feedback and product analytics to monitor feature adoption and performance, identify improvement opportunities, and prioritize enhancements that increased user engagement and satisfaction.",
+      "Orchestrated the certification journey by conducting risk assessments, defining security controls, and managing the external audit process, resulting in the firm achieving its first ISO 27001 accreditation.",
     ],
   },
   {
-    role: "Staff Product Designer & Frontend Lead",
-    company: "CloudForge Labs",
+    role: "Business Analyst / Product Manager",
+    company: "Softnet Limited",
+    period: "June 2024 – 2025",
+    location: "FCT, Nigeria",
+    description:
+      "Products: birs.be.gov.ng | shoplife.ng | sta.com.ng",
+    highlights: [
+      "Conducted analysis to identify customer needs and product gaps, driving solutions that enhanced market share and satisfaction.",
+      "Aligned product vision with stakeholders and translated requirements into detailed specifications for development.",
+      "Led and supported QA processes for all solutions, ensuring high-quality standards through comprehensive testing and collaboration with engineering teams.",
+      "Monitored project progress, managed risks, and integrated customer feedback for continuous product improvement.",
+      "Developed and managed comprehensive project plans, coordinating cross-functional teams and engaging stakeholders to ensure timely, within-budget delivery aligned with business objectives.",
+    ],
+  },
+  {
+    role: "Project Coordinator / Business Solution Analyst",
+    company: "Lotus Beta Analytics Nigeria (LBAN)",
     period: "2022 – 2024",
-    location: "San Francisco, CA",
+    location: "FCT, Nigeria",
     description:
-      "Owned end-to-end UX and frontend architecture for CloudForge’s observability and deployment suite.",
+      "Delivered enterprise analytics and business technology initiatives across project coordination, business analysis, software QA, and change management.",
     highlights: [
-      "Unified 4 fragmented dashboards into a cohesive dark-mode design system used by 80,000+ monthly developers.",
-      "Reduced initial bundle size by 42% and cut core task completion time by 31%.",
+      "Project Management: Developed and implemented project plans, schedules, and budgets, aligning resource allocation with objectives to achieve project milestones on time. Reduced project delays by 20% through proactive risk assessment and regular stakeholder updates.",
+      "Business Analysis: Conducted business process analysis and documented requirements to optimize operational workflows. Collaborated with technical teams, delivering actionable insights that improved process efficiency by 15%.",
+      "Software Testing: Designed and executed test cases for functional, integration, and regression testing, ensuring software quality and performance. Documented and resolved defects, improving issue resolution time by 30%.",
+      "Change Management: Led change management initiatives, including stakeholder communication plans and training sessions, achieving an 80% end-user adoption rate within the first month of deployment.",
     ],
   },
   {
-    role: "Senior Product Designer",
-    company: "Orbit Systems",
-    period: "2020 – 2022",
-    location: "New York, NY",
+    role: "Data Assistant",
+    company: "Planned Parenthood Federation of Nigeria (PPFN)",
+    period: "2019 – 2021",
+    location: "FCT, Nigeria",
     description:
-      "Led brand evolution, marketing web architecture, and interactive data visualization workflows.",
+      "Coordinated public health field data collection, ODK reporting workflows, and school outreach initiatives.",
     highlights: [
-      "Directed visual rebrand and web relaunch contributing to a 2.4x lift in qualified enterprise demos.",
-      "Mentored a team of 5 product and motion designers.",
+      "Coordinated data collection for COVID-19 vaccine sites and sexual/reproductive health impacts, achieving a 100% data completeness rate within project timelines.",
+      "Conducted data entry and analysis using ODK, ensuring high accuracy for reports on health services.",
+      "Engaged 35 secondary schools in health education initiatives, increasing program participation by 60% over two years.",
     ],
   },
   {
-    role: "UI/UX Engineer",
-    company: "PixelHaus Digital",
-    period: "2018 – 2020",
-    location: "London, UK",
+    role: "Adult Volunteer (Secretary) — Volunteering",
+    company: "Planned Parenthood Federation of Nigeria (PPFN)",
+    period: "2019 – Present",
+    location: "FCT, Nigeria",
     description:
-      "Built bespoke interactive brand experiences and editorial web apps for cultural and tech clients.",
+      "Community health advocacy, outreach coordination, and SRHR awareness leadership.",
     highlights: [
-      "Earned 12 Awwwards and CSS Design Awards honors for interactive motion engineering.",
+      "Advocate for Sexual and Reproductive Health Rights (SRHR) through campaigns and workshops, including leading initiatives to end unsafe abortions and promote comprehensive contraception education.",
+      "Organized and participated in advocacy events such as the End GBV Walk and Peace Walk, raising awareness on gender-based violence and fostering community engagement.",
+      "Supported the planning and execution of numerous community outreach programs aimed at improving healthcare access for underserved populations.",
     ],
   },
   {
-    role: "Junior Visual Designer",
-    company: "Brightline Studio",
-    period: "2017 – 2018",
-    location: "London, UK",
+    role: "Project Volunteer — Volunteering",
+    company: "Sustyvibes",
+    period: "2019 – Present",
+    location: "FCT, Nigeria",
     description:
-      "Crafted typography systems, digital campaign assets, and responsive web prototypes.",
+      "Environmental sustainability, sensitization, and community waste-management advocacy.",
     highlights: [
-      "Supported 20+ client launches across SaaS, consumer hardware, and media.",
+      "Actively participated in sensitization walks and community clean-up exercises to promote environmental sustainability and awareness.",
+      "Contributed to initiatives aimed at fostering a cleaner, healthier environment in underserved communities, aligning with the organization's focus on environmental justice.",
+      "Collaborated with other volunteers to educate communities on the importance of sustainability and waste management.",
     ],
   },
 ];
 
 export const SEED_EDUCATION = [
   {
-    degree: "M.Sc. in Human-Computer Interaction",
-    institution: "Imperial College London",
-    period: "2015 – 2017",
-    location: "London, UK",
+    degree: "Professional Diploma in Software Engineering",
+    institution: "Baze University",
+    period: "In view",
+    location: "Abuja, Nigeria",
     description:
-      "Focus on kinetic typography, spatial interfaces, and perceptual ergonomics in dark-mode analytical tools. Graduated with Distinction.",
+      "Expanding software engineering foundations to deepen technical collaboration with product and QA engineering teams.",
   },
   {
-    degree: "B.Sc. in Computer Science & Digital Media",
-    institution: "University of Bristol",
-    period: "2012 – 2015",
-    location: "Bristol, UK",
+    degree: "B.Sc. Health Education",
+    institution: "University of Ilorin",
+    period: "2014 – 2018",
+    location: "Ilorin, Nigeria",
     description:
-      "First-Class Honours. Capstone thesis on real-time shader synthesis and accessible web graphics.",
+      "Undergraduate degree grounding structured research, public health program coordination, and community education.",
   },
 ];
 
 export const SEED_CERTIFICATIONS = [
   {
-    name: "AWS Certified Solutions Architect – Associate",
-    issuer: "Amazon Web Services",
-    year: "2024",
-    credentialUrl: "https://aws.amazon.com/certification/",
+    name: "Product Management Certification Training",
+    issuer: "Digital Uplift Program (SeedBuilders Foundation)",
+    year: "In view",
+    credentialUrl: "",
   },
   {
-    name: "W3C Web Accessibility Specialist (WAS)",
-    issuer: "IAAP",
-    year: "2023",
-    credentialUrl: "https://www.accessibilityassociation.org/",
-  },
-  {
-    name: "Design Systems Leadership",
-    issuer: "Figma Academy",
+    name: "Scrum Master Certification",
+    issuer: "International Scrum Institute",
     year: "2022",
-    credentialUrl: "https://www.figma.com/",
+    credentialUrl: "",
+  },
+  {
+    name: "Professional Development in Leadership and Management in Health",
+    issuer: "University of Washington",
+    year: "2019",
+    credentialUrl: "",
+  },
+  {
+    name: "Automation Business Analysis - Concepts and Principles",
+    issuer: "Coursera",
+    year: "Course",
+    credentialUrl: "",
+  },
+  {
+    name: "Business Analysis & Process Management",
+    issuer: "Coursera",
+    year: "Course",
+    credentialUrl: "",
+  },
+  {
+    name: "Agile with Atlassian Jira",
+    issuer: "Coursera",
+    year: "Course",
+    credentialUrl: "",
+  },
+  {
+    name: "Software Testing Bootcamp",
+    issuer: "Udemy",
+    year: "Course",
+    credentialUrl: "",
+  },
+  {
+    name: "Project Management",
+    issuer: "Udemy",
+    year: "Course",
+    credentialUrl: "",
   },
 ];
 
 export const SEED_TECH = [
   {
-    name: "Next.js",
-    proficiency: 98,
-    category: "Engineering",
+    name: "Quality Assurance",
+    proficiency: 95,
+    category: "QA & Testing",
     iconUrl: "/images/service-mini-3.svg",
   },
   {
-    name: "TypeScript",
-    proficiency: 96,
-    category: "Engineering",
+    name: "Functional, Integration & Regression Testing",
+    proficiency: 95,
+    category: "QA & Testing",
     iconUrl: "/images/service-mini-3.svg",
   },
   {
-    name: "Figma",
-    proficiency: 97,
-    category: "Design",
+    name: "Business Process Analysis & Documentation",
+    proficiency: 92,
+    category: "Business Analysis",
     iconUrl: "/images/service-mini-1.svg",
   },
   {
-    name: "React",
-    proficiency: 98,
-    category: "Engineering",
+    name: "Monitoring & Reporting Project Progress",
+    proficiency: 92,
+    category: "Project Management",
     iconUrl: "/images/service-mini-2.svg",
   },
   {
-    name: "Node.js",
-    proficiency: 93,
-    category: "Backend",
+    name: "ISO 27001 (ISMS)",
+    proficiency: 88,
+    category: "Security Governance",
+    iconUrl: "/images/service-mini-2.svg",
+  },
+  {
+    name: "Test Planning, Execution & Defect Resolution",
+    proficiency: 88,
+    category: "QA & Testing",
     iconUrl: "/images/service-mini-3.svg",
   },
   {
-    name: "Motion & WebGL",
-    proficiency: 91,
-    category: "Creative",
+    name: "Change Management & Risk Assessment",
+    proficiency: 85,
+    category: "Governance",
+    iconUrl: "/images/service-mini-1.svg",
+  },
+  {
+    name: "Project Planning & Management",
+    proficiency: 85,
+    category: "Project Management",
     iconUrl: "/images/service-mini-2.svg",
+  },
+  {
+    name: "Scope, Change & Resource Management",
+    proficiency: 85,
+    category: "Project Management",
+    iconUrl: "/images/service-mini-2.svg",
+  },
+  {
+    name: "Training Facilitation",
+    proficiency: 85,
+    category: "Enablement",
+    iconUrl: "/images/service-mini-1.svg",
+  },
+  {
+    name: "Microsoft Project & Atlassian Jira",
+    proficiency: 92,
+    category: "Project Tools",
+    iconUrl: "/images/service-mini-2.svg",
+  },
+  {
+    name: "Visio, Miro, Axure & Draw.io",
+    proficiency: 90,
+    category: "Business Process Tools",
+    iconUrl: "/images/service-mini-1.svg",
+  },
+  {
+    name: "Postman & Excel",
+    proficiency: 90,
+    category: "Systems QA Tools",
+    iconUrl: "/images/service-mini-3.svg",
+  },
+  {
+    name: "MS 365, Google Workspace, Teams & Slack",
+    proficiency: 95,
+    category: "Collaboration & Docs",
+    iconUrl: "/images/service-mini-1.svg",
   },
 ];
 
 export const SEED_BRANDS = [
-  { name: "NEXOPAY", logoUrl: "", linkUrl: "#" },
-  { name: "AETHER", logoUrl: "", linkUrl: "#" },
-  { name: "OBSIDIAN", logoUrl: "", linkUrl: "#" },
-  { name: "VELVET", logoUrl: "", linkUrl: "#" },
-  { name: "CLOUDFORGE", logoUrl: "", linkUrl: "#" },
-  { name: "ORBITAL", logoUrl: "", linkUrl: "#" },
-  { name: "LUMOS", logoUrl: "", linkUrl: "#" },
-  { name: "KINETIC", logoUrl: "", linkUrl: "#" },
+  { name: "PRIMEGUAGE SOLUTION", logoUrl: "", linkUrl: "#" },
+  { name: "SOFTNET LIMITED", logoUrl: "", linkUrl: "#" },
+  { name: "LOTUS BETA ANALYTICS", logoUrl: "", linkUrl: "#" },
+  { name: "PAYJIGAWA", logoUrl: "", linkUrl: "https://payjigawa.com" },
+  { name: "PAYKADUNA", logoUrl: "", linkUrl: "https://paykaduna.com" },
+  { name: "FUSIONNG", logoUrl: "", linkUrl: "https://fusionng.com" },
+  { name: "PPFN", logoUrl: "", linkUrl: "#" },
+  { name: "SUSTYVIBES", logoUrl: "", linkUrl: "#" },
 ];
 
 export const SEED_AWARDS = [
   {
-    platform: "Awwwards",
-    countLabel: "x14",
+    platform: "ISO 27001 First Accreditation",
+    countLabel: "Primeguage",
     imageUrl: "/images/award-1.svg",
-    year: "2026",
+    year: "2025",
   },
   {
-    platform: "CSS Design Awards",
-    countLabel: "x18",
+    platform: "100% Data Completeness",
+    countLabel: "PPFN",
     imageUrl: "/images/award-2.svg",
-    year: "2025",
+    year: "2021",
   },
   {
-    platform: "FWA of the Day",
-    countLabel: "x06",
+    platform: "80% Month-1 User Adoption",
+    countLabel: "LBAN",
     imageUrl: "/images/award-3.svg",
-    year: "2025",
+    year: "2024",
   },
   {
-    platform: "Behance Featured",
-    countLabel: "x04",
+    platform: "30% Faster Defect Resolution",
+    countLabel: "LBAN",
     imageUrl: "/images/award-4.svg",
     year: "2024",
   },
   {
-    platform: "Red Dot Interface",
-    countLabel: "x02",
+    platform: "20% Fewer Project Delays",
+    countLabel: "LBAN",
     imageUrl: "/images/award-5.svg",
     year: "2024",
   },
   {
-    platform: "SiteInspire Pick",
-    countLabel: "x09",
+    platform: "60% Program Participation Lift",
+    countLabel: "PPFN",
     imageUrl: "/images/award-6.svg",
-    year: "2023",
+    year: "2021",
   },
 ];
 
-export const SEED_TESTIMONIALS = [
-  {
-    authorName: "Ethan Morales",
-    authorTitle: "VP of Product, NexoPay",
-    quote:
-      "Alex reimagined our digital presence from the ground up. The platform feels surgical, fast, and unmistakable—visitors immediately grasp the precision of our product.",
-    avatarUrl: "/images/avatar-1.svg",
-  },
-  {
-    authorName: "Liam Carter",
-    authorTitle: "Founder, Aether OS",
-    quote:
-      "Working with Alex was effortless. He translated dense technical architecture into an obsidian-and-lilac interface that feels years ahead of our category.",
-    avatarUrl: "/images/avatar-2.svg",
-  },
-  {
-    authorName: "Sofia Carson",
-    authorTitle: "Head of Design, Lumos Studio",
-    quote:
-      "From concept through production deployment, every decision was intentional. Our engineering and brand teams finally share one cohesive system.",
-    avatarUrl: "/images/avatar-3.svg",
-  },
-  {
-    authorName: "Marcus Chen",
-    authorTitle: "CTO, Obsidian Labs",
-    quote:
-      "Rarely do you find someone who can art-direct a launch identity and then write clean, production-grade TypeScript and SQLite/Postgres infrastructure.",
-    avatarUrl: "/images/avatar-4.svg",
-  },
-];
+export const SEED_TESTIMONIALS: Omit<TestimonialItem, "id" | "sortOrder">[] = [];
 
 export const SEED_METRICS = [
   {
-    label: "Projects Delivered",
-    valueNumber: 48,
-    suffix: "+",
-    subtitle: "Digital products & brand systems shipped",
-  },
-  {
-    label: "Client Satisfaction",
-    valueNumber: 98,
-    suffix: "%",
-    subtitle: "Long-term partners & repeat engagements",
-  },
-  {
     label: "Years of Experience",
-    valueNumber: 9,
+    valueNumber: 4,
     suffix: "+",
-    subtitle: "Bridging visual craft & systems engineering",
+    subtitle: "Across BA, Product Management, QA & ISO 27001",
+  },
+  {
+    label: "Faster Issue Resolution",
+    valueNumber: 30,
+    suffix: "%",
+    subtitle: "Through structured QA & defect management",
+  },
+  {
+    label: "Month-1 User Adoption",
+    valueNumber: 80,
+    suffix: "%",
+    subtitle: "Driven by change management & training",
   },
 ];
 
-export const SEED_PRICING = [
-  {
-    billingCycle: "monthly" as const,
-    name: "Advisory",
-    price: "$2,400",
-    periodLabel: "/month",
-    description:
-      "Focused design direction, UX audits, and architectural reviews for early-stage product teams.",
-    features: [
-      "Weekly 1:1 design & tech critiques",
-      "Figma & codebase PR reviews",
-      "Design token & accessibility audit",
-      "Async Slack / Linear guidance",
-      "Flexible month-to-month cadence",
-    ],
-    isFeatured: false,
-    ctaLabel: "SELECT ADVISORY",
-  },
-  {
-    billingCycle: "monthly" as const,
-    name: "Studio Partner",
-    price: "$5,800",
-    periodLabel: "/month",
-    description:
-      "Dedicated end-to-end design and Next.js engineering velocity for growing startups and studios.",
-    features: [
-      "Custom web & product UI/UX design",
-      "Full-stack Next.js & TypeScript build",
-      "Kinetic motion & micro-interactions",
-      "CMS portal & analytics integration",
-      "Priority 48-hour iteration sprints",
-    ],
-    isFeatured: true,
-    ctaLabel: "START PARTNERSHIP",
-  },
-  {
-    billingCycle: "monthly" as const,
-    name: "Flagship Launch",
-    price: "$9,500",
-    periodLabel: "/month",
-    description:
-      "Complete brand identity, flagship marketing platform, and bespoke product engineering.",
-    features: [
-      "Full brand identity & art direction",
-      "Multi-route web app & custom CMS",
-      "WebGL / custom interactive showcases",
-      "Performance & SEO hardening",
-      "Dedicated launch stewardship",
-    ],
-    isFeatured: false,
-    ctaLabel: "BOOK FLAGSHIP",
-  },
-  {
-    billingCycle: "annual" as const,
-    name: "Advisory",
-    price: "$23,000",
-    periodLabel: "/year",
-    description:
-      "Focused design direction, UX audits, and architectural reviews with 20% annual savings.",
-    features: [
-      "Weekly 1:1 design & tech critiques",
-      "Figma & codebase PR reviews",
-      "Design token & accessibility audit",
-      "Async Slack / Linear guidance",
-      "Quarterly roadmap workshops",
-    ],
-    isFeatured: false,
-    ctaLabel: "SELECT ADVISORY",
-  },
-  {
-    billingCycle: "annual" as const,
-    name: "Studio Partner",
-    price: "$55,600",
-    periodLabel: "/year",
-    description:
-      "Continuous design & engineering partnership across product releases with 20% annual savings.",
-    features: [
-      "Custom web & product UI/UX design",
-      "Full-stack Next.js & TypeScript build",
-      "Kinetic motion & micro-interactions",
-      "CMS portal & analytics integration",
-      "Priority 48-hour iteration sprints",
-    ],
-    isFeatured: true,
-    ctaLabel: "START PARTNERSHIP",
-  },
-  {
-    billingCycle: "annual" as const,
-    name: "Flagship Launch",
-    price: "$91,200",
-    periodLabel: "/year",
-    description:
-      "Embedded creative technology leadership and multi-product systems with 20% annual savings.",
-    features: [
-      "Full brand identity & art direction",
-      "Multi-route web app & custom CMS",
-      "WebGL / custom interactive showcases",
-      "Performance & SEO hardening",
-      "Dedicated launch stewardship",
-    ],
-    isFeatured: false,
-    ctaLabel: "BOOK FLAGSHIP",
-  },
-];
+export const SEED_PRICING: Omit<PricingPlan, "id" | "sortOrder">[] = [];
 
 export const SEED_FAQS = [
   {
-    question: "How long does a typical portfolio or product engagement take?",
+    question: "What core roles and domains do you specialize in?",
     answer:
-      "Most flagship websites and brand systems ship in 4–8 weeks, while full-stack web applications typically span 6–12 weeks with weekly staging demos.",
+      "I work across IT Business Analysis, Product Management, Software Quality Assurance, and ISO 27001 (ISMS) security governance—supporting GovTech, digital payments, e-commerce, and enterprise analytics products.",
   },
   {
-    question: "Do you work with international teams and remote startups?",
+    question: "How did you contribute to ISO 27001 certification?",
     answer:
-      "Yes. I collaborate with founders and product teams across North America, Europe, and APAC using async video walkthroughs, shared Figma workspaces, and GitHub.",
+      "At Primeguage Solution, I orchestrated the certification journey end-to-end by conducting risk assessments, defining security controls, and managing the external audit process, resulting in the firm's first ISO 27001 accreditation.",
   },
   {
-    question: "Can you handle both visual design and full-stack implementation?",
+    question: "Which tools do you use for project delivery, BA, and QA?",
     answer:
-      "Absolutely. Bridging brand direction, UI/UX systems, motion, and production TypeScript/Next.js engineering is my core strength—eliminating handoff friction.",
+      "I use Microsoft Project and Atlassian Jira for project planning and tracking; Visio, Miro, Axure, and Draw.io for business process modeling; Excel, Postman, and Jira for QA; and MS 365, Google Workspace, Teams, Slack, Zoom, and Meet for documentation and collaboration.",
   },
   {
-    question: "Will I be able to edit all content myself after launch?",
+    question: "Where are you based and how can we request references?",
     answer:
-      "Yes. Every project includes a tailored Content Management Portal—just like this site’s /admin studio—so you can update projects, CV entries, pricing, and media effortlessly.",
-  },
-  {
-    question: "What is your billing and kickoff structure?",
-    answer:
-      "Fixed-scope projects use a 50% kickoff deposit and 50% upon production sign-off. Retainer partnerships are billed monthly or annually with zero long-term lock-in.",
+      "I am based in Abuja, Nigeria and available for onsite, hybrid, or remote collaborations. Professional references are available on request via the contact form or at samirudeen@outlook.com.",
   },
 ];
 
 export const SEED_SOCIALS = [
-  { platform: "GitHub", url: "https://github.com" },
-  { platform: "LinkedIn", url: "https://linkedin.com" },
-  { platform: "Twitter (X)", url: "https://x.com" },
-  { platform: "Dribbble", url: "https://dribbble.com" },
+  { platform: "LinkedIn", url: "https://www.linkedin.com/in/samirudeen" },
+  { platform: "GitHub", url: "https://github.com/Samirudeen" },
+  { platform: "Email", url: "mailto:samirudeen@outlook.com" },
 ];
 
-export const SEED_MESSAGES = [
-  {
-    name: "Elena Rostova",
-    email: "elena@kinetix.io",
-    interest: "Brand & Visual Identity",
-    budget: "$12,000 – $25,000",
-    details:
-      "We are preparing our Series A launch and love the dark obsidian and lilac aesthetic. Looking to overhaul our brand identity and interactive marketing site.",
-    isRead: false,
-  },
-  {
-    name: "Devon Brooks",
-    email: "devon@velox.dev",
-    interest: "Full-Stack Web Application",
-    budget: "$5,000 – $12,000",
-    details:
-      "Need a custom Next.js developer portal with clean documentation search and interactive playground widgets.",
-    isRead: true,
-  },
-];
+export const SEED_MESSAGES: Array<{
+  name: string;
+  email: string;
+  interest: string;
+  budget: string;
+  details: string;
+  isRead: boolean;
+}> = [];
