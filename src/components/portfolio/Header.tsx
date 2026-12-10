@@ -127,9 +127,10 @@ export function Header({
               >
                 {profile.email}
               </a>
-              <p className="font-mono-tech text-[11px] tracking-[0.12em] text-white/50">
+              <p className="inline-flex items-center justify-end gap-1.5 font-mono-tech text-[11px] tracking-[0.12em] text-white/50">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-olive)]" />
                 {profile.timezone || "UTC"}{" "}
-                <span className="text-[var(--accent-soft)]">{clock}</span>
+                <span className="text-[var(--accent-olive-soft)]">{clock}</span>
               </p>
             </div>
 

@@ -17,7 +17,7 @@ export function Footer({
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
             <p className="inline-flex items-center gap-2.5 font-mono-tech text-xs tracking-[0.18em] text-white/90">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent-primary)]" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent-olive)] shadow-[0_0_10px_var(--accent-olive-glow)]" />
               WORKING GLOBALLY
             </p>
             <p className="mt-3 text-xs text-white/45">

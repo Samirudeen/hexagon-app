@@ -961,6 +961,7 @@ export function AdminDashboard({
                     <option value="amethyst">Royal Amethyst</option>
                     <option value="orchid">Orchid Glow</option>
                     <option value="ultraviolet">Ultraviolet</option>
+                    <option value="olive">Olive Obsidian</option>
                   </select>
                 </div>
               </div>

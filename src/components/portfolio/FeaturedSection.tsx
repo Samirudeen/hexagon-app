@@ -48,7 +48,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
             {item.title}
           </h3>
         </div>
-        <span className="font-display text-xl font-semibold text-[var(--accent-primary)]">
+        <span className="font-display text-xl font-semibold text-[var(--accent-olive)]">
           {item.priceOrBadge}
         </span>
       </div>

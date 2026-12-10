@@ -10,6 +10,7 @@ const THEMES: { id: ThemePreset; name: string; primary: string; secondary: strin
   { id: "amethyst", name: "Royal Amethyst", primary: "#A855F7", secondary: "#6D28D9" },
   { id: "orchid", name: "Orchid Glow", primary: "#E879F9", secondary: "#9333EA" },
   { id: "ultraviolet", name: "Ultraviolet", primary: "#8B5CF6", secondary: "#4C1D95" },
+  { id: "olive", name: "Olive Obsidian", primary: "#A3B86C", secondary: "#556B2F" },
 ];
 
 export function LeftSettingsBar({
@@ -64,7 +65,7 @@ export function LeftSettingsBar({
 
               <div className="mt-7">
                 <p className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-white/50">
-                  Black & Lilac Palette
+                  Obsidian Accent Palette
                 </p>
                 <div className="mt-3 grid grid-cols-1 gap-2.5">
                   {THEMES.map((item) => {

@@ -34,7 +34,7 @@ export function AboutCvSection({
       id="aboutScroll"
       className="relative overflow-hidden border-t border-white/10 bg-[#080611] py-24 sm:py-32"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_35%,rgba(124,58,237,0.18),transparent_55%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_35%,rgba(124,58,237,0.18),transparent_55%),radial-gradient(circle_at_80%_75%,rgba(154,179,102,0.12),transparent_50%)]" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
@@ -140,9 +140,9 @@ export function AboutCvSection({
 
               <Link
                 href="/cv"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-white/[0.03] px-4 py-2 font-mono-tech text-xs tracking-wider text-[var(--accent-soft)] transition hover:border-[var(--accent-primary)] hover:bg-[var(--accent-secondary)]/20"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-white/[0.03] px-4 py-2 font-mono-tech text-xs tracking-wider text-[var(--accent-olive-soft)] transition hover:border-[var(--accent-olive)] hover:bg-[var(--accent-olive-deep)]/25"
               >
-                <FileText className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                <FileText className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
                 OPEN PRINTABLE CV / PDF
               </Link>
             </div>
@@ -241,7 +241,7 @@ export function AboutCvSection({
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-mono-tech text-xs text-[var(--accent-primary)]">
+                      <span className="font-mono-tech text-xs text-[var(--accent-olive)]">
                         {cert.year}
                       </span>
                       {cert.credentialUrl && (

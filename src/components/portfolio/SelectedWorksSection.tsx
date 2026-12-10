@@ -128,7 +128,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
             {activeWork.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-[var(--border-subtle)] bg-[#0E0B18] px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] text-[#E9D5FF]"
+                className="rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-deep)]/15 px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] text-[var(--accent-olive-soft)]"
               >
                 {tag}
               </span>
@@ -205,7 +205,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
               {modalWork.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-[var(--border-subtle)] bg-white/[0.04] px-3 py-1 font-mono-tech text-[11px] text-[#E9D5FF]"
+                  className="rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-deep)]/15 px-3 py-1 font-mono-tech text-[11px] text-[var(--accent-olive-soft)]"
                 >
                   {tag}
                 </span>

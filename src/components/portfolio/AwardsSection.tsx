@@ -56,7 +56,7 @@ export function AwardsSection({
                     <span className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
                       {award.platform}
                     </span>
-                    <span className="font-mono-tech text-sm text-[var(--accent-primary)]">
+                    <span className="font-mono-tech text-sm text-[var(--accent-olive)]">
                       {award.countLabel}
                     </span>
                   </button>
@@ -100,7 +100,7 @@ export function AwardsSection({
                   <p className="truncate font-display text-xs font-medium text-white">
                     {award.platform}
                   </p>
-                  <span className="font-mono-tech text-[11px] text-[var(--accent-primary)]">
+                  <span className="font-mono-tech text-[11px] text-[var(--accent-olive)]">
                     {award.year || award.countLabel}
                   </span>
                 </div>

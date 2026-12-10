@@ -1,0 +1,75 @@
+# HEXAGON — Audit Changelog
+
+Append-only chronological audit trail of architectural, UI, database, media, and deployment changes. For fast current-state architecture and file lookup, read `CODEBASE_MAP.md`.
+
+---
+
+## 2026-12-10 — Olive Green Dual-Accent Design & Codebase Documentation System
+- **Scope:** UI Theme Tokens, Portfolio Components, Admin CMS, Tooling & Governance Docs
+- **Summary:**
+  - Infused Option A olive green dual-accents (`--accent-olive`, `--accent-olive-deep`, `--accent-olive-soft`, `--accent-olive-glow`, `--border-olive`) and added a selectable `olive` (`Olive Obsidian`) theme preset alongside existing purple/lilac presets.
+  - Added `CODEBASE_MAP.md` (token-optimized file/architecture map), `CHANGELOG.md` (append-only audit log), `scripts/check-codebase-map.mjs` (`npm run map:check`), and mandatory maintenance rules in `AGENTS.md`.
+- **Files Touched:**
+  - Modified: `src/types/portfolio.ts`, `src/app/globals.css`, `src/components/portfolio/LeftSettingsBar.tsx`, `src/components/admin/AdminDashboard.tsx`, `src/components/portfolio/HeroSection.tsx`, `src/components/portfolio/Header.tsx`, `src/components/portfolio/SelectedWorksSection.tsx`, `src/components/portfolio/AboutCvSection.tsx`, `src/components/portfolio/FeaturedSection.tsx`, `src/components/portfolio/AwardsSection.tsx`, `src/components/portfolio/ContactSection.tsx`, `src/components/portfolio/Footer.tsx`, `package.json`, `AGENTS.md`
+  - Added: `CODEBASE_MAP.md`, `CHANGELOG.md`, `scripts/check-codebase-map.mjs`
+- **DB / Env Impact:** None (new `"olive"` theme preset works dynamically via Theme Studio & CMS `profile.themePreset`).
+- **Verification:** `npm run map:check`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, and live production check on `https://samir.hexagon.com.ng`.
+
+---
+
+## 2026-12-10 (`79aa785`) — Portrait Cutout, 9 Organization Logos & Branded Work Covers
+- **Scope:** Media Assets, Portfolio UI, Admin CMS, Neon Postgres Seed
+- **Summary:**
+  - Removed outdoor background from Samir's portrait via local OpenCV GrabCut + Gaussian alpha feathering (`profile/samir-portrait.png`, 800×1000 transparent PNG).
+  - Optimized 9 partner/product logos (`payjigawa`, `paykaduna`, `fusion`, `plateauigr`, `payzamfara` compressed from 9222×9222, `sustyvibes` converted from AVIF, `softnet` white wordmark recolored to `#181426`, `birs`, `ppfn`) and generated 4 branded 16:10 Selected Works cover images; uploaded all 14 assets to Vercel Blob.
+  - Updated `BrandsSection.tsx` (frosted full-color logo badges), `AboutCvSection.tsx` (`object-top` + violet studio glow), and `AdminDashboard.tsx` (`Brands & Partners Logos` inside `Media & Backgrounds`).
+- **Files Touched:** `src/lib/seed-data.ts`, `src/components/portfolio/BrandsSection.tsx`, `src/components/portfolio/AboutCvSection.tsx`, `src/components/admin/AdminDashboard.tsx`
+- **DB / Env Impact:** Ran `resetToDemoSeed()` against Neon Postgres `hexagon-db` (`portraitUrl`, 6 `works`, 11 `brands` with 9 Blob logo URLs).
+- **Verification:** `npx tsc --noEmit`, `npm run lint`, `npm run build`, live HTTP `200` on `/`, `/cv`, `/admin`, `/api/portfolio`, and all 16 Blob URLs on `https://samir.hexagon.com.ng`.
+
+---
+
+## 2026-12-10 (`b9861ef`) — Obsidian/Violet Blob Backgrounds & Media CMS Tab
+- **Scope:** Media Generation, Blob Storage, Admin CMS, Neon Postgres Seed
+- **Summary:**
+  - Generated 10 cohesive obsidian/violet visuals and uploaded them to Vercel Blob (`backgrounds/*`), wiring them into `heroMediaUrl`, `services`, `featured_items`, `process_steps`, and `awards`.
+  - Added dedicated `Media & Backgrounds` workspace tab to `AdminDashboard.tsx` and set `profile.timezone` to `Africa/Lagos`.
+  - Updated spinning seal text in `AboutCvSection.tsx` and `SelectedWorksSection.tsx`.
+- **Files Touched:** `src/lib/seed-data.ts`, `src/components/admin/AdminDashboard.tsx`, `src/components/portfolio/AboutCvSection.tsx`, `src/components/portfolio/SelectedWorksSection.tsx`
+- **DB / Env Impact:** Re-seeded Neon Postgres `hexagon-db` via `resetToDemoSeed()`.
+- **Verification:** `npx tsc --noEmit`, `npm run lint`, `npm run build`, live HTTP `200` on `/`, `/admin`, `/api/portfolio`, and all 10 Blob URLs.
+
+---
+
+## 2026-12-10 (`4ae1233`) — CV Population & Custom Domain Setup
+- **Scope:** Seed Content, Metadata, DNS/TLS
+- **Summary:**
+  - Populated Samirudeen Abdulateef's complete CV (profile, 6 work/volunteering roles, 2 education entries, 8 certifications/courses, 6 products, 14 skills/tools, 6 milestones, 3 metrics, 4 FAQs, 3 socials) into Neon Postgres and `src/lib/seed-data.ts`.
+  - Updated `src/app/layout.tsx` metadata and attached `samir.hexagon.com.ng` (`CNAME` on GO54 DNS + Vercel TLS cert `cert_OS3BIlszJAv9bqpFF2z6jkPh`).
+- **Files Touched:** `src/lib/seed-data.ts`, `src/app/layout.tsx`
+- **DB / Env Impact:** Re-seeded Neon Postgres `hexagon-db`.
+- **Verification:** Live HTTP `200` on `https://samir.hexagon.com.ng/`, `/cv`, and `/api/portfolio`.
+
+---
+
+## 2026-12-10 (`862ed18`) — PostgreSQL & Vercel Blob Migration + Production Provisioning
+- **Scope:** Persistence Layer, Auth, File Upload API, Vercel Infra
+- **Summary:**
+  - Migrated `src/lib/db.ts`, `src/lib/auth.ts`, `src/lib/portfolio-repo.ts`, pages, and all API routes from `node:sqlite` to async PostgreSQL (`pg` + `@vercel/functions`), and updated `src/app/api/upload/route.ts` to `@vercel/blob`.
+  - Provisioned Vercel project `hexagon-app` (`prj_Via3BVUeTDWuI2wHmttx05dZEAM2`), Neon Postgres `hexagon-db`, Vercel Blob `hexagon-media`, and `AUTH_SECRET`.
+- **Files Touched:** `package.json`, `package-lock.json`, `next.config.ts`, `src/lib/*`, `src/app/page.tsx`, `src/app/cv/page.tsx`, `src/app/api/**`; deleted `src/types/node-sqlite.d.ts`; added `.env.example` (gitignored).
+- **DB / Env Impact:** Created 18 Postgres tables in `hexagon-db` and configured `DATABASE_URL*`, `POSTGRES_*`, `BLOB_READ_WRITE_TOKEN`, and `AUTH_SECRET` on Vercel.
+- **Verification:** `npx tsc --noEmit`, `npm run lint`, `npm run build`, live HTTP `200` on `/`, `/cv`, `/api/portfolio`, `/api/auth/me`.
+
+---
+
+## 2026-12-10 (`fb192c6`) — Initial HEXAGON Portfolio, Printable CV & Admin CMS
+- **Scope:** Application Core, UI, API, GitHub Repo
+- **Summary:** Built complete interactive dark-obsidian portfolio, `/cv` printable document, `/admin` CMS portal, SQLite database layer, and pushed to `Samirudeen/hexagon-app`.
+- **Files Touched:** 78 files across `src/` and `public/images/`.
+
+---
+
+## 2026-12-10 (`680b52f`) — Create Next App Bootstrap
+- **Scope:** Repository Initialization
+- **Summary:** Initial Next.js `16.5.1` scaffold commit.

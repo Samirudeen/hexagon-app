@@ -10,6 +10,11 @@
   --accent-glow: rgba(192, 132, 252, 0.28);
   --border-subtle: rgba(192, 132, 252, 0.16);
   --border-strong: rgba(192, 132, 252, 0.36);
+  --accent-olive: #9ab366;
+  --accent-olive-deep: #556b2f;
+  --accent-olive-soft: #dce7ba;
+  --accent-olive-glow: rgba(154, 179, 102, 0.28);
+  --border-olive: rgba(154, 179, 102, 0.34);
   --text-primary: #f5f3ff;
   --text-muted: rgba(245, 243, 255, 0.64);
 }
@@ -33,6 +38,15 @@
   --accent-secondary: #4c1d95;
   --accent-soft: #ede9fe;
   --accent-glow: rgba(139, 92, 246, 0.3);
+}
+
+[data-theme="olive"] {
+  --accent-primary: #a3b86c;
+  --accent-secondary: #556b2f;
+  --accent-soft: #dce7ba;
+  --accent-glow: rgba(163, 184, 108, 0.3);
+  --border-subtle: rgba(163, 184, 108, 0.18);
+  --border-strong: rgba(163, 184, 108, 0.4);
 }
 
 @theme inline {
@@ -66,11 +80,11 @@ body {
   background: #06050a;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(192, 132, 252, 0.28);
+  background: var(--accent-glow);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(192, 132, 252, 0.5);
+  background: var(--accent-primary);
 }
 
 /* Marquee animation for Tech Stack & Offcanvas Menu */
@@ -123,14 +137,14 @@ body {
   animation: blink-cursor 1.1s steps(2, start) infinite;
 }
 
-/* Luxury purple ambient grid */
+/* Luxury ambient grid */
 .hx-grid-bg {
   background-image: linear-gradient(
       to right,
-      rgba(192, 132, 252, 0.06) 1px,
+      var(--border-subtle) 1px,
       transparent 1px
     ),
-    linear-gradient(to bottom, rgba(192, 132, 252, 0.06) 1px, transparent 1px);
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 

@@ -121,7 +121,7 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
               {profile.roles.map((role) => (
                 <li key={role} className="overflow-hidden">
                   <span className="inline-flex items-center gap-2.5 font-mono-tech text-xs font-medium tracking-[0.2em] text-[#E9D5FF]/80">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-olive)]" />
                     {role}
                   </span>
                 </li>
@@ -146,7 +146,7 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
                 <span
                   className={`h-2 w-2 rounded-full ${
                     profile.availabilityEnabled
-                      ? "animate-pulse bg-[var(--accent-primary)] shadow-[0_0_12px_var(--accent-primary)]"
+                      ? "animate-pulse bg-[var(--accent-olive)] shadow-[0_0_12px_var(--accent-olive-glow)]"
                       : "bg-white/30"
                   }`}
                 />
@@ -171,9 +171,9 @@ export function HeroSection({ profile }: { profile: SiteProfile }) {
 
                 <Link
                   href="/cv"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[#0E0B18]/80 px-5 py-3.5 font-mono-tech text-xs font-medium tracking-[0.16em] text-[#E9D5FF] transition hover:border-[var(--accent-primary)] hover:bg-white/[0.06]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[#0E0B18]/80 px-5 py-3.5 font-mono-tech text-xs font-medium tracking-[0.16em] text-[var(--accent-olive-soft)] transition hover:border-[var(--accent-olive)] hover:bg-[var(--accent-olive-deep)]/20"
                 >
-                  <FileText className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                  <FileText className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
                   VIEW CV
                 </Link>
               </div>

@@ -179,12 +179,12 @@ export function ContactSection({
             <div
               className={`flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm ${
                 status.type === "success"
-                  ? "border-[var(--accent-primary)]/40 bg-[var(--accent-secondary)]/15 text-[#E9D5FF]"
+                  ? "border-[var(--border-olive)] bg-[var(--accent-olive-deep)]/20 text-[var(--accent-olive-soft)]"
                   : "border-rose-500/40 bg-rose-500/10 text-rose-200"
               }`}
             >
               {status.type === "success" && (
-                <CheckCircle2 className="h-4 w-4 text-[var(--accent-primary)]" />
+                <CheckCircle2 className="h-4 w-4 text-[var(--accent-olive)]" />
               )}
               <span>{status.text}</span>
             </div>

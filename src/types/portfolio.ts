@@ -1,4 +1,4 @@
-export type ThemePreset = "lilac" | "amethyst" | "orchid" | "ultraviolet";
+export type ThemePreset = "lilac" | "amethyst" | "orchid" | "ultraviolet" | "olive";
 
 export interface SiteProfile {
   displayName: string;
