@@ -26,7 +26,8 @@ export const DEFAULT_PROFILE: SiteProfile = {
     "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/hero-backdrop.jpg",
   aboutBio:
     "I started my journey in tech through project management and software testing, transitioned into IT Business Analysis to shape solutions from the ground up, and spearheaded end-to-end ISO 27001 accreditation—bridging product innovation with rigorous information security.",
-  portraitUrl: "/images/portrait.svg",
+  portraitUrl:
+    "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/profile/samir-portrait.png",
   cvSummary:
     "I started my journey in tech through project management and software testing, ensuring things work as they should. Over time, I transitioned into IT Business Analysis to shape solutions from the ground up. Most recently, I expanded my focus on operational excellence by spearheading the end-to-end efforts toward achieving ISO 27001 certification, bridging the gap between product innovation and rigorous information security. With over 4 years of experience, I now combine my background in BA, QA, and security governance with product strategy to build secure, high-value products that solve real problems.",
   languages: ["English (Fluent)"],
@@ -77,7 +78,8 @@ export const SEED_WORKS = [
     year: "2025",
     category: "GovTech & Payments",
     tags: ["PRODUCT MANAGEMENT", "BUSINESS ANALYSIS", "ISO 27001"],
-    imageUrl: "/images/work-1.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/works/payjigawa-cover.jpg",
     summary:
       "Public sector revenue and digital payment platform delivered at Primeguage Solution with structured product documentation, user requirement discovery, and ISO 27001 security governance.",
     caseStudy:
@@ -91,7 +93,8 @@ export const SEED_WORKS = [
     year: "2025",
     category: "Digital Platform",
     tags: ["PRODUCT STRATEGY", "DISCOVERY", "DOCUMENTATION"],
-    imageUrl: "/images/work-2.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/works/fusionng-cover.jpg",
     summary:
       "Digital service platform shaped through stakeholder discovery, actionable user stories, feature adoption tracking, and customer-driven roadmap prioritization.",
     caseStudy:
@@ -105,7 +108,8 @@ export const SEED_WORKS = [
     year: "2025",
     category: "GovTech & Revenue",
     tags: ["BUSINESS ANALYSIS", "ANALYTICS", "SECURITY GOVERNANCE"],
-    imageUrl: "/images/work-3.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/works/paykaduna-cover.jpg",
     summary:
       "State revenue collection platform backed by rigorous business requirements analysis, analytics-led feature refinement, and external audit-ready ISMS governance.",
     caseStudy:
@@ -119,7 +123,8 @@ export const SEED_WORKS = [
     year: "2024",
     category: "Public Sector Tech",
     tags: ["PRODUCT MANAGEMENT", "QA LEADERSHIP", "SPECIFICATIONS"],
-    imageUrl: "/images/work-4.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/works/birs-cover.jpg",
     summary:
       "Tax and revenue portal delivered at Softnet Limited with detailed functional specifications, comprehensive QA testing, and cross-functional milestone governance.",
     caseStudy:
@@ -133,7 +138,8 @@ export const SEED_WORKS = [
     year: "2024",
     category: "E-Commerce",
     tags: ["BUSINESS ANALYSIS", "QA TESTING", "PRODUCT DELIVERY"],
-    imageUrl: "/images/work-1.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/featured-adoption.jpg",
     summary:
       "Digital commerce platform supported at Softnet Limited from gap analysis and requirements definition through end-to-end QA and customer feedback loops.",
     caseStudy:
@@ -147,7 +153,8 @@ export const SEED_WORKS = [
     year: "2024",
     category: "Enterprise Solution",
     tags: ["PROJECT PLANNING", "REQUIREMENTS", "STAKEHOLDER ALIGNMENT"],
-    imageUrl: "/images/work-2.svg",
+    imageUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/backgrounds/service-ba-pm.jpg",
     summary:
       "Enterprise digital solution coordinated at Softnet Limited with structured project schedules, risk management, and iterative stakeholder alignment.",
     caseStudy:
@@ -514,13 +521,61 @@ export const SEED_TECH = [
 
 export const SEED_BRANDS = [
   { name: "PRIMEGUAGE SOLUTION", logoUrl: "", linkUrl: "#" },
-  { name: "SOFTNET LIMITED", logoUrl: "", linkUrl: "#" },
+  {
+    name: "SOFTNET LIMITED",
+    logoUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/logos/softnet.png",
+    linkUrl: "#",
+  },
   { name: "LOTUS BETA ANALYTICS", logoUrl: "", linkUrl: "#" },
-  { name: "PAYJIGAWA", logoUrl: "", linkUrl: "https://payjigawa.com" },
-  { name: "PAYKADUNA", logoUrl: "", linkUrl: "https://paykaduna.com" },
-  { name: "FUSIONNG", logoUrl: "", linkUrl: "https://fusionng.com" },
-  { name: "PPFN", logoUrl: "", linkUrl: "#" },
-  { name: "SUSTYVIBES", logoUrl: "", linkUrl: "#" },
+  {
+    name: "PAYJIGAWA",
+    logoUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/logos/payjigawa.png",
+    linkUrl: "https://payjigawa.com",
+  },
+  {
+    name: "PAYKADUNA",
+    logoUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/logos/paykaduna.png",
+    linkUrl: "https://paykaduna.com",
+  },
+  {
+    name: "FUSIONNG",
+    logoUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/logos/fusion.png",
+    linkUrl: "https://fusionng.com",
+  },
+  {
+    name: "PAYZAMFARA",
+    logoUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/logos/payzamfara.png",
+    linkUrl: "#",
+  },
+  {
+    name: "PLATEAUIGR",
+    logoUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/logos/plateauigr.png",
+    linkUrl: "#",
+  },
+  {
+    name: "BIRS",
+    logoUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/logos/birs.png",
+    linkUrl: "https://birs.be.gov.ng",
+  },
+  {
+    name: "PPFN",
+    logoUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/logos/ppfn.png",
+    linkUrl: "#",
+  },
+  {
+    name: "SUSTYVIBES",
+    logoUrl:
+      "https://k0iekyjlginf3qgk.public.blob.vercel-storage.com/logos/sustyvibes.png",
+    linkUrl: "#",
+  },
 ];
 
 export const SEED_AWARDS = [

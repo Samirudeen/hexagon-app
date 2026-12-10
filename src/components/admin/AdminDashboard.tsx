@@ -1443,6 +1443,56 @@ export function AdminDashboard({
                 </div>
               </div>
 
+              {/* Brands & Partners Logos */}
+              <div className="space-y-4">
+                <h3 className="font-display text-lg font-semibold text-white">
+                  Brands &amp; Partners Logos
+                </h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {data.brands.map((brand) => {
+                    const busy = savingMediaKey === `brands-${brand.id}`;
+                    return (
+                      <div
+                        key={brand.id}
+                        className="space-y-3 rounded-2xl border border-white/10 bg-[#110D1F] p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate font-display text-sm font-semibold text-white">
+                            {brand.name}
+                          </p>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              saveMediaItem(
+                                "brands",
+                                brand as unknown as Record<string, unknown> & { id: number },
+                                brand.name
+                              )
+                            }
+                            className="rounded-full bg-[#7C3AED] px-3.5 py-1 font-mono-tech text-[10px] font-semibold text-white hover:brightness-110 disabled:opacity-50"
+                          >
+                            {busy ? "SAVING..." : "SAVE"}
+                          </button>
+                        </div>
+                        <ImageUploader
+                          label={brand.linkUrl && brand.linkUrl !== "#" ? brand.linkUrl : "Partner Logo"}
+                          value={brand.logoUrl}
+                          onChange={(url) =>
+                            setData((d) => ({
+                              ...d,
+                              brands: d.brands.map((b) =>
+                                b.id === brand.id ? { ...b, logoUrl: url } : b
+                              ),
+                            }))
+                          }
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Impact Milestones / Awards */}
               <div className="space-y-4">
                 <h3 className="font-display text-lg font-semibold text-white">

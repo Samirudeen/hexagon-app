@@ -22,12 +22,14 @@ export function BrandsSection({ brands }: { brands: BrandItem[] }) {
               className="group flex h-24 items-center justify-center rounded-2xl border border-white/10 bg-[#0B0914] px-6 transition hover:border-[var(--accent-primary)] hover:bg-[var(--accent-secondary)]/10"
             >
               {b.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={b.logoUrl}
-                  alt={b.name}
-                  className="max-h-10 w-auto opacity-70 grayscale transition group-hover:opacity-100 group-hover:grayscale-0"
-                />
+                <div className="flex h-14 max-w-full items-center justify-center rounded-xl bg-white/[0.94] px-4 py-2 shadow-sm transition group-hover:bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={b.logoUrl}
+                    alt={b.name}
+                    className="max-h-10 w-auto object-contain"
+                  />
+                </div>
               ) : (
                 <span className="font-display text-lg font-semibold tracking-[0.22em] text-white/55 transition group-hover:text-[var(--accent-soft)]">
                   {b.name}

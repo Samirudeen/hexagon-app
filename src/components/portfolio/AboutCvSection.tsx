@@ -41,12 +41,12 @@ export function AboutCvSection({
           {/* Left: Portrait, Signature & Spinning Badge */}
           <div className="lg:col-span-5">
             <div className="relative mx-auto max-w-md lg:mx-0">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[#0E0B18] shadow-[0_24px_80px_rgba(124,58,237,0.22)]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[radial-gradient(circle_at_50%_28%,rgba(192,132,252,0.22),#0A0812_74%)] shadow-[0_24px_80px_rgba(124,58,237,0.22)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={profile.portraitUrl || "/images/portrait.svg"}
                   alt={profile.fullName}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#06050A] via-transparent to-transparent" />
                 <div className="absolute bottom-6 left-6 right-6">
