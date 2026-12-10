@@ -18,7 +18,7 @@ export async function PATCH(
   }
 
   const body = (await req.json()) as { isRead?: boolean };
-  const ok = setMessageReadStatus(numId, Boolean(body.isRead));
+  const ok = await setMessageReadStatus(numId, Boolean(body.isRead));
   if (!ok) {
     return NextResponse.json({ error: "Message not found" }, { status: 404 });
   }
@@ -40,7 +40,7 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid message id" }, { status: 400 });
   }
 
-  const ok = deleteMessage(numId);
+  const ok = await deleteMessage(numId);
   if (!ok) {
     return NextResponse.json({ error: "Message not found" }, { status: 404 });
   }

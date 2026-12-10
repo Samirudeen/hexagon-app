@@ -28,15 +28,15 @@ export async function PUT(req: Request) {
       );
     }
 
-    const current = getPortfolioData();
+    const current = await getPortfolioData();
     const existing = current[body.key as keyof typeof current];
     const merged =
       typeof existing === "object" && existing !== null && !Array.isArray(existing)
         ? { ...existing, ...body.value }
         : body.value;
 
-    setSetting(body.key, merged);
-    return NextResponse.json({ ok: true, data: getPortfolioData() });
+    await setSetting(body.key, merged);
+    return NextResponse.json({ ok: true, data: await getPortfolioData() });
   } catch (err) {
     console.error("PUT /api/cms/settings error:", err);
     return NextResponse.json(

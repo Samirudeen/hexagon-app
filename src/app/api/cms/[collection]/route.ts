@@ -21,7 +21,7 @@ export async function GET(
     return NextResponse.json({ error: "Unknown collection" }, { status: 404 });
   }
 
-  return NextResponse.json({ items: getCollectionItems(collection) });
+  return NextResponse.json({ items: await getCollectionItems(collection) });
 }
 
 export async function POST(
@@ -40,9 +40,9 @@ export async function POST(
 
   try {
     const payload = (await req.json()) as Record<string, unknown>;
-    const id = createCollectionItem(collection, payload);
+    const id = await createCollectionItem(collection, payload);
     return NextResponse.json(
-      { ok: true, id, items: getCollectionItems(collection) },
+      { ok: true, id, items: await getCollectionItems(collection) },
       { status: 201 }
     );
   } catch (err) {
@@ -76,11 +76,11 @@ export async function PUT(
         { status: 400 }
       );
     }
-    reorderCollection(
+    await reorderCollection(
       collection,
       body.orderedIds.map((id) => Number(id)).filter((n) => Number.isInteger(n))
     );
-    return NextResponse.json({ ok: true, items: getCollectionItems(collection) });
+    return NextResponse.json({ ok: true, items: await getCollectionItems(collection) });
   } catch (err) {
     console.error(`PUT /api/cms/${collection} error:`, err);
     return NextResponse.json(

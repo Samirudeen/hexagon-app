@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const user = authenticateUser(email, password);
+    const user = await authenticateUser(email, password);
     if (!user) {
       return NextResponse.json(
         { error: "Invalid email or password." },
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     const isHttps =
       req.headers.get("x-forwarded-proto") === "https" ||
       req.url.startsWith("https://");
-    const token = signSessionToken({ userId: user.id, email: user.email });
+    const token = await signSessionToken({ userId: user.id, email: user.email });
     const res = NextResponse.json({ authenticated: true, email: user.email });
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,

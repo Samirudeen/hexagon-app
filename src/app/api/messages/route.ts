@@ -7,7 +7,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ messages: getMessages() });
+  return NextResponse.json({ messages: await getMessages() });
 }
 
 export async function POST(req: Request) {
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const message = createMessage({
+    const message = await createMessage({
       name: name.slice(0, 120),
       email: email.slice(0, 160),
       interest: interest.slice(0, 120),

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { UPLOADS_DIR } from "@/lib/db";
@@ -43,20 +44,43 @@ export async function POST(req: Request) {
       );
     }
 
+    const baseName =
+      path
+        .basename(file.name, path.extname(file.name))
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, "-")
+        .replace(/-+/g, "-")
+        .slice(0, 40) || "media";
+
+    const safeFileName = `${Date.now()}-${baseName}${ext}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      const blob = await put(`uploads/${safeFileName}`, buffer, {
+        access: "public",
+        contentType: file.type,
+        addRandomSuffix: false,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        url: blob.url,
+        filename: safeFileName,
+      });
+    }
+
+    if (process.env.VERCEL) {
+      return NextResponse.json(
+        { error: "Blob storage is not configured on this deployment." },
+        { status: 500 }
+      );
+    }
+
     if (!fs.existsSync(UPLOADS_DIR)) {
       fs.mkdirSync(UPLOADS_DIR, { recursive: true });
     }
 
-    const baseName = path
-      .basename(file.name, path.extname(file.name))
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, "-")
-      .replace(/-+/g, "-")
-      .slice(0, 40) || "media";
-
-    const safeFileName = `${Date.now()}-${baseName}${ext}`;
     const fullPath = path.join(UPLOADS_DIR, safeFileName);
-    const buffer = Buffer.from(await file.arrayBuffer());
     fs.writeFileSync(fullPath, buffer);
 
     return NextResponse.json({

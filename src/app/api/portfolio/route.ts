@@ -3,7 +3,7 @@ import { getPortfolioData } from "@/lib/portfolio-repo";
 
 export async function GET() {
   try {
-    const data = getPortfolioData();
+    const data = await getPortfolioData();
     return NextResponse.json(data, {
       headers: { "Cache-Control": "no-store" },
     });

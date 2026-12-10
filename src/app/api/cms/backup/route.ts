@@ -13,7 +13,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const data = getPortfolioData();
+  const data = await getPortfolioData();
   return new NextResponse(JSON.stringify(data, null, 2), {
     status: 200,
     headers: {
@@ -36,12 +36,12 @@ export async function POST(req: Request) {
     };
 
     if (body.action === "reset") {
-      const data = resetToDemoSeed();
+      const data = await resetToDemoSeed();
       return NextResponse.json({ ok: true, data });
     }
 
     if (body.snapshot && typeof body.snapshot === "object") {
-      const data = importPortfolioSnapshot(body.snapshot);
+      const data = await importPortfolioSnapshot(body.snapshot);
       return NextResponse.json({ ok: true, data });
     }
 

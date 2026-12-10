@@ -3,7 +3,7 @@ import { PortfolioApp } from "@/components/portfolio/PortfolioApp";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const data = getPortfolioData();
+export default async function HomePage() {
+  const data = await getPortfolioData();
   return <PortfolioApp initialData={data} />;
 }

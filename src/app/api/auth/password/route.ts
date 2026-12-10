@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const result = updateAdminCredentials(
+    const result = await updateAdminCredentials(
       session.userId,
       body.currentPassword,
       body.newEmail,
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       req.headers.get("x-forwarded-proto") === "https" ||
       req.url.startsWith("https://");
     const updatedEmail = result.email ?? session.email;
-    const token = signSessionToken({ userId: session.userId, email: updatedEmail });
+    const token = await signSessionToken({ userId: session.userId, email: updatedEmail });
     const res = NextResponse.json({ ok: true, email: updatedEmail });
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,

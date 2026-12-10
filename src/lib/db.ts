@@ -1,7 +1,7 @@
-import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
+import { attachDatabasePool } from "@vercel/functions";
+import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from "pg";
 import {
   DEFAULT_AWARDS_META,
   DEFAULT_CONTACT_OPTIONS,
@@ -25,22 +25,20 @@ import {
   SEED_WORKS,
 } from "./seed-data";
 
-const globalForDb = globalThis as unknown as {
-  __hexagonDb?: DatabaseSync;
-  __hexagonDbInitialized?: boolean;
-};
-
 export const DATA_DIR = path.join(process.cwd(), "data");
 export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
-export const DB_PATH = path.join(DATA_DIR, "portfolio.db");
 
-export function toPlain<T extends Record<string, unknown>>(row: unknown): T {
-  return { ...(row as T) };
+export interface QueryExecutor {
+  query<R extends QueryResultRow = QueryResultRow>(
+    text: string,
+    values?: unknown[]
+  ): Promise<QueryResult<R>>;
 }
 
-export function toPlainAll<T extends Record<string, unknown>>(rows: unknown[]): T[] {
-  return rows.map((row) => ({ ...(row as T) }));
-}
+const globalForDb = globalThis as unknown as {
+  __hexagonPgPool?: Pool;
+  __hexagonDbInitPromise?: Promise<void>;
+};
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -48,19 +46,67 @@ export function hashPassword(password: string): string {
   return `${salt}:${derived}`;
 }
 
-function ensureDirectories() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+function resolveConnectionString(): string {
+  const rawUrl =
+    process.env.DATABASE_URL_POOLED ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.DATABASE_URL;
+
+  if (!rawUrl?.trim()) {
+    throw new Error(
+      "PostgreSQL connection string is not configured. Set DATABASE_URL_POOLED, POSTGRES_PRISMA_URL, POSTGRES_URL, or DATABASE_URL."
+    );
   }
-  if (!fs.existsSync(UPLOADS_DIR)) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  return rawUrl.trim();
+}
+
+function getPool(): Pool {
+  if (!globalForDb.__hexagonPgPool) {
+    const rawUrl = resolveConnectionString();
+    const isLocal = rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1");
+
+    let connectionString = rawUrl;
+    if (!isLocal) {
+      const parsed = new URL(rawUrl);
+      parsed.searchParams.delete("sslmode");
+      connectionString = parsed.toString();
+    }
+
+    const pool = new Pool({
+      connectionString,
+      max: 10,
+      ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
+    });
+    attachDatabasePool(pool);
+    globalForDb.__hexagonPgPool = pool;
+  }
+
+  return globalForDb.__hexagonPgPool;
+}
+
+export async function withTransaction<T>(
+  fn: (client: PoolClient) => Promise<T>
+): Promise<T> {
+  const pool = await getDb();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
   }
 }
 
-function createSchema(db: DatabaseSync) {
-  db.exec(`
+async function createSchema(client: PoolClient): Promise<void> {
+  await client.query(`
     CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       created_at TEXT NOT NULL
@@ -72,7 +118,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS works (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       title TEXT NOT NULL,
       year TEXT NOT NULL,
       category TEXT NOT NULL,
@@ -87,7 +133,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS featured_items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       tag TEXT NOT NULL,
       title TEXT NOT NULL,
       price_or_badge TEXT NOT NULL DEFAULT '',
@@ -97,7 +143,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS services (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       title TEXT NOT NULL,
       description TEXT NOT NULL,
       deliverables TEXT NOT NULL DEFAULT '[]',
@@ -108,7 +154,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS process_steps (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       code TEXT NOT NULL,
       title TEXT NOT NULL,
       description TEXT NOT NULL,
@@ -117,7 +163,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS experiences (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       role TEXT NOT NULL,
       company TEXT NOT NULL,
       period TEXT NOT NULL,
@@ -128,7 +174,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS education (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       degree TEXT NOT NULL,
       institution TEXT NOT NULL,
       period TEXT NOT NULL,
@@ -138,7 +184,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS certifications (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       issuer TEXT NOT NULL,
       year TEXT NOT NULL,
@@ -147,7 +193,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS tech_stack (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       proficiency INTEGER NOT NULL DEFAULT 90,
       category TEXT NOT NULL DEFAULT '',
@@ -156,7 +202,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS brands (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       logo_url TEXT NOT NULL DEFAULT '',
       link_url TEXT NOT NULL DEFAULT '',
@@ -164,7 +210,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS awards (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       platform TEXT NOT NULL,
       count_label TEXT NOT NULL DEFAULT '',
       image_url TEXT NOT NULL DEFAULT '',
@@ -173,7 +219,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS testimonials (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       author_name TEXT NOT NULL,
       author_title TEXT NOT NULL,
       quote TEXT NOT NULL,
@@ -182,7 +228,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS metrics (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       label TEXT NOT NULL,
       value_number INTEGER NOT NULL DEFAULT 0,
       suffix TEXT NOT NULL DEFAULT '',
@@ -191,7 +237,7 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS pricing_plans (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       billing_cycle TEXT NOT NULL DEFAULT 'monthly',
       name TEXT NOT NULL,
       price TEXT NOT NULL,
@@ -204,21 +250,21 @@ function createSchema(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS faqs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       question TEXT NOT NULL,
       answer TEXT NOT NULL,
       sort_order INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS socials (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       platform TEXT NOT NULL,
       url TEXT NOT NULL,
       sort_order INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS messages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       email TEXT NOT NULL,
       interest TEXT NOT NULL DEFAULT '',
@@ -230,16 +276,25 @@ function createSchema(db: DatabaseSync) {
   `);
 }
 
-export function seedPortfolioContent(db: DatabaseSync, options?: { resetSettings?: boolean }) {
-  const upsertSetting = db.prepare(`
-    INSERT INTO site_settings (key, value) VALUES (?, ?)
-    ON CONFLICT(key) DO UPDATE SET value = excluded.value
-  `);
+export async function seedPortfolioContent(
+  executor: QueryExecutor,
+  options?: { resetSettings?: boolean }
+): Promise<void> {
+  const upsertSql = `
+    INSERT INTO site_settings (key, value) VALUES ($1, $2)
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+  `;
 
-  upsertSetting.run("profile", JSON.stringify(DEFAULT_PROFILE));
-  upsertSetting.run("sectionVisibility", JSON.stringify(DEFAULT_SECTION_VISIBILITY));
-  upsertSetting.run("awardsMeta", JSON.stringify(DEFAULT_AWARDS_META));
-  upsertSetting.run("contactOptions", JSON.stringify(DEFAULT_CONTACT_OPTIONS));
+  await executor.query(upsertSql, ["profile", JSON.stringify(DEFAULT_PROFILE)]);
+  await executor.query(upsertSql, [
+    "sectionVisibility",
+    JSON.stringify(DEFAULT_SECTION_VISIBILITY),
+  ]);
+  await executor.query(upsertSql, ["awardsMeta", JSON.stringify(DEFAULT_AWARDS_META)]);
+  await executor.query(upsertSql, [
+    "contactOptions",
+    JSON.stringify(DEFAULT_CONTACT_OPTIONS),
+  ]);
 
   if (options?.resetSettings) {
     const tablesToClear = [
@@ -259,238 +314,253 @@ export function seedPortfolioContent(db: DatabaseSync, options?: { resetSettings
       "faqs",
       "socials",
     ];
-    for (const t of tablesToClear) {
-      db.exec(`DELETE FROM ${t};`);
+    for (const table of tablesToClear) {
+      await executor.query(`DELETE FROM ${table}`);
     }
   }
 
-  const insertWork = db.prepare(`
-    INSERT INTO works (title, year, category, tags, image_url, summary, case_study, live_url, repo_url, featured, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  SEED_WORKS.forEach((w, idx) => {
-    insertWork.run(
-      w.title,
-      w.year,
-      w.category,
-      JSON.stringify(w.tags),
-      w.imageUrl,
-      w.summary,
-      w.caseStudy,
-      w.liveUrl,
-      w.repoUrl,
-      w.featured ? 1 : 0,
-      idx
+  for (let idx = 0; idx < SEED_WORKS.length; idx++) {
+    const w = SEED_WORKS[idx];
+    await executor.query(
+      `INSERT INTO works (title, year, category, tags, image_url, summary, case_study, live_url, repo_url, featured, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      [
+        w.title,
+        w.year,
+        w.category,
+        JSON.stringify(w.tags),
+        w.imageUrl,
+        w.summary,
+        w.caseStudy,
+        w.liveUrl,
+        w.repoUrl,
+        w.featured ? 1 : 0,
+        idx,
+      ]
     );
-  });
+  }
 
-  const insertFeatured = db.prepare(`
-    INSERT INTO featured_items (tag, title, price_or_badge, image_url, link_url, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  SEED_FEATURED.forEach((f, idx) => {
-    insertFeatured.run(f.tag, f.title, f.priceOrBadge, f.imageUrl, f.linkUrl, idx);
-  });
-
-  const insertService = db.prepare(`
-    INSERT INTO services (title, description, deliverables, image_url, bg_image_url, mini_image_url, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
-  SEED_SERVICES.forEach((s, idx) => {
-    insertService.run(
-      s.title,
-      s.description,
-      JSON.stringify(s.deliverables),
-      s.imageUrl,
-      s.bgImageUrl,
-      s.miniImageUrl,
-      idx
+  for (let idx = 0; idx < SEED_FEATURED.length; idx++) {
+    const f = SEED_FEATURED[idx];
+    await executor.query(
+      `INSERT INTO featured_items (tag, title, price_or_badge, image_url, link_url, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [f.tag, f.title, f.priceOrBadge, f.imageUrl, f.linkUrl, idx]
     );
-  });
+  }
 
-  const insertProcess = db.prepare(`
-    INSERT INTO process_steps (code, title, description, icon_url, sort_order)
-    VALUES (?, ?, ?, ?, ?)
-  `);
-  SEED_PROCESS.forEach((p, idx) => {
-    insertProcess.run(p.code, p.title, p.description, p.iconUrl, idx);
-  });
-
-  const insertExp = db.prepare(`
-    INSERT INTO experiences (role, company, period, location, description, highlights, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
-  SEED_EXPERIENCES.forEach((e, idx) => {
-    insertExp.run(
-      e.role,
-      e.company,
-      e.period,
-      e.location,
-      e.description,
-      JSON.stringify(e.highlights),
-      idx
+  for (let idx = 0; idx < SEED_SERVICES.length; idx++) {
+    const s = SEED_SERVICES[idx];
+    await executor.query(
+      `INSERT INTO services (title, description, deliverables, image_url, bg_image_url, mini_image_url, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        s.title,
+        s.description,
+        JSON.stringify(s.deliverables),
+        s.imageUrl,
+        s.bgImageUrl,
+        s.miniImageUrl,
+        idx,
+      ]
     );
-  });
+  }
 
-  const insertEdu = db.prepare(`
-    INSERT INTO education (degree, institution, period, location, description, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  SEED_EDUCATION.forEach((ed, idx) => {
-    insertEdu.run(ed.degree, ed.institution, ed.period, ed.location, ed.description, idx);
-  });
-
-  const insertCert = db.prepare(`
-    INSERT INTO certifications (name, issuer, year, credential_url, sort_order)
-    VALUES (?, ?, ?, ?, ?)
-  `);
-  SEED_CERTIFICATIONS.forEach((c, idx) => {
-    insertCert.run(c.name, c.issuer, c.year, c.credentialUrl, idx);
-  });
-
-  const insertTech = db.prepare(`
-    INSERT INTO tech_stack (name, proficiency, category, icon_url, sort_order)
-    VALUES (?, ?, ?, ?, ?)
-  `);
-  SEED_TECH.forEach((t, idx) => {
-    insertTech.run(t.name, t.proficiency, t.category, t.iconUrl, idx);
-  });
-
-  const insertBrand = db.prepare(`
-    INSERT INTO brands (name, logo_url, link_url, sort_order)
-    VALUES (?, ?, ?, ?)
-  `);
-  SEED_BRANDS.forEach((b, idx) => {
-    insertBrand.run(b.name, b.logoUrl, b.linkUrl, idx);
-  });
-
-  const insertAward = db.prepare(`
-    INSERT INTO awards (platform, count_label, image_url, year, sort_order)
-    VALUES (?, ?, ?, ?, ?)
-  `);
-  SEED_AWARDS.forEach((a, idx) => {
-    insertAward.run(a.platform, a.countLabel, a.imageUrl, a.year, idx);
-  });
-
-  const insertTes = db.prepare(`
-    INSERT INTO testimonials (author_name, author_title, quote, avatar_url, sort_order)
-    VALUES (?, ?, ?, ?, ?)
-  `);
-  SEED_TESTIMONIALS.forEach((t, idx) => {
-    insertTes.run(t.authorName, t.authorTitle, t.quote, t.avatarUrl, idx);
-  });
-
-  const insertMetric = db.prepare(`
-    INSERT INTO metrics (label, value_number, suffix, subtitle, sort_order)
-    VALUES (?, ?, ?, ?, ?)
-  `);
-  SEED_METRICS.forEach((m, idx) => {
-    insertMetric.run(m.label, m.valueNumber, m.suffix, m.subtitle, idx);
-  });
-
-  const insertPlan = db.prepare(`
-    INSERT INTO pricing_plans (billing_cycle, name, price, period_label, description, features, is_featured, cta_label, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  SEED_PRICING.forEach((p, idx) => {
-    insertPlan.run(
-      p.billingCycle,
-      p.name,
-      p.price,
-      p.periodLabel,
-      p.description,
-      JSON.stringify(p.features),
-      p.isFeatured ? 1 : 0,
-      p.ctaLabel,
-      idx
+  for (let idx = 0; idx < SEED_PROCESS.length; idx++) {
+    const p = SEED_PROCESS[idx];
+    await executor.query(
+      `INSERT INTO process_steps (code, title, description, icon_url, sort_order)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [p.code, p.title, p.description, p.iconUrl, idx]
     );
-  });
+  }
 
-  const insertFaq = db.prepare(`
-    INSERT INTO faqs (question, answer, sort_order)
-    VALUES (?, ?, ?)
-  `);
-  SEED_FAQS.forEach((f, idx) => {
-    insertFaq.run(f.question, f.answer, idx);
-  });
+  for (let idx = 0; idx < SEED_EXPERIENCES.length; idx++) {
+    const e = SEED_EXPERIENCES[idx];
+    await executor.query(
+      `INSERT INTO experiences (role, company, period, location, description, highlights, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        e.role,
+        e.company,
+        e.period,
+        e.location,
+        e.description,
+        JSON.stringify(e.highlights),
+        idx,
+      ]
+    );
+  }
 
-  const insertSocial = db.prepare(`
-    INSERT INTO socials (platform, url, sort_order)
-    VALUES (?, ?, ?)
-  `);
-  SEED_SOCIALS.forEach((s, idx) => {
-    insertSocial.run(s.platform, s.url, idx);
-  });
+  for (let idx = 0; idx < SEED_EDUCATION.length; idx++) {
+    const ed = SEED_EDUCATION[idx];
+    await executor.query(
+      `INSERT INTO education (degree, institution, period, location, description, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [ed.degree, ed.institution, ed.period, ed.location, ed.description, idx]
+    );
+  }
+
+  for (let idx = 0; idx < SEED_CERTIFICATIONS.length; idx++) {
+    const c = SEED_CERTIFICATIONS[idx];
+    await executor.query(
+      `INSERT INTO certifications (name, issuer, year, credential_url, sort_order)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [c.name, c.issuer, c.year, c.credentialUrl, idx]
+    );
+  }
+
+  for (let idx = 0; idx < SEED_TECH.length; idx++) {
+    const t = SEED_TECH[idx];
+    await executor.query(
+      `INSERT INTO tech_stack (name, proficiency, category, icon_url, sort_order)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [t.name, t.proficiency, t.category, t.iconUrl, idx]
+    );
+  }
+
+  for (let idx = 0; idx < SEED_BRANDS.length; idx++) {
+    const b = SEED_BRANDS[idx];
+    await executor.query(
+      `INSERT INTO brands (name, logo_url, link_url, sort_order)
+       VALUES ($1, $2, $3, $4)`,
+      [b.name, b.logoUrl, b.linkUrl, idx]
+    );
+  }
+
+  for (let idx = 0; idx < SEED_AWARDS.length; idx++) {
+    const a = SEED_AWARDS[idx];
+    await executor.query(
+      `INSERT INTO awards (platform, count_label, image_url, year, sort_order)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [a.platform, a.countLabel, a.imageUrl, a.year, idx]
+    );
+  }
+
+  for (let idx = 0; idx < SEED_TESTIMONIALS.length; idx++) {
+    const t = SEED_TESTIMONIALS[idx];
+    await executor.query(
+      `INSERT INTO testimonials (author_name, author_title, quote, avatar_url, sort_order)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [t.authorName, t.authorTitle, t.quote, t.avatarUrl, idx]
+    );
+  }
+
+  for (let idx = 0; idx < SEED_METRICS.length; idx++) {
+    const m = SEED_METRICS[idx];
+    await executor.query(
+      `INSERT INTO metrics (label, value_number, suffix, subtitle, sort_order)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [m.label, m.valueNumber, m.suffix, m.subtitle, idx]
+    );
+  }
+
+  for (let idx = 0; idx < SEED_PRICING.length; idx++) {
+    const p = SEED_PRICING[idx];
+    await executor.query(
+      `INSERT INTO pricing_plans (billing_cycle, name, price, period_label, description, features, is_featured, cta_label, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [
+        p.billingCycle,
+        p.name,
+        p.price,
+        p.periodLabel,
+        p.description,
+        JSON.stringify(p.features),
+        p.isFeatured ? 1 : 0,
+        p.ctaLabel,
+        idx,
+      ]
+    );
+  }
+
+  for (let idx = 0; idx < SEED_FAQS.length; idx++) {
+    const f = SEED_FAQS[idx];
+    await executor.query(
+      `INSERT INTO faqs (question, answer, sort_order)
+       VALUES ($1, $2, $3)`,
+      [f.question, f.answer, idx]
+    );
+  }
+
+  for (let idx = 0; idx < SEED_SOCIALS.length; idx++) {
+    const s = SEED_SOCIALS[idx];
+    await executor.query(
+      `INSERT INTO socials (platform, url, sort_order)
+       VALUES ($1, $2, $3)`,
+      [s.platform, s.url, idx]
+    );
+  }
 }
 
-function initializeDatabase(db: DatabaseSync) {
-  createSchema(db);
+async function initializeDatabase(pool: Pool): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(724910384)");
+    await createSchema(client);
 
-  // Ensure auth secret exists
-  const secretRow = db
-    .prepare("SELECT value FROM site_settings WHERE key = ?")
-    .get("auth_secret");
-  if (!secretRow) {
     const secret = crypto.randomBytes(32).toString("hex");
-    db.prepare("INSERT INTO site_settings (key, value) VALUES (?, ?)").run(
-      "auth_secret",
-      secret
+    await client.query(
+      `INSERT INTO site_settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`,
+      ["auth_secret", secret]
     );
-  }
 
-  // Ensure default admin user exists
-  const userCountRow = db.prepare("SELECT COUNT(*) as count FROM users").get();
-  const userCount = Number(userCountRow?.count ?? 0);
-  if (userCount === 0) {
-    db.prepare(
-      "INSERT INTO users (email, password_hash, created_at) VALUES (?, ?, ?)"
-    ).run("admin@hexagon.studio", hashPassword("admin1234"), new Date().toISOString());
-  }
-
-  // Seed portfolio content once
-  const profileRow = db
-    .prepare("SELECT value FROM site_settings WHERE key = ?")
-    .get("profile");
-  if (!profileRow) {
-    db.exec("BEGIN;");
-    try {
-      seedPortfolioContent(db);
-      const insertMsg = db.prepare(`
-        INSERT INTO messages (name, email, interest, budget, details, is_read, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `);
-      SEED_MESSAGES.forEach((m) => {
-        insertMsg.run(
-          m.name,
-          m.email,
-          m.interest,
-          m.budget,
-          m.details,
-          m.isRead ? 1 : 0,
-          new Date().toISOString()
-        );
-      });
-      db.exec("COMMIT;");
-    } catch (err) {
-      db.exec("ROLLBACK;");
-      throw err;
+    const userCountRes = await client.query<{ count: string }>(
+      "SELECT COUNT(*)::text AS count FROM users"
+    );
+    const userCount = Number(userCountRes.rows[0]?.count ?? 0);
+    if (userCount === 0) {
+      await client.query(
+        "INSERT INTO users (email, password_hash, created_at) VALUES ($1, $2, $3)",
+        ["admin@hexagon.studio", hashPassword("admin1234"), new Date().toISOString()]
+      );
     }
+
+    const profileRes = await client.query<{ value: string }>(
+      "SELECT value FROM site_settings WHERE key = $1",
+      ["profile"]
+    );
+    if (profileRes.rowCount === 0) {
+      await seedPortfolioContent(client);
+      for (const m of SEED_MESSAGES) {
+        await client.query(
+          `INSERT INTO messages (name, email, interest, budget, details, is_read, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [
+            m.name,
+            m.email,
+            m.interest,
+            m.budget,
+            m.details,
+            m.isRead ? 1 : 0,
+            new Date().toISOString(),
+          ]
+        );
+      }
+    }
+
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
   }
 }
 
-export function getDb(): DatabaseSync {
-  if (!globalForDb.__hexagonDb) {
-    ensureDirectories();
-    const db = new DatabaseSync(DB_PATH);
-    db.exec("PRAGMA journal_mode = WAL;");
-    db.exec("PRAGMA busy_timeout = 5000;");
-    globalForDb.__hexagonDb = db;
+async function ensureDbInitialized(pool: Pool): Promise<void> {
+  if (!globalForDb.__hexagonDbInitPromise) {
+    globalForDb.__hexagonDbInitPromise = initializeDatabase(pool).catch((err) => {
+      globalForDb.__hexagonDbInitPromise = undefined;
+      throw err;
+    });
   }
+  await globalForDb.__hexagonDbInitPromise;
+}
 
-  if (!globalForDb.__hexagonDbInitialized) {
-    initializeDatabase(globalForDb.__hexagonDb);
-    globalForDb.__hexagonDbInitialized = true;
-  }
-
-  return globalForDb.__hexagonDb;
+export async function getDb(): Promise<Pool> {
+  const pool = getPool();
+  await ensureDbInitialized(pool);
+  return pool;
 }

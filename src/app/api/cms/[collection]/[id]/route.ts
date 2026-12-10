@@ -28,11 +28,11 @@ export async function PATCH(
 
   try {
     const payload = (await req.json()) as Record<string, unknown>;
-    const ok = updateCollectionItem(collection, numId, payload);
+    const ok = await updateCollectionItem(collection, numId, payload);
     if (!ok) {
       return NextResponse.json({ error: "Item not found" }, { status: 404 });
     }
-    return NextResponse.json({ ok: true, items: getCollectionItems(collection) });
+    return NextResponse.json({ ok: true, items: await getCollectionItems(collection) });
   } catch (err) {
     console.error(`PATCH /api/cms/${collection}/${id} error:`, err);
     return NextResponse.json(
@@ -61,9 +61,9 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid item id" }, { status: 400 });
   }
 
-  const ok = deleteCollectionItem(collection, numId);
+  const ok = await deleteCollectionItem(collection, numId);
   if (!ok) {
     return NextResponse.json({ error: "Item not found" }, { status: 404 });
   }
-  return NextResponse.json({ ok: true, items: getCollectionItems(collection) });
+  return NextResponse.json({ ok: true, items: await getCollectionItems(collection) });
 }
