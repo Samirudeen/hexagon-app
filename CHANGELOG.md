@@ -4,7 +4,22 @@ Append-only chronological audit trail of architectural, UI, database, media, and
 
 ---
 
-## 2026-12-11 — Decluttered Header & Translucent Sticky Glassmorphic Bottom Dock (`FloatingDock`)
+## 2026-12-11 — Full Intelligence Tiers (1–4) & Immersive Visitor-Name Welcome Greeting
+- **Scope:** Personalization Engine, Vercel Edge Geo Context, AI Concierge (`ai`), Visitor Analytics (`visitor_events`), VIP Invite Builder
+- **Summary:**
+  - **Tier 1 & Immersive Greeting:** Added `src/lib/personalization.ts` (`usePersonalization`), `WelcomeConcierge.tsx` (non-blocking first-visit glass prompt + full personalization/lens modal), returning-visitor counters & `"Resume <Work>"` quick chip, `?name=` & `?for=` URL deep-linking, `HeroSection.tsx` personalized welcome banner, `SelectedWorksSection.tsx` `"For you"` badges, `TechStackSection.tsx` recommended discipline stars, and `ContactSection.tsx` auto-prefill + name capture.
+  - **Tier 2 (Vercel Edge Awareness):** Updated `src/app/page.tsx` (`headers()`) to extract and validate `x-vercel-ip-city`, `x-vercel-ip-country`, and `x-vercel-ip-timezone` and compute live collaboration window overlap against `Africa/Lagos` in `HeroSection.tsx` and `WelcomeConcierge.tsx`.
+  - **Tier 3 (AI Concierge & JD Fit Matcher):** Installed `ai` (`v7.1.4`) and built `src/app/api/assistant/route.ts` + `AiConciergeDrawer.tsx` (`Ask Samir AI` chat + `JD / Brief Fit Matcher` with direct Contact draft button) using `generateText({ model: "google/gemini-2.5-flash", instructions, ... })` with origin checks, DB rate limiting (`20/hr/IP`), and a deterministic grounded fallback engine when unauthenticated locally.
+  - **Tier 4 (Persistent Analytics & VIP Links):** Added `visitor_events` table in `src/lib/db.ts`, `src/app/api/insights/route.ts` (SHA-256 session hashing + admin-guarded `GET`), and `Visitor Intelligence & VIP` tab in `AdminDashboard.tsx` (custom VIP invite URL generator + live analytics).
+- **Files Touched:**
+  - Added: `src/lib/personalization.ts`, `src/app/api/assistant/route.ts`, `src/app/api/insights/route.ts`, `src/components/portfolio/WelcomeConcierge.tsx`, `src/components/portfolio/AiConciergeDrawer.tsx`
+  - Modified: `package.json`, `package-lock.json`, `src/types/portfolio.ts`, `src/lib/db.ts`, `src/app/page.tsx`, `src/components/portfolio/PortfolioApp.tsx`, `src/components/portfolio/HeroSection.tsx`, `src/components/portfolio/FloatingDock.tsx`, `src/components/portfolio/SelectedWorksSection.tsx`, `src/components/portfolio/TechStackSection.tsx`, `src/components/portfolio/ContactSection.tsx`, `src/components/portfolio/CommandPalette.tsx`, `src/components/admin/AdminDashboard.tsx`, `CODEBASE_MAP.md`, `CHANGELOG.md`
+- **DB / Env Impact:** Auto-creates `visitor_events` table via `createSchema()`. AI Gateway routes automatically via `VERCEL_OIDC_TOKEN` on Vercel (with automatic grounded fallback if unavailable).
+- **Verification:** `npm run map:check`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, and live production checks on `https://samir.hexagon.com.ng`.
+
+---
+
+## 2026-12-11 (`e224e8c`) — Decluttered Header & Translucent Sticky Glassmorphic Bottom Dock (`FloatingDock`)
 - **Scope:** Header Navigation UX, Bottom Control Dock, Theme Studio Wiring
 - **Summary:**
   - Decluttered `Header.tsx` by removing `01 /`–`06 /` numeric prefixes from navigation shortcuts, removing the top-bar `⌘K` button, surface switcher, and stacked email line, and condensing the clock into a single live timezone glass pill beside `MENU`.
@@ -18,7 +33,7 @@ Append-only chronological audit trail of architectural, UI, database, media, and
 
 ---
 
-## 2026-12-11 — Comprehensive Security Audit Remediations (OWASP Top 10 / ASVS Hardening)
+## 2026-12-11 (`e224e8c`) — Comprehensive Security Audit Remediations (OWASP Top 10 / ASVS Hardening)
 - **Scope:** Auth & Session Security, PostgreSQL TLS, API Validation & CSRF, Media Upload Security, Frontend XSS/Injection Defense, HTTP Security Headers, Supply Chain
 - **Summary:**
   - Added `src/lib/security.ts` providing strict URL/image/email/IANA-timezone sanitizers, `verifyOrigin()` CSRF protection, Postgres-backed `checkRateLimit()`, raster image magic-byte verification (`detectImageMagicBytes()`), RFC 6350 `escapeVCardValue()`, and structured JSON `auditLog()`.

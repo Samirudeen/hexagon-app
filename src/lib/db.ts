@@ -146,6 +146,16 @@ async function createSchema(client: PoolClient): Promise<void> {
       reset_at BIGINT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS visitor_events (
+      id SERIAL PRIMARY KEY,
+      session_hash TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      label TEXT NOT NULL DEFAULT '',
+      persona TEXT NOT NULL DEFAULT 'general',
+      city TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS site_settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL

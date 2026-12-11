@@ -46,6 +46,8 @@ export function CommandPalette({
   trailEnabled,
   onToggleTrail,
   onOpenWork,
+  onOpenAi,
+  onOpenPersonalize,
   onNotify,
 }: {
   open: boolean;
@@ -58,6 +60,8 @@ export function CommandPalette({
   trailEnabled: boolean;
   onToggleTrail: () => void;
   onOpenWork: (workId: number) => void;
+  onOpenAi?: () => void;
+  onOpenPersonalize?: () => void;
   onNotify: (message: string) => void;
 }) {
   const router = useRouter();
@@ -325,6 +329,29 @@ export function CommandPalette({
       }
     );
 
+    if (onOpenAi) {
+      items.unshift({
+        id: "action-ask-ai",
+        group: "Quick Actions",
+        label: "Open Ask Samir AI & JD Fit Matcher",
+        hint: "AI Concierge",
+        keywords: "ai assistant chat gemini jd fit match",
+        icon: "trail",
+        run: () => onOpenAi(),
+      });
+    }
+    if (onOpenPersonalize) {
+      items.unshift({
+        id: "action-personalize",
+        group: "Quick Actions",
+        label: "Personalize Your Name & Viewing Lens",
+        hint: "Adaptive UX",
+        keywords: "name greeting persona lens personalize",
+        icon: "palette",
+        run: () => onOpenPersonalize(),
+      });
+    }
+
     return items;
   }, [
     data,
@@ -333,6 +360,8 @@ export function CommandPalette({
     trailEnabled,
     router,
     onOpenWork,
+    onOpenAi,
+    onOpenPersonalize,
     onSurfaceModeChange,
     onThemeChange,
     onToggleTrail,

@@ -246,3 +246,36 @@ export type CollectionName =
   | "pricing"
   | "faqs"
   | "socials";
+
+export type VisitorPersona = "general" | "recruiter" | "govtech" | "founder" | "security";
+
+export interface VisitorEdgeContext {
+  city: string;
+  country: string;
+  timezone: string;
+}
+
+export interface VisitorProfile {
+  name: string;
+  persona: VisitorPersona;
+  visitCount: number;
+  lastWorkId: number | null;
+  lastCategory: string | null;
+  dismissedWelcome: boolean;
+}
+
+export interface VisitorInsightSummary {
+  totalEvents: number;
+  uniqueSessions: number;
+  topPersonas: Array<{ label: string; count: number }>;
+  topWorks: Array<{ label: string; count: number }>;
+  topEvents: Array<{ eventType: string; count: number }>;
+  recentEvents: Array<{
+    id: number;
+    eventType: string;
+    label: string;
+    persona: string;
+    city: string;
+    createdAt: string;
+  }>;
+}

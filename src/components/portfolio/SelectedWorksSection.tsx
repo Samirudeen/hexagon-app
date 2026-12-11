@@ -12,7 +12,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import type { WorkItem } from "@/types/portfolio";
+import type { VisitorPersona, WorkItem } from "@/types/portfolio";
+import { PERSONA_CONFIGS } from "@/lib/personalization";
 import { sanitizeHttpUrl } from "@/lib/security";
 
 type ModalTab = "overview" | "scope" | "governance";
@@ -21,10 +22,14 @@ export function SelectedWorksSection({
   works,
   externalWorkId,
   onExternalWorkHandled,
+  persona = "general",
+  onWorkOpened,
 }: {
   works: WorkItem[];
   externalWorkId?: number | null;
   onExternalWorkHandled?: () => void;
+  persona?: VisitorPersona;
+  onWorkOpened?: (workId: number, workTitle: string) => void;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [modalWork, setModalWork] = useState<WorkItem | null>(null);
@@ -49,9 +54,17 @@ export function SelectedWorksSection({
   const yearPrefix = activeWork.year.slice(0, 2) || "20";
   const yearSuffix = activeWork.year.slice(2) || "26";
 
+  const isRecommendedWork = (w: WorkItem): boolean => {
+    const kws = PERSONA_CONFIGS[persona].workKeywords;
+    if (kws.length === 0) return false;
+    const hay = `${w.title} ${w.category} ${w.tags.join(" ")} ${w.summary}`.toLowerCase();
+    return kws.some((kw) => hay.includes(kw.toLowerCase()));
+  };
+
   const openModal = (work: WorkItem) => {
     setModalWork(work);
     setModalTab("overview");
+    onWorkOpened?.(work.id, work.title);
   };
 
   const prev = () =>
@@ -101,6 +114,11 @@ export function SelectedWorksSection({
                       )}
                       {work.title}
                     </span>
+                    {isRecommendedWork(work) && (
+                      <span className="ml-2.5 align-middle rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-2 py-0.5 font-mono-tech text-[10px] uppercase tracking-wider text-[var(--accent-olive-soft)]">
+                        For you
+                      </span>
+                    )}
                   </button>
                 );
               })}
