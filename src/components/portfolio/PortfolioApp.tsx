@@ -61,7 +61,26 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
   const v = initialData.sectionVisibility;
 
   return (
-    <div className="min-h-screen bg-[var(--bg-void)] text-[var(--text-primary)] transition-colors duration-300">
+    <div className="relative min-h-screen bg-[var(--bg-void)] text-[var(--text-primary)] transition-colors duration-300">
+      {/* Ambient Violet + Olive Glass Backdrop Orbs */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden no-print"
+      >
+        <div
+          className="absolute -left-32 top-[12%] h-[420px] w-[420px] rounded-full blur-3xl"
+          style={{ background: "var(--accent-olive-glow)", opacity: 0.42 }}
+        />
+        <div
+          className="absolute -right-28 top-[38%] h-[460px] w-[460px] rounded-full blur-3xl"
+          style={{ background: "var(--accent-glow)", opacity: 0.48 }}
+        />
+        <div
+          className="absolute bottom-[6%] left-[22%] h-[380px] w-[380px] rounded-full blur-3xl"
+          style={{ background: "var(--accent-olive-glow)", opacity: 0.36 }}
+        />
+      </div>
+
       <CursorTrail enabled={trailEnabled} theme={theme} surface={resolvedSurface} />
       <ScrollTopButton />
       <LeftSettingsBar
@@ -85,7 +104,7 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
         onSurfaceModeChange={setSurfaceMode}
       />
 
-      <main>
+      <main className="relative z-10">
         <HeroSection profile={initialData.profile} resolvedSurface={resolvedSurface} />
 
         {v.works && <SelectedWorksSection works={initialData.works} />}

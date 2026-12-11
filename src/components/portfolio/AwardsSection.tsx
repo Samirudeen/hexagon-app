@@ -30,9 +30,9 @@ export function AwardsSection({
           {/* Left: Summary & Vertical Ticker */}
           <div className="flex flex-col justify-between lg:col-span-5">
             <div>
-              <p className="font-mono-tech text-xs tracking-[0.22em] text-[var(--text-muted)]">
-                AWARDS &amp; RECOGNITION
-              </p>
+              <span className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.22em] text-[var(--accent-olive-soft)]">
+                {"//"} AWARDS &amp; RECOGNITION
+              </span>
               <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
                 {meta.summaryLine1}
                 <br />
@@ -41,7 +41,7 @@ export function AwardsSection({
             </div>
 
             {/* Vertical Award Ticker */}
-            <div className="mt-10 space-y-2 border-l-2 border-[var(--accent-primary)]/40 pl-5">
+            <div className="mt-10 space-y-2 border-l-2 border-[var(--border-olive)] pl-5">
               {awards.slice(0, 4).map((award, idx) => {
                 const isActive = idx === tickerIdx % Math.min(4, awards.length);
                 return (
@@ -84,10 +84,10 @@ export function AwardsSection({
               <div
                 key={award.id}
                 onMouseEnter={() => setTickerIdx(idx)}
-                className={`group relative overflow-hidden rounded-2xl border p-3 transition duration-300 ${
+                className={`hx-glass group relative overflow-hidden rounded-2xl border p-3 transition duration-300 ${
                   highlighted
-                    ? "-translate-y-2 border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_18px_45px_var(--accent-glow)]"
-                    : "border-[var(--line-subtle)] bg-[var(--bg-surface)] hover:-translate-y-1 hover:border-[var(--border-strong)]"
+                    ? "-translate-y-2 border-[var(--accent-olive)] shadow-[0_18px_45px_var(--accent-olive-glow)]"
+                    : "border-[var(--line-subtle)] hover:-translate-y-1 hover:border-[var(--border-strong)]"
                 }`}
               >
                 <div className="aspect-square overflow-hidden rounded-xl bg-[var(--bg-void)]">

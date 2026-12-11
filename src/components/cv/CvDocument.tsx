@@ -8,6 +8,7 @@ import {
   Briefcase,
   Contrast,
   ExternalLink,
+  FileCheck2,
   GraduationCap,
   Lock,
   Mail,
@@ -41,6 +42,7 @@ export function CvDocument({ data }: { data: PortfolioData }) {
   const [activeTheme, setActiveTheme] = useState<ThemePreset>(
     profile.themePreset || "lilac"
   );
+  const [printStyle, setPrintStyle] = useState<"match" | "paper">("match");
   const { surfaceMode, resolvedSurface, systemPref, setSurfaceMode } =
     useSurfaceMode(profile.surfaceMode || "dark");
 
@@ -63,25 +65,38 @@ export function CvDocument({ data }: { data: PortfolioData }) {
     <div
       data-theme={activeTheme}
       data-surface={resolvedSurface}
-      className="min-h-screen bg-[var(--bg-void)] text-[var(--text-primary)] transition-colors duration-300"
+      data-print-style={printStyle}
+      className="cv-print-root relative min-h-screen bg-[var(--bg-void)] text-[var(--text-primary)] transition-colors duration-300"
     >
-      {/* Floating Action Bar (hidden when printing) */}
+      {/* Ambient Violet + Olive Glass Backdrop Orbs (screen only) */}
       <div
-        className="no-print sticky top-0 z-30 border-b border-[var(--border-subtle)] px-5 py-3.5 backdrop-blur-xl sm:px-8"
-        style={{ backgroundColor: "var(--bg-header-glass)" }}
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
+        <div
+          className="absolute -left-24 top-[10%] h-96 w-96 rounded-full blur-3xl"
+          style={{ background: "var(--accent-olive-glow)", opacity: 0.38 }}
+        />
+        <div
+          className="absolute -right-24 bottom-[12%] h-[420px] w-[420px] rounded-full blur-3xl"
+          style={{ background: "var(--accent-glow)", opacity: 0.42 }}
+        />
+      </div>
+
+      {/* Floating Action Bar (hidden when printing) */}
+      <div className="no-print hx-glass-strong sticky top-0 z-30 border-b border-[var(--border-subtle)] px-5 py-3.5 sm:px-8">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--line-subtle)] bg-[var(--bg-chip)] px-4 py-2 font-mono-tech text-xs text-[var(--text-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+              className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--line-subtle)] px-4 py-2 font-mono-tech text-xs text-[var(--text-secondary)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)]"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <ArrowLeft className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
               PORTFOLIO
             </Link>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--line-subtle)] bg-[var(--bg-chip)] px-4 py-2 font-mono-tech text-xs text-[var(--text-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+              className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--line-subtle)] px-4 py-2 font-mono-tech text-xs text-[var(--text-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
             >
               <Lock className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               EDIT IN CMS
@@ -90,7 +105,7 @@ export function CvDocument({ data }: { data: PortfolioData }) {
 
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Primary Light / Gray / Dark + Secondary System */}
-            <div className="inline-flex items-center gap-1 rounded-full border border-[var(--line-subtle)] bg-[var(--bg-surface)] p-1">
+            <div className="hx-glass-pill inline-flex items-center gap-1 rounded-full border border-[var(--line-subtle)] p-1">
               {CV_SURFACES.map(({ id, label, Icon }) => {
                 const isExplicit = surfaceMode === id;
                 const isAutoMatch = surfaceMode === "system" && resolvedSurface === id;
@@ -127,6 +142,23 @@ export function CvDocument({ data }: { data: PortfolioData }) {
               </button>
             </div>
 
+            {/* Print Output Mode: Match Screen (WYSIWYG) vs Clean White Paper */}
+            <button
+              type="button"
+              onClick={() =>
+                setPrintStyle((prev) => (prev === "match" ? "paper" : "match"))
+              }
+              title="Choose whether Print / PDF matches the active screen surface or switches to ink-saving white paper"
+              className={`hx-glass-pill inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 font-mono-tech text-[11px] transition ${
+                printStyle === "match"
+                  ? "border-[var(--border-olive)] bg-[var(--accent-olive-wash)] text-[var(--accent-olive-soft)]"
+                  : "border-[var(--line-subtle)] text-[var(--text-secondary)]"
+              }`}
+            >
+              <FileCheck2 className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
+              <span>{printStyle === "match" ? "PDF: MATCH SCREEN" : "PDF: WHITE PAPER"}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => window.print()}
@@ -140,24 +172,25 @@ export function CvDocument({ data }: { data: PortfolioData }) {
       </div>
 
       {/* CV Document Sheet */}
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-8 sm:py-14">
-        <article className="cv-sheet rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 text-[var(--text-primary)] shadow-2xl sm:p-12">
+      <div className="cv-print-outer relative z-10 mx-auto max-w-5xl px-4 py-10 sm:px-8 sm:py-14">
+        <article className="cv-sheet hx-glass-strong relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] p-7 text-[var(--text-primary)] shadow-2xl sm:p-12">
           {/* Header */}
           <header className="border-b border-[var(--line-subtle)] pb-8">
-            <div className="flex flex-wrap items-start justify-between gap-6">
+            <div className="cv-print-header-row flex flex-wrap items-start justify-between gap-6">
               <div>
-                <p className="cv-print-accent font-mono-tech text-xs uppercase tracking-[0.22em] text-[var(--accent-primary)]">
+                <p className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.22em] text-[var(--accent-olive)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-olive)]" />
                   CURRICULUM VITAE // {profile.displayName}
                 </p>
                 <h1 className="mt-2 font-display text-4xl font-bold tracking-tight sm:text-5xl">
                   {profile.fullName}
                 </h1>
-                <p className="cv-print-muted mt-2 text-lg font-medium text-[var(--text-secondary)]">
+                <p className="mt-2 text-lg font-medium text-[var(--text-secondary)]">
                   {profile.title}
                 </p>
               </div>
 
-              <div className="cv-print-muted space-y-1.5 text-sm text-[var(--text-muted)]">
+              <div className="space-y-1.5 text-sm text-[var(--text-muted)]">
                 <p className="flex items-center gap-2">
                   <Mail className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
                   {profile.email}
@@ -189,7 +222,7 @@ export function CvDocument({ data }: { data: PortfolioData }) {
                     href={s.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-deep)]/15 px-3 py-1 font-mono-tech text-[11px] text-[var(--accent-olive-soft)]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3 py-1 font-mono-tech text-[11px] text-[var(--accent-olive-soft)]"
                   >
                     {s.platform}
                     <ExternalLink className="h-2.5 w-2.5" />
@@ -200,34 +233,38 @@ export function CvDocument({ data }: { data: PortfolioData }) {
           </header>
 
           {/* Main 2-column Grid */}
-          <div className="mt-9 grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="cv-print-grid mt-9 grid grid-cols-1 gap-10 lg:grid-cols-12">
             {/* Left 8 cols: Experience, Education, Selected Projects */}
-            <div className="space-y-10 lg:col-span-8">
+            <div className="space-y-9 lg:col-span-8">
               {/* Experience */}
               <section>
-                <h2 className="cv-print-accent flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+                <h2 className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-olive)]">
                   <Briefcase className="h-4 w-4" />
                   Work Experience
                 </h2>
                 <div className="mt-5 space-y-6">
-                  {experiences.map((exp) => (
+                  {experiences.map((exp, idx) => (
                     <div
                       key={exp.id}
-                      className="cv-print-break-avoid border-l-2 border-[var(--border-strong)] pl-5"
+                      className={`cv-print-break-avoid border-l-2 pl-5 ${
+                        idx % 2 === 0
+                          ? "border-[var(--border-olive)]"
+                          : "border-[var(--border-strong)]"
+                      }`}
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="font-display text-lg font-semibold">
                           {exp.role}{" "}
-                          <span className="cv-print-accent text-[var(--accent-primary)]">
+                          <span className="text-[var(--accent-primary)]">
                             · {exp.company}
                           </span>
                         </h3>
-                        <span className="cv-print-muted font-mono-tech text-xs text-[var(--text-muted)]">
+                        <span className="font-mono-tech text-xs text-[var(--accent-olive)]">
                           {exp.period}
                         </span>
                       </div>
                       {exp.location && (
-                        <p className="cv-print-muted mt-0.5 text-xs text-[var(--text-faint)]">
+                        <p className="mt-0.5 text-xs text-[var(--text-faint)]">
                           {exp.location}
                         </p>
                       )}
@@ -238,9 +275,9 @@ export function CvDocument({ data }: { data: PortfolioData }) {
                       )}
                       {exp.highlights.length > 0 && (
                         <ul className="mt-2.5 space-y-1.5 text-sm">
-                          {exp.highlights.map((h, idx) => (
-                            <li key={idx} className="flex items-start gap-2">
-                              <span className="cv-print-accent font-mono-tech text-xs text-[var(--accent-primary)]">
+                          {exp.highlights.map((h, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <span className="font-mono-tech text-xs text-[var(--accent-olive)]">
                                 {"//"}
                               </span>
                               <span className="text-[var(--text-secondary)]">{h}</span>
@@ -255,7 +292,7 @@ export function CvDocument({ data }: { data: PortfolioData }) {
 
               {/* Education */}
               <section>
-                <h2 className="cv-print-accent flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+                <h2 className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-olive)]">
                   <GraduationCap className="h-4 w-4" />
                   Education
                 </h2>
@@ -263,13 +300,13 @@ export function CvDocument({ data }: { data: PortfolioData }) {
                   {education.map((edu) => (
                     <div
                       key={edu.id}
-                      className="cv-print-break-avoid border-l-2 border-[var(--border-strong)] pl-5"
+                      className="cv-print-break-avoid border-l-2 border-[var(--border-olive)] pl-5"
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="font-display text-base font-semibold">
                           {edu.degree}
                         </h3>
-                        <span className="cv-print-muted font-mono-tech text-xs text-[var(--text-muted)]">
+                        <span className="font-mono-tech text-xs text-[var(--accent-olive)]">
                           {edu.period}
                         </span>
                       </div>
@@ -288,24 +325,24 @@ export function CvDocument({ data }: { data: PortfolioData }) {
 
               {/* Key Projects */}
               <section>
-                <h2 className="cv-print-accent font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+                <h2 className="font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-olive)]">
                   Selected Projects
                 </h2>
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="cv-print-projects-grid mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {works.slice(0, 4).map((w) => (
                     <div
                       key={w.id}
-                      className="cv-print-break-avoid rounded-2xl border border-[var(--line-subtle)] bg-[var(--bg-chip)] p-4"
+                      className="cv-print-break-avoid rounded-2xl border border-[var(--border-olive)] bg-[var(--bg-chip)] p-4"
                     >
                       <div className="flex items-baseline justify-between">
                         <h3 className="font-display text-base font-semibold">
                           {w.title}
                         </h3>
-                        <span className="cv-print-accent font-mono-tech text-xs text-[var(--accent-olive)]">
+                        <span className="font-mono-tech text-xs text-[var(--accent-olive)]">
                           {w.year}
                         </span>
                       </div>
-                      <p className="cv-print-muted mt-0.5 text-xs text-[var(--text-muted)]">
+                      <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                         {w.category}
                       </p>
                       <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -318,18 +355,18 @@ export function CvDocument({ data }: { data: PortfolioData }) {
             </div>
 
             {/* Right 4 cols: Tech Stack, Certifications, Awards, Languages */}
-            <aside className="space-y-9 lg:col-span-4">
+            <aside className="space-y-8 lg:col-span-4">
               {/* Skills */}
               <section className="cv-print-break-avoid">
-                <h2 className="cv-print-accent font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+                <h2 className="font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-olive)]">
                   Core Stack &amp; Tools
                 </h2>
-                <div className="mt-4 space-y-3.5">
+                <div className="mt-4 space-y-3">
                   {tech.map((t) => (
                     <div key={t.id}>
-                      <div className="flex justify-between text-xs font-medium">
+                      <div className="flex justify-between gap-2 text-xs font-medium">
                         <span>{t.name}</span>
-                        <span className="cv-print-muted font-mono-tech opacity-70">
+                        <span className="font-mono-tech text-[var(--accent-olive)]">
                           {t.proficiency}%
                         </span>
                       </div>
@@ -347,15 +384,15 @@ export function CvDocument({ data }: { data: PortfolioData }) {
               {/* Certifications */}
               {certifications.length > 0 && (
                 <section className="cv-print-break-avoid">
-                  <h2 className="cv-print-accent flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+                  <h2 className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-olive)]">
                     <Award className="h-4 w-4" />
                     Certifications
                   </h2>
-                  <ul className="mt-4 space-y-3">
+                  <ul className="mt-4 space-y-2.5">
                     {certifications.map((c) => (
                       <li key={c.id} className="text-sm">
                         <p className="font-medium">{c.name}</p>
-                        <p className="cv-print-muted text-xs text-[var(--text-muted)]">
+                        <p className="text-xs text-[var(--text-muted)]">
                           {c.issuer} · {c.year}
                         </p>
                       </li>
@@ -367,14 +404,14 @@ export function CvDocument({ data }: { data: PortfolioData }) {
               {/* Awards */}
               {awards.length > 0 && (
                 <section className="cv-print-break-avoid">
-                  <h2 className="cv-print-accent font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+                  <h2 className="font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-olive)]">
                     Honors &amp; Awards
                   </h2>
                   <ul className="mt-4 space-y-2.5 text-sm">
                     {awards.map((a) => (
-                      <li key={a.id} className="flex items-center justify-between">
+                      <li key={a.id} className="flex items-center justify-between gap-2">
                         <span>{a.platform}</span>
-                        <span className="cv-print-accent font-mono-tech text-xs text-[var(--accent-olive)]">
+                        <span className="font-mono-tech text-xs text-[var(--accent-olive)]">
                           {a.countLabel}
                         </span>
                       </li>
@@ -386,7 +423,7 @@ export function CvDocument({ data }: { data: PortfolioData }) {
               {/* Languages */}
               {profile.languages.length > 0 && (
                 <section className="cv-print-break-avoid">
-                  <h2 className="cv-print-accent font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+                  <h2 className="font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-olive)]">
                     Languages
                   </h2>
                   <ul className="mt-3 space-y-1.5 text-sm">

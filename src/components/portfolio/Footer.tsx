@@ -12,14 +12,14 @@ export function Footer({
   socials: SocialLink[];
 }) {
   return (
-    <footer className="border-t border-[var(--line-subtle)] bg-[var(--bg-void)] pb-10 pt-16">
+    <footer className="relative z-10 border-t border-[var(--line-subtle)] bg-transparent pb-10 pt-16">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
-            <p className="inline-flex items-center gap-2.5 font-mono-tech text-xs tracking-[0.18em] text-[var(--text-primary)]">
+            <span className="hx-glass-pill inline-flex items-center gap-2.5 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1.5 font-mono-tech text-xs tracking-[0.18em] text-[var(--accent-olive-soft)]">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent-olive)] shadow-[0_0_10px_var(--accent-olive-glow)]" />
               WORKING GLOBALLY
-            </p>
+            </span>
             <p className="mt-3 text-xs text-[var(--text-muted)]">
               {profile.location} · {profile.phone}
             </p>
@@ -101,7 +101,7 @@ export function Footer({
             className="bg-clip-text font-display text-[clamp(3.2rem,14vw,11.5rem)] font-bold leading-none tracking-[-0.05em] text-transparent"
             style={{
               backgroundImage:
-                "linear-gradient(to bottom, var(--watermark-from), var(--accent-glow), transparent)",
+                "linear-gradient(to bottom, var(--watermark-from), var(--accent-olive-glow), transparent)",
             }}
           >
             {profile.displayName}

@@ -6,11 +6,13 @@ export function BrandsSection({ brands }: { brands: BrandItem[] }) {
   if (brands.length === 0) return null;
 
   return (
-    <section className="border-t border-[var(--line-subtle)] bg-[var(--bg-void)] py-20">
+    <section className="border-t border-[var(--line-subtle)] bg-transparent py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <p className="text-center font-mono-tech text-xs tracking-[0.22em] text-[var(--text-muted)]">
-          BRANDS AND PARTNERS
-        </p>
+        <div className="text-center">
+          <span className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.22em] text-[var(--accent-olive-soft)]">
+            {"//"} BRANDS AND PARTNERS
+          </span>
+        </div>
 
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {brands.map((b) => (
@@ -19,7 +21,7 @@ export function BrandsSection({ brands }: { brands: BrandItem[] }) {
               href={b.linkUrl || "#"}
               target={b.linkUrl && b.linkUrl !== "#" ? "_blank" : undefined}
               rel="noreferrer"
-              className="group flex h-24 items-center justify-center rounded-2xl border border-[var(--line-subtle)] bg-[var(--bg-surface)] px-6 transition hover:border-[var(--accent-primary)] hover:bg-[var(--accent-secondary)]/10"
+              className="hx-glass group flex h-24 items-center justify-center rounded-2xl border border-[var(--line-subtle)] px-6 transition duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-olive)]"
             >
               {b.logoUrl ? (
                 <div className="flex h-14 max-w-full items-center justify-center rounded-xl border border-black/5 bg-white/[0.95] px-4 py-2 shadow-sm transition group-hover:bg-white">
@@ -31,7 +33,7 @@ export function BrandsSection({ brands }: { brands: BrandItem[] }) {
                   />
                 </div>
               ) : (
-                <span className="font-display text-lg font-semibold tracking-[0.22em] text-[var(--text-muted)] transition group-hover:text-[var(--accent-soft)]">
+                <span className="font-display text-lg font-semibold tracking-[0.22em] text-[var(--text-muted)] transition group-hover:text-[var(--accent-olive)]">
                   {b.name}
                 </span>
               )}

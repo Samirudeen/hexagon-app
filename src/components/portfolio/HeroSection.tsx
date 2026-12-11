@@ -155,11 +155,11 @@ export function HeroSection({
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
           {/* Left Column: Roles + Monumental Display Name */}
           <div className="lg:col-span-8">
-            <ul className="mb-8 space-y-2">
+            <ul className="mb-8 flex flex-wrap gap-2.5">
               {profile.roles.map((role) => (
-                <li key={role} className="overflow-hidden">
-                  <span className="inline-flex items-center gap-2.5 font-mono-tech text-xs font-medium tracking-[0.2em] text-[var(--accent-soft)]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-olive)]" />
+                <li key={role}>
+                  <span className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1.5 font-mono-tech text-[11px] font-medium tracking-[0.18em] text-[var(--accent-olive-soft)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-olive)] shadow-[0_0_8px_var(--accent-olive-glow)]" />
                     {role}
                   </span>
                 </li>
@@ -177,8 +177,10 @@ export function HeroSection({
             </p>
           </div>
 
-          {/* Right Column: Availability, Bio & CTAs */}
-          <div className="flex flex-col justify-between gap-10 lg:col-span-4">
+          {/* Right Column: Glassmorphic Availability, Bio & CTAs */}
+          <div className="hx-glass relative flex flex-col justify-between gap-7 overflow-hidden rounded-3xl border p-6 sm:p-7 lg:col-span-4">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[var(--accent-olive)] via-[var(--accent-primary)] to-transparent opacity-75" />
+
             <div className="flex items-center justify-between border-b border-[var(--line-subtle)] pb-4 font-mono-tech text-xs tracking-[0.16em]">
               <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
                 <span
@@ -190,11 +192,13 @@ export function HeroSection({
                 />
                 <span>{profile.availabilityText}</span>
               </div>
-              <span className="text-[var(--text-muted)]">© {profile.copyrightYear}</span>
+              <span className="font-mono-tech text-[var(--accent-olive)]">
+                © {profile.copyrightYear}
+              </span>
             </div>
 
             <div>
-              <p className="text-base leading-relaxed text-[var(--text-muted)]">
+              <p className="text-base leading-relaxed text-[var(--text-secondary)]">
                 {profile.heroBio}
               </p>
 
@@ -209,7 +213,7 @@ export function HeroSection({
 
                 <Link
                   href="/cv"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--bg-surface)] px-5 py-3.5 font-mono-tech text-xs font-medium tracking-[0.16em] text-[var(--accent-olive-soft)] transition hover:border-[var(--accent-olive)] hover:bg-[var(--accent-olive-deep)]/20"
+                  className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-5 py-3.5 font-mono-tech text-xs font-medium tracking-[0.16em] text-[var(--accent-olive-soft)] transition hover:border-[var(--accent-olive)]"
                 >
                   <FileText className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
                   VIEW CV

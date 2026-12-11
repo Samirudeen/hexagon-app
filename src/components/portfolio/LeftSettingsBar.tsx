@@ -61,7 +61,7 @@ export function LeftSettingsBar({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open theme and studio settings"
-          className="group flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent-soft)] shadow-[0_0_20px_var(--accent-glow)] backdrop-blur-md transition hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+          className="hx-glass-strong group flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-olive)] text-[var(--accent-olive-soft)] shadow-[0_0_20px_var(--accent-olive-glow)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)]"
         >
           <Settings className="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" />
         </button>
@@ -73,7 +73,7 @@ export function LeftSettingsBar({
             className="fixed inset-0 bg-black/65 backdrop-blur-sm"
             onClick={() => setOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-80 max-w-[90vw] flex-col justify-between overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--bg-drawer)] p-7 shadow-2xl backdrop-blur-xl">
+          <aside className="hx-glass-strong relative z-10 flex h-full w-80 max-w-[90vw] flex-col justify-between overflow-y-auto border-r border-[var(--border-subtle)] p-7 shadow-2xl">
             <div>
               <div className="flex items-center justify-between border-b border-[var(--line-subtle)] pb-5">
                 <div className="flex items-center gap-2.5">
@@ -98,7 +98,7 @@ export function LeftSettingsBar({
                   <p className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
                     Surface Mode
                   </p>
-                  <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--accent-olive)]">
+                  <span className="rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-2.5 py-0.5 font-mono-tech text-[10px] uppercase tracking-wider text-[var(--accent-olive-soft)]">
                     Grain · {resolvedSurface}
                   </span>
                 </div>

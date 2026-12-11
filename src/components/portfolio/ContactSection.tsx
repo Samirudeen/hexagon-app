@@ -69,7 +69,7 @@ export function ContactSection({
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 75% 25%, var(--accent-glow), transparent 55%)",
+            "radial-gradient(circle at 25% 20%, var(--accent-olive-glow), transparent 50%), radial-gradient(circle at 75% 25%, var(--accent-glow), transparent 55%)",
           opacity: 0.65,
         }}
       />
@@ -77,17 +77,17 @@ export function ContactSection({
       <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8">
         <div className="flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end">
           {/* Architectural Crosshair Monogram */}
-          <div className="relative flex h-24 w-24 items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]">
-            <span className="absolute -left-2 top-1/2 h-px w-4 bg-[var(--accent-primary)]" />
-            <span className="absolute -right-2 top-1/2 h-px w-4 bg-[var(--accent-primary)]" />
-            <span className="absolute -top-2 left-1/2 h-4 w-px bg-[var(--accent-primary)]" />
-            <span className="absolute -bottom-2 left-1/2 h-4 w-px bg-[var(--accent-primary)]" />
+          <div className="hx-glass relative flex h-24 w-24 items-center justify-center rounded-2xl border border-[var(--border-olive)] text-[var(--text-primary)]">
+            <span className="absolute -left-2 top-1/2 h-px w-4 bg-[var(--accent-olive)]" />
+            <span className="absolute -right-2 top-1/2 h-px w-4 bg-[var(--accent-olive)]" />
+            <span className="absolute -top-2 left-1/2 h-4 w-px bg-[var(--accent-olive)]" />
+            <span className="absolute -bottom-2 left-1/2 h-4 w-px bg-[var(--accent-olive)]" />
             <svg width="40" height="44" viewBox="0 0 24 26" fill="none">
               <path
                 d="M12 1.5L22 7.25V18.75L12 24.5L2 18.75V7.25L12 1.5Z"
-                fill="var(--accent-glow)"
+                fill="var(--accent-olive-glow)"
                 fillOpacity="0.4"
-                stroke="var(--accent-primary)"
+                stroke="var(--accent-olive)"
                 strokeWidth="1.5"
               />
               <text
@@ -104,13 +104,18 @@ export function ContactSection({
             </svg>
           </div>
 
-          <h2 className="font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-right sm:text-6xl">
-            Let’s start <br />
-            creating together
-          </h2>
+          <div className="sm:text-right">
+            <span className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent-olive-soft)]">
+              {"//"} DIRECT INQUIRY
+            </span>
+            <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-6xl">
+              Let’s start <br />
+              creating together
+            </h2>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-14 space-y-5">
+        <form onSubmit={handleSubmit} className="hx-glass mt-12 space-y-5 rounded-3xl border p-6 sm:p-9">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="hx-field">
               <input

@@ -15,11 +15,11 @@
 ### App Pages & Styling
 | Path | Responsibility |
 |---|---|
-| `src/app/layout.tsx` | Root HTML shell, Google Fonts (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`), SEO metadata, global `.hx-grain-overlay` |
+| `src/app/layout.tsx` | Root HTML shell, Google Fonts (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`), SEO metadata, dual `.hx-bg-grain` & `.hx-grain-overlay` layers |
 | `src/app/page.tsx` | Dynamic SSR home portfolio page; loads `getPortfolioData()` and renders `PortfolioApp` |
 | `src/app/cv/page.tsx` | Dynamic SSR printable CV/PDF page; loads `getPortfolioData()` and renders `CvDocument` |
 | `src/app/admin/page.tsx` | Dynamic SSR entry for CMS portal; renders `AdminPortalShell` |
-| `src/app/globals.css` | Tailwind v4 import, Dark/Gray/Light surface tokens + olive dual-accents, `[data-theme]`/`[data-surface]` presets, SVG `feTurbulence` grain overlay, print & form CSS |
+| `src/app/globals.css` | Tailwind v4, Light/Gray/Dark + olive tokens, `.hx-glass*` utilities, dual SVG `feTurbulence` grain, WYSIWYG A4 print CSS |
 | `src/app/favicon.ico` | Browser site icon |
 
 ### API Routes
@@ -52,7 +52,7 @@
 ### Portfolio UI Components (`src/components/portfolio/`)
 | Path | Responsibility |
 |---|---|
-| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme`, `data-surface` (`light`/`gray`/`dark`/secondary `system`), trail, and visibility |
+| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme`, `data-surface`, ambient olive/violet glass backdrop orbs, trail, and visibility |
 | `src/components/portfolio/Header.tsx` | Fixed glass nav, quick surface switcher, hexagon monogram, live IANA clock with olive dot, full-screen menu |
 | `src/components/portfolio/HeroSection.tsx` | Adaptive corridor canvas/media backdrop, roles, olive availability indicator, `START A PROJECT` & `VIEW CV` CTAs |
 | `src/components/portfolio/SelectedWorksSection.tsx` | Interactive project wheel, 16:10 cover showcase, olive tag pills, case study modal |
@@ -81,7 +81,7 @@
 | `src/components/admin/AdminDashboard.tsx` | Full CMS studio: overview, profile/theme/surface mode, `Media & Backgrounds`, visibility, CRUD, inbox, backup |
 | `src/components/admin/CollectionManager.tsx` | Schema-driven CRUD + drag/button reorder modal for all 15 CMS collections |
 | `src/components/admin/ImageUploader.tsx` | URL input + file upload widget calling `/api/upload` |
-| `src/components/cv/CvDocument.tsx` | Printable A4 CV view synced with `data-theme`, `data-surface` (`Light`/`Gray`/`Dark`/secondary `Sys`), & PDF print |
+| `src/components/cv/CvDocument.tsx` | Printable A4 CV with `Light`/`Gray`/`Dark`/secondary `Sys`, `PDF: Match Screen`/`White Paper` toggle, and WYSIWYG print layout |
 
 ### Scripts & Root Config
 | Path | Responsibility |
@@ -112,7 +112,8 @@
 
 ## Recent Changes (Last 10)
 
-- **2026-12-10 (`pending`):** Added **Light**, **Gray**, and **Dark** primary surface modes + secondary **System** auto-follow mode (`src/lib/surface-mode.ts`), tactile SVG `feTurbulence` grainy texture overlay (`hx-grain-overlay` in `globals.css`/`layout.tsx`), semantic tokens across all portfolio sections, `/cv`, Header, Theme Studio, and CMS default surface setting.
+- **2026-12-11 (`pending`):** Infused `.hx-glass*` frosted glassmorphism + fixed ambient olive/violet orbs, strengthened dual-layer SVG `feTurbulence` background grain (`.hx-bg-grain` + `.hx-grain-overlay`), expanded olive accents across all portfolio sections & `/cv`, and perfected `/cv` A4 WYSIWYG print preview (`PDF: Match Screen` / `White Paper` + enforced 2-column A4 print grid).
+- **2026-12-10 (`b9d24dc`):** Added **Light**, **Gray**, and **Dark** primary surface modes + secondary **System** auto-follow mode (`src/lib/surface-mode.ts`), tactile SVG `feTurbulence` grainy texture overlay (`hx-grain-overlay` in `globals.css`/`layout.tsx`), semantic tokens across all portfolio sections, `/cv`, Header, Theme Studio, and CMS default surface setting.
 - **2026-12-10 (`bafd322`):** Propagated active theme + olive accents to `CvDocument.tsx` & `CursorTrail.tsx`, persisted visitor `hx_theme` in `localStorage`, replaced remaining hardcoded purple shadows/text with CSS tokens, and hardened `scripts/check-codebase-map.mjs` (`<=250`-line budget, `CHANGELOG.md`, and `AGENTS.md` checks).
 - **2026-12-10 (`46daacc`):** Infused Option A olive green dual-accents (`--accent-olive*`) + `olive` (`Olive Obsidian`) theme preset across CSS tokens, Theme Studio, `/admin`, and 8 portfolio components; added `CODEBASE_MAP.md`, `CHANGELOG.md`, `AGENTS.md` protocol, and `npm run map:check`.
 - **2026-12-10 (`79aa785`):** Removed background from Samir's portrait (`samir-portrait.png`), optimized 9 organization logos (incl. 24MB `payzamfara` & `.avif` `sustyvibes`), created 4 branded work covers, updated `BrandsSection.tsx`/`AboutCvSection.tsx`/`AdminDashboard.tsx`, synced Neon Postgres, deployed to `https://samir.hexagon.com.ng`.

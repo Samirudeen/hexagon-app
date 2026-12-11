@@ -37,6 +37,7 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
       <body className="min-h-screen bg-[var(--bg-void)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent-glow)] selection:text-[var(--text-primary)]">
+        <div className="hx-bg-grain no-print" aria-hidden="true" />
         {children}
         <div className="hx-grain-overlay no-print" aria-hidden="true" />
       </body>

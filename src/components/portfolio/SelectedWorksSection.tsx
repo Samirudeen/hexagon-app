@@ -21,14 +21,15 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
   return (
     <section
       id="workScroll"
-      className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-void)] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-transparent py-24 sm:py-32"
     >
       {/* Subtle horizon glow */}
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-96"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse at top, var(--accent-glow), transparent 70%)",
+            "radial-gradient(ellipse at 35% 0%, var(--accent-olive-glow), transparent 60%), radial-gradient(ellipse at 70% 0%, var(--accent-glow), transparent 70%)",
+          opacity: 0.7,
         }}
       />
 
@@ -36,11 +37,11 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           {/* Left: Vertical Title Wheel & Rotating Seal */}
           <div className="lg:col-span-5">
-            <p className="font-mono-tech text-xs tracking-[0.22em] text-[var(--text-muted)]">
-              SELECTED WORKS
-            </p>
+            <span className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent-olive-soft)]">
+              {"//"} SELECTED WORKS
+            </span>
 
-            <div className="relative mt-6 space-y-2 border-l border-[var(--border-subtle)] pl-6">
+            <div className="relative mt-6 space-y-2 border-l-2 border-[var(--border-olive)] pl-6">
               {works.map((work, idx) => {
                 const isActive = idx === activeIndex;
                 return (
@@ -56,7 +57,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
                   >
                     <span className="inline-flex items-center gap-3">
                       {isActive && (
-                        <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-primary)] shadow-[0_0_14px_var(--accent-primary)]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-olive)] shadow-[0_0_14px_var(--accent-olive-glow)]" />
                       )}
                       {work.title}
                     </span>
@@ -66,7 +67,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
 
               {/* Rotating Award Emblem */}
               <div className="mt-8 inline-flex items-center gap-4 pt-2">
-                <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]">
+                <div className="hx-glass relative flex h-16 w-16 items-center justify-center rounded-full border border-[var(--border-olive)]">
                   <svg
                     viewBox="0 0 100 100"
                     className="animate-spin-slow h-14 w-14 text-[var(--accent-soft)]"
@@ -134,7 +135,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
             {activeWork.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-deep)]/15 px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] text-[var(--accent-olive-soft)]"
+                className="hx-glass-pill rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] text-[var(--accent-olive-soft)]"
               >
                 {tag}
               </span>
@@ -179,7 +180,7 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
             className="fixed inset-0 bg-black/75 backdrop-blur-md"
             onClick={() => setModalWork(null)}
           />
-          <div className="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-2xl sm:p-9">
+          <div className="hx-glass-strong relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[var(--border-strong)] p-6 shadow-2xl sm:p-9">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[var(--accent-primary)]">

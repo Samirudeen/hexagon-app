@@ -23,12 +23,17 @@ export function PricingSection({ plans }: { plans: PricingPlan[] }) {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
-        <h2 className="text-center font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-6xl">
+        <div className="text-center">
+          <span className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.22em] text-[var(--accent-olive-soft)]">
+            {"//"} ENGAGEMENT OPTIONS
+          </span>
+        </div>
+        <h2 className="mt-4 text-center font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-6xl">
           Pricing made easy
         </h2>
 
         <div className="mt-8 flex justify-center">
-          <div className="inline-flex rounded-full border border-[var(--line-subtle)] bg-[var(--bg-surface)] p-1.5">
+          <div className="hx-glass-pill inline-flex rounded-full border border-[var(--line-subtle)] p-1.5">
             <button
               type="button"
               onClick={() => setCycle("monthly")}
@@ -73,10 +78,10 @@ export function PricingSection({ plans }: { plans: PricingPlan[] }) {
           {displayPlans.map((plan) => (
             <div
               key={plan.id}
-              className={`relative flex flex-col justify-between overflow-hidden rounded-3xl border p-8 transition ${
+              className={`hx-glass relative flex flex-col justify-between overflow-hidden rounded-3xl border p-8 transition ${
                 plan.isFeatured
-                  ? "border-[var(--accent-primary)] shadow-[0_24px_80px_var(--accent-glow)]"
-                  : "border-[var(--line-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
+                  ? "border-[var(--accent-olive)] shadow-[0_24px_80px_var(--accent-olive-glow)]"
+                  : "border-[var(--line-subtle)] hover:border-[var(--border-strong)]"
               }`}
               style={
                 plan.isFeatured
@@ -128,7 +133,7 @@ export function PricingSection({ plans }: { plans: PricingPlan[] }) {
                       key={idx}
                       className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]"
                     >
-                      <span className="font-mono-tech text-[var(--accent-primary)]">
+                      <span className="font-mono-tech text-[var(--accent-olive)]">
                         {"//"}
                       </span>
                       <span>{feat}</span>

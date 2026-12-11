@@ -83,9 +83,8 @@ export function Header({
     <>
       <header
         className={`fixed left-0 right-0 top-0 z-40 transition-all duration-300 ${
-          scrolled ? "border-b border-[var(--border-subtle)] backdrop-blur-xl" : "bg-transparent"
+          scrolled ? "hx-glass-strong border-b border-[var(--border-subtle)]" : "bg-transparent"
         }`}
-        style={scrolled ? { backgroundColor: "var(--bg-header-glass)" } : undefined}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
           <Link
@@ -93,7 +92,7 @@ export function Header({
             className="group flex items-center gap-3 text-[var(--text-primary)]"
             aria-label={profile.displayName}
           >
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] transition group-hover:border-[var(--accent-primary)] group-hover:shadow-[0_0_20px_var(--accent-glow)]">
+            <div className="hx-glass-pill relative flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-olive)] transition group-hover:border-[var(--accent-olive)] group-hover:shadow-[0_0_20px_var(--accent-olive-glow)]">
               <svg width="22" height="24" viewBox="0 0 24 26" fill="none">
                 <path
                   d="M12 1.5L22 7.25V18.75L12 24.5L2 18.75V7.25L12 1.5Z"
@@ -161,7 +160,7 @@ export function Header({
             <div
               role="group"
               aria-label="Surface mode"
-              className="hidden items-center gap-0.5 rounded-full border border-[var(--line-subtle)] bg-[var(--bg-surface)] p-1 sm:flex"
+              className="hx-glass-pill hidden items-center gap-0.5 rounded-full border border-[var(--line-subtle)] p-1 sm:flex"
             >
               {QUICK_SURFACES.map(({ id, label, Icon }) => {
                 const isExplicit = surfaceMode === id;
@@ -190,9 +189,9 @@ export function Header({
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="flex items-center gap-2 rounded-full border border-[var(--line-subtle)] bg-[var(--bg-chip)] px-4 py-2 font-mono-tech text-xs tracking-[0.14em] text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] hover:bg-[var(--accent-secondary)]/15"
+              className="hx-glass-pill flex items-center gap-2 rounded-full border border-[var(--border-olive)] px-4 py-2 font-mono-tech text-xs tracking-[0.14em] text-[var(--text-primary)] transition hover:border-[var(--accent-olive)] hover:bg-[var(--accent-olive-wash)]"
             >
-              <Menu className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <Menu className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
               MENU
             </button>
           </div>

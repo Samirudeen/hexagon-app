@@ -4,7 +4,20 @@ Append-only chronological audit trail of architectural, UI, database, media, and
 
 ---
 
-## 2026-12-10 — Light / Gray / Dark Surface Modes, Secondary System Auto & Grainy Texture
+## 2026-12-11 — Glassmorphism Layer, Deeper Dual Grain, Olive Expansion & WYSIWYG CV Print Preview
+- **Scope:** Design System (`globals.css`), Portfolio Sections, `/cv` Print Layout
+- **Summary:**
+  - Added frosted glassmorphism tokens and reusable `.hx-glass`, `.hx-glass-strong`, and `.hx-glass-pill` utilities with specular inset highlights across Dark, Gray, and Light surfaces, paired with ambient violet + olive backdrop orbs in `PortfolioApp.tsx` and `CvDocument.tsx`.
+  - Deepened background grain via a dual-layer monochrome SVG `feTurbulence` + `feComponentTransfer` contrast pipeline (`.hx-bg-grain` at `z-index: 1` + `.hx-grain-overlay` at `z-index: 60`) with stronger opacity per surface mode.
+  - Expanded `--accent-olive` / `--accent-olive-wash` / `--border-olive` accents across all portfolio sections (`Hero`, `Header`, `LeftSettingsBar`, `SelectedWorks`, `Featured`, `Services`, `Process`, `AboutCv`, `TechStack`, `Brands`, `Awards`, `Testimonials`, `Pricing`, `Faq`, `Contact`, `Footer`, `ScrollTopButton`) and `/cv`.
+  - Fixed `/cv` print preview fidelity in `@media print` and `CvDocument.tsx`: removed the destructive `.cv-sheet * { color: #111 !important }` override, added explicit `.cv-print-root`, `.cv-print-outer`, `.cv-print-header-row`, `.cv-print-grid` (8fr/4fr), and `.cv-print-projects-grid` A4 layout rules, set `@page { size: A4 portrait; margin: 0; }`, and added a `PDF: MATCH SCREEN` vs `PDF: WHITE PAPER` toggle.
+- **Files Touched:** `src/app/globals.css`, `src/app/layout.tsx`, `src/components/cv/CvDocument.tsx`, all portfolio UI components (`PortfolioApp.tsx`, `Header.tsx`, `LeftSettingsBar.tsx`, `HeroSection.tsx`, `SelectedWorksSection.tsx`, `FeaturedSection.tsx`, `ServicesSection.tsx`, `ProcessSection.tsx`, `AboutCvSection.tsx`, `TechStackSection.tsx`, `BrandsSection.tsx`, `AwardsSection.tsx`, `TestimonialsSection.tsx`, `PricingSection.tsx`, `FaqSection.tsx`, `ContactSection.tsx`, `Footer.tsx`, `ScrollTopButton.tsx`), `CODEBASE_MAP.md`, `CHANGELOG.md`
+- **DB / Env Impact:** None.
+- **Verification:** `npm run map:check`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, and live production checks on `https://samir.hexagon.com.ng/` and `/cv`.
+
+---
+
+## 2026-12-10 (`b9d24dc`) — Light / Gray / Dark Surface Modes, Secondary System Auto & Grainy Texture
 - **Scope:** Surface Architecture, CSS Grain Texture, Portfolio Components, `/cv`, Admin CMS
 - **Summary:**
   - Added three primary explicit surface modes (**Light** warm paper, **Gray** architectural slate, **Dark** obsidian) plus **System** as a secondary OS-following mode via `SurfaceMode` / `ResolvedSurface` types and `useSurfaceMode()` (`src/lib/surface-mode.ts`) with `hx_surface_mode` persistence.

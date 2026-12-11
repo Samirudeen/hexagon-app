@@ -62,7 +62,7 @@ export function TestimonialsSection({
   const [active, setActive] = useState(0);
 
   return (
-    <section className="hx-grid-bg relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-void)] py-24 sm:py-32">
+    <section className="hx-grid-bg relative overflow-hidden border-t border-[var(--line-subtle)] bg-transparent py-24 sm:py-32">
       <div
         className="pointer-events-none absolute inset-0"
         style={{
@@ -74,9 +74,11 @@ export function TestimonialsSection({
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         {testimonials.length > 0 && (
           <>
-            <p className="text-center font-mono-tech text-xs tracking-[0.22em] text-[var(--text-muted)]">
-              TRUSTED BY FOUNDERS
-            </p>
+            <div className="text-center">
+              <span className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.22em] text-[var(--accent-olive-soft)]">
+                {"//"} TRUSTED BY FOUNDERS
+              </span>
+            </div>
 
             <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {testimonials.map((item, idx) => {
@@ -85,10 +87,10 @@ export function TestimonialsSection({
                   <div
                     key={item.id}
                     onClick={() => setActive(idx)}
-                    className={`cursor-pointer rounded-3xl border p-7 transition duration-300 ${
+                    className={`hx-glass cursor-pointer rounded-3xl border p-7 transition duration-300 ${
                       isFocused
-                        ? "border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-[0_20px_50px_var(--accent-glow)]"
-                        : "border-[var(--line-subtle)] bg-[var(--bg-surface)] opacity-85 hover:border-[var(--line-strong)] hover:opacity-100"
+                        ? "border-[var(--accent-olive)] shadow-[0_20px_50px_var(--accent-olive-glow)]"
+                        : "border-[var(--line-subtle)] opacity-85 hover:border-[var(--line-strong)] hover:opacity-100"
                     }`}
                   >
                     <div className="flex items-center gap-4">
@@ -164,7 +166,7 @@ export function TestimonialsSection({
             {metrics.map((m) => (
               <div key={m.id} className="space-y-3">
                 <p className="font-mono-tech text-xs tracking-wider text-[var(--text-secondary)]">
-                  <span className="mr-2 text-[var(--accent-primary)]">{"//"}</span>
+                  <span className="mr-2 text-[var(--accent-olive)]">{"//"}</span>
                   {m.label}
                 </p>
                 <AnimatedCounter target={m.valueNumber} suffix={m.suffix} />

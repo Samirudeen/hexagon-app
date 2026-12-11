@@ -19,7 +19,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
         });
       }}
       onMouseLeave={() => setCursor((c) => ({ ...c, inside: false }))}
-      className="group relative block overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--accent-primary)]"
+      className="hx-glass group relative block overflow-hidden rounded-3xl border border-[var(--border-subtle)] p-4 transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-olive)]"
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[var(--bg-section-alt)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -48,7 +48,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
             {item.title}
           </h3>
         </div>
-        <span className="font-display text-xl font-semibold text-[var(--accent-olive)]">
+        <span className="rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3 py-1 font-mono-tech text-xs font-semibold text-[var(--accent-olive-soft)]">
           {item.priceOrBadge}
         </span>
       </div>
@@ -67,15 +67,20 @@ export function FeaturedSection({ items }: { items: FeaturedItem[] }) {
   const visible = items.slice(start, start + perPage);
 
   return (
-    <section className="relative border-t border-[var(--line-subtle)] bg-[var(--bg-void)] py-24">
+    <section className="relative border-t border-[var(--line-subtle)] bg-transparent py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-6xl">
-            Featured Highlights
-          </h2>
+          <div>
+            <span className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent-olive-soft)]">
+              {"//"} FEATURED HIGHLIGHTS
+            </span>
+            <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-6xl">
+              Featured Highlights
+            </h2>
+          </div>
           <a
             href="#workScroll"
-            className="rounded-full border border-[var(--border-strong)] px-6 py-3 font-mono-tech text-xs tracking-[0.18em] text-[var(--accent-soft)] transition hover:bg-[var(--accent-secondary)] hover:text-white"
+            className="hx-glass-pill rounded-full border border-[var(--border-olive)] px-6 py-3 font-mono-tech text-xs tracking-[0.18em] text-[var(--accent-olive-soft)] transition hover:bg-[var(--accent-olive-deep)] hover:text-white"
           >
             BROWSE ALL
           </a>

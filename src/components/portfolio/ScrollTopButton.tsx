@@ -33,12 +33,12 @@ export function ScrollTopButton() {
           : "pointer-events-none translate-y-4 opacity-0"
       }`}
       style={{
-        backgroundImage: `conic-gradient(var(--accent-primary) ${angle}deg, var(--border-subtle) ${angle}deg)`,
+        backgroundImage: `conic-gradient(var(--accent-olive) ${angle}deg, var(--border-subtle) ${angle}deg)`,
         padding: "2px",
       }}
     >
-      <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--bg-elevated)]">
-        <ArrowUp className="h-4 w-4 text-[var(--accent-primary)]" />
+      <span className="hx-glass-strong flex h-full w-full items-center justify-center rounded-full">
+        <ArrowUp className="h-4 w-4 text-[var(--accent-olive)]" />
       </span>
     </button>
   );
