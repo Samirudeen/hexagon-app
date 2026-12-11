@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PERSONA_CONFIGS } from "@/lib/personalization";
-import type { TechItem, VisitorPersona } from "@/types/portfolio";
+import type { TechItem } from "@/types/portfolio";
 
 function getMaturityTier(proficiency: number): "Principal" | "Advanced" | "Proficient" {
   if (proficiency >= 92) return "Principal";
@@ -10,18 +9,9 @@ function getMaturityTier(proficiency: number): "Principal" | "Advanced" | "Profi
   return "Proficient";
 }
 
-export function TechStackSection({
-  tech,
-  persona = "general",
-  onCategoryTrack,
-}: {
-  tech: TechItem[];
-  persona?: VisitorPersona;
-  onCategoryTrack?: (category: string) => void;
-}) {
+export function TechStackSection({ tech }: { tech: TechItem[] }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [activeId, setActiveId] = useState<number>(tech[0]?.id ?? 0);
-  const recommendedCat = PERSONA_CONFIGS[persona].recommendedStackCategory;
 
   const categories = useMemo(() => {
     const unique = Array.from(
@@ -109,10 +99,7 @@ export function TechStackSection({
               <button
                 key={cat}
                 type="button"
-                onClick={() => {
-                  setSelectedCategory(cat);
-                  onCategoryTrack?.(cat);
-                }}
+                onClick={() => setSelectedCategory(cat)}
                 className={`rounded-full px-4 py-2 font-mono-tech text-xs tracking-wider transition ${
                   isSelected
                     ? "bg-[var(--accent-secondary)] text-white shadow-[0_0_20px_var(--accent-glow)]"
@@ -120,9 +107,6 @@ export function TechStackSection({
                 }`}
               >
                 {cat}
-                {recommendedCat === cat && cat !== "All" && (
-                  <span className="ml-1.5 text-[10px] text-[var(--accent-olive)]">★</span>
-                )}
               </button>
             );
           })}

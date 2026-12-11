@@ -2,37 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight, FileText, Globe2, History, Sparkles, UserCheck } from "lucide-react";
-import { PERSONA_CONFIGS, type TimezoneOverlapInfo } from "@/lib/personalization";
-import type {
-  ResolvedSurface,
-  SiteProfile,
-  VisitorEdgeContext,
-  VisitorProfile,
-} from "@/types/portfolio";
+import { ArrowUpRight, FileText } from "lucide-react";
+import type { ResolvedSurface, SiteProfile } from "@/types/portfolio";
 
 export function HeroSection({
   profile,
   resolvedSurface = "dark",
-  visitor,
-  greeting = "Welcome",
-  edgeContext,
-  overlap,
-  lastWorkTitle,
-  onOpenPersonalize,
-  onResumeWork,
-  onOpenAi,
 }: {
   profile: SiteProfile;
   resolvedSurface?: ResolvedSurface;
-  visitor?: VisitorProfile;
-  greeting?: string;
-  edgeContext?: VisitorEdgeContext;
-  overlap?: TimezoneOverlapInfo | null;
-  lastWorkTitle?: string;
-  onOpenPersonalize?: () => void;
-  onResumeWork?: () => void;
-  onOpenAi?: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -174,77 +152,6 @@ export function HeroSection({
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
-        {/* Immersive Visitor-Aware Welcome Banner */}
-        {visitor && (
-          <div className="hx-glass hx-spotlight mb-8 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[var(--border-olive)] px-5 py-3.5">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[var(--accent-olive)] shadow-[0_0_12px_var(--accent-olive-glow)]" />
-              <div className="text-sm">
-                <p className="font-display font-semibold text-[var(--text-primary)] sm:text-base">
-                  {visitor.name
-                    ? visitor.visitCount > 1
-                      ? `${greeting}, Welcome back, ${visitor.name}`
-                      : `${greeting}, ${visitor.name}`
-                    : `${greeting} to ${profile.displayName}`}
-                  {visitor.visitCount > 1 && (
-                    <span className="ml-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-2 py-0.5 font-mono-tech text-[10px] uppercase tracking-wider text-[var(--accent-olive-soft)]">
-                      Visit #{visitor.visitCount}
-                    </span>
-                  )}
-                </p>
-                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  {PERSONA_CONFIGS[visitor.persona].tagline}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {(edgeContext?.city || overlap) && (
-                <span className="hx-glass-pill hidden items-center gap-1.5 rounded-full border border-[var(--line-subtle)] px-3 py-1 font-mono-tech text-[10px] text-[var(--text-secondary)] md:inline-flex">
-                  <Globe2 className="h-3 w-3 text-[var(--accent-olive)]" />
-                  {edgeContext?.city ? `${edgeContext.city} · ` : ""}
-                  {overlap ? `${overlap.visitorTime} · ${overlap.diffLabel}` : "Synced"}
-                </span>
-              )}
-
-              {lastWorkTitle && onResumeWork && visitor.visitCount > 1 && (
-                <button
-                  type="button"
-                  onClick={onResumeWork}
-                  className="hx-glass-pill inline-flex items-center gap-1.5 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3 py-1 font-mono-tech text-[10px] text-[var(--accent-olive-soft)] transition hover:border-[var(--accent-olive)]"
-                >
-                  <History className="h-3 w-3 text-[var(--accent-olive)]" />
-                  Resume {lastWorkTitle}
-                </button>
-              )}
-
-              {onOpenPersonalize && (
-                <button
-                  type="button"
-                  onClick={onOpenPersonalize}
-                  className="hx-glass-pill inline-flex items-center gap-1.5 rounded-full border border-[var(--line-subtle)] px-3 py-1 font-mono-tech text-[10px] text-[var(--text-secondary)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)]"
-                >
-                  <UserCheck className="h-3 w-3 text-[var(--accent-olive)]" />
-                  {visitor.name
-                    ? `Lens: ${PERSONA_CONFIGS[visitor.persona].shortLabel}`
-                    : "Personalize"}
-                </button>
-              )}
-
-              {onOpenAi && (
-                <button
-                  type="button"
-                  onClick={onOpenAi}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-olive-deep)] px-3 py-1 font-mono-tech text-[10px] font-semibold text-white transition hover:brightness-110"
-                >
-                  <Sparkles className="h-3 w-3" />
-                  Ask AI
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
           {/* Left Column: Roles + Monumental Display Name */}
           <div className="lg:col-span-8">

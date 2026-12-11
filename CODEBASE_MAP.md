@@ -16,7 +16,7 @@
 | Path | Responsibility |
 |---|---|
 | `src/app/layout.tsx` | Root HTML shell, Google Fonts (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`), SEO metadata, dual `.hx-bg-grain` & `.hx-grain-overlay` layers |
-| `src/app/page.tsx` | Dynamic SSR home portfolio page; reads Vercel Edge geo/timezone headers + `getPortfolioData()`, renders `PortfolioApp` |
+| `src/app/page.tsx` | Dynamic SSR home portfolio page; loads `getPortfolioData()` and renders `PortfolioApp` |
 | `src/app/cv/page.tsx` | Dynamic SSR printable CV/PDF page; loads `getPortfolioData()` and renders `CvDocument` |
 | `src/app/admin/page.tsx` | Dynamic SSR entry for CMS portal; renders `AdminPortalShell` |
 | `src/app/globals.css` | Tailwind v4, Light/Gray/Dark + olive tokens, `.hx-glass*` + `.hx-spotlight` sheen, dual `feTurbulence` grain, WYSIWYG A4 print CSS |
@@ -36,17 +36,14 @@
 | `src/app/api/cms/backup/route.ts` | `GET` JSON snapshot export; `POST` import snapshot or `resetToDemoSeed()` |
 | `src/app/api/messages/route.ts` | `POST` public contact inquiry submission; `GET` authenticated inbox list |
 | `src/app/api/messages/[id]/route.ts` | `PATCH`/`DELETE` authenticated mark read/unread or delete inquiry |
-| `src/app/api/assistant/route.ts` | `POST` AI SDK (`ai`) Concierge & JD Fit Matcher grounded on live Neon Postgres data with fallback engine |
-| `src/app/api/insights/route.ts` | `POST` rate-limited anonymous telemetry (`visitor_events`); `GET` authenticated CMS analytics summary |
 | `src/app/api/upload/route.ts` | `POST` authenticated image upload (<=5MB) to Vercel Blob or local `data/uploads/` |
 | `src/app/api/uploads/[filename]/route.ts` | `GET` local disk upload file server (offline dev fallback) |
 
 ### Core Lib & Types
 | Path | Responsibility |
 |---|---|
-| `src/types/portfolio.ts` | TypeScript interfaces for `ThemePreset`, `SurfaceMode`, `VisitorPersona`, `VisitorEdgeContext`, `PortfolioData`, domain models |
+| `src/types/portfolio.ts` | TypeScript interfaces for `ThemePreset`, `SurfaceMode`, `ResolvedSurface`, `PortfolioData`, `CollectionName`, domain models |
 | `src/lib/surface-mode.ts` | Client hook `useSurfaceMode()` resolving `light`/`gray`/`dark` + secondary `system` OS listener & `localStorage` |
-| `src/lib/personalization.ts` | Client hook `usePersonalization()`: visitor name/VIP `?name=` & `?for=`, persona configs, time overlap, anonymous insights |
 | `src/lib/cv-export.ts` | Executive RFC 6350 `.vcf` vCard builder/downloader and ATS-friendly plain-text CV formatter |
 | `src/lib/db.ts` | Lazy `pg.Pool` + strict TLS verification, `withTransaction`, advisory-locked schema init & env-gated admin bootstrap |
 | `src/lib/auth.ts` | Async scrypt verification/upgrade, HMAC token sign/verify with `token_version` revocation, timing-safe auth, 12-char password policy |
@@ -57,15 +54,13 @@
 ### Portfolio UI Components (`src/components/portfolio/`)
 | Path | Responsibility |
 |---|---|
-| `src/components/portfolio/PortfolioApp.tsx` | Client shell orchestrating theme/surface, `usePersonalization()`, `.hx-spotlight`, `FloatingDock`, `WelcomeConcierge`, `AiConciergeDrawer`, and `CommandPalette` |
+| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme`, `data-surface`, ambient orbs, `.hx-spotlight`, `CommandPalette`, `FloatingDock`, and `ChapterRail` |
 | `src/components/portfolio/Header.tsx` | Clean unnumbered glass top nav, monogram, compact IANA clock pill, and offcanvas menu |
-| `src/components/portfolio/FloatingDock.tsx` | Translucent sticky glass bottom dock housing `⌘K`, Visitor/Persona pill, Surface/Theme Studio, `Ask AI`, `/cv`, & CTA |
-| `src/components/portfolio/WelcomeConcierge.tsx` | First-visit frosted glass intro card & full Personalization/Lens modal (`name`, persona lens, Edge timezone overlap) |
-| `src/components/portfolio/AiConciergeDrawer.tsx` | Frosted slide-over `Ask Samir AI` Q&A & `JD / Brief Fit Matcher` drawer with Contact inquiry drafting |
-| `src/components/portfolio/CommandPalette.tsx` | Global `⌘K` / `Ctrl+K` launcher for sections, case studies, `Ask AI`, personalization, surfaces/themes, email copy, & vCard |
+| `src/components/portfolio/FloatingDock.tsx` | Translucent sticky glass bottom dock housing `⌘K` search, `Light`/`Gray`/`Dark`/secondary `Sys`, Theme Studio, CV & CTA |
+| `src/components/portfolio/CommandPalette.tsx` | Global `⌘K` / `Ctrl+K` launcher for section jumps, case studies, surfaces/themes, email copy, and vCard download |
 | `src/components/portfolio/ChapterRail.tsx` | Top reading progress hairline and right-edge IntersectionObserver scroll-spy chapter navigation rail |
-| `src/components/portfolio/HeroSection.tsx` | Adaptive corridor/media backdrop, personalized visitor greeting & Edge time-overlap banner, CTAs |
-| `src/components/portfolio/SelectedWorksSection.tsx` | Interactive project wheel with persona `For you` badges, 16:10 showcase, and 3-tab Executive Case Study modal |
+| `src/components/portfolio/HeroSection.tsx` | Adaptive corridor canvas/media backdrop, roles, olive availability indicator, `START A PROJECT` & `VIEW CV` CTAs |
+| `src/components/portfolio/SelectedWorksSection.tsx` | Interactive project wheel, 16:10 showcase, olive tags, and 3-tab Executive Case Study Architecture modal |
 | `src/components/portfolio/FeaturedSection.tsx` | Paginated 2-col featured highlights grid with mouse-follower arrow & olive badges |
 | `src/components/portfolio/ServicesSection.tsx` | Interactive service tabs, crossfading backdrop, deliverables list, mini preview |
 | `src/components/portfolio/ProcessSection.tsx` | 3-column `S1`–`S3` workflow cards |
@@ -88,7 +83,7 @@
 |---|---|
 | `src/components/admin/AdminPortalShell.tsx` | Auth check bootstrapper (`data-surface="dark"`) switching between `AdminLogin` and `AdminDashboard` |
 | `src/components/admin/AdminLogin.tsx` | Admin email/password login card calling `/api/auth/login` |
-| `src/components/admin/AdminDashboard.tsx` | Full CMS studio: overview, profile/theme/surface mode, `Media & Backgrounds`, CRUD, inbox, `Visitor Intelligence & VIP`, backup |
+| `src/components/admin/AdminDashboard.tsx` | Full CMS studio: overview, profile/theme/surface mode, `Media & Backgrounds`, visibility, CRUD, inbox, backup |
 | `src/components/admin/CollectionManager.tsx` | Schema-driven CRUD + drag/button reorder modal for all 15 CMS collections |
 | `src/components/admin/ImageUploader.tsx` | URL input + file upload widget calling `/api/upload` |
 | `src/components/cv/CvDocument.tsx` | Printable A4 CV with `Light`/`Gray`/`Dark`/secondary `Sys`, `PDF: Match Screen`/`White Paper`, `vCard`, & `Copy ATS` kit |
@@ -107,10 +102,10 @@
 
 ## PostgreSQL Schema (`hexagon-db`)
 
-20 tables auto-initialized via advisory lock `724910384` in `src/lib/db.ts`:
+19 tables auto-initialized via advisory lock `724910384` in `src/lib/db.ts`:
 - **Auth, Security & Settings:** `users` (with `token_version`), `rate_limits`, `site_settings` (`profile`, `sectionVisibility`, `awardsMeta`, `contactOptions`, `auth_secret`)
 - **15 Collections:** `works`, `featured_items`, `services`, `process_steps`, `experiences`, `education`, `certifications`, `tech_stack`, `brands`, `awards`, `testimonials`, `metrics`, `pricing_plans`, `faqs`, `socials`
-- **Inbox & Telemetry:** `messages`, `visitor_events`
+- **Inbox:** `messages`
 
 ## Key Invariants & Pitfalls
 
@@ -122,8 +117,8 @@
 
 ## Recent Changes (Last 10)
 
-- **2026-12-11 (`pending`):** Implemented all 4 intelligence tiers + immersive visitor-name greeting: Vercel Edge geo/time-overlap (`page.tsx`), `usePersonalization()` hook (`personalization.ts` with `?name=`/`?for=`, repeat-visit memory, persona lenses), `WelcomeConcierge.tsx` prompt/modal, `HeroSection.tsx` personalized welcome banner, `AiConciergeDrawer.tsx` + `/api/assistant` (`ai` SDK `generateText` + grounded fallback), `/api/insights` + `visitor_events` table, adaptive works/stack/contact prefill, and Admin `Visitor Intelligence & VIP` link builder.
-- **2026-12-11 (`e224e8c`):** Decluttered `Header.tsx` (removed `01 /`–`06 /` link numbers & top utility clutter), introduced sticky `FloatingDock.tsx` + `src/lib/security.ts` OWASP/ASVS hardening (`rejectUnauthorized: true`, `token_version`, rate limiting, CSP/HSTS/XFO, SVG block, `zod >= 4.6.6`).
+- **2026-12-11 (`pending`):** Reverted `c98ec74` (foreground personalization UI, welcome popup/banner, AI drawer, and `/api/assistant` + `/api/insights`) back to the clean `e224e8c` baseline per user preference.
+- **2026-12-11 (`e224e8c`):** Decluttered `Header.tsx` (removed `01 /`–`06 /` link numbers, stacked email, and top utility clutter), introduced sticky `FloatingDock.tsx`, and implemented all 19 OWASP/ASVS security remediations (`src/lib/security.ts`, strict PostgreSQL TLS, `token_version` revocation, rate limiting, CSP/HSTS/XFO, SVG block, `zod >= 4.6.6`).
 - **2026-12-11 (`f53108f`):** Redesigned `TechStackSection.tsx` as an Interactive Bento Capability Matrix (`#stackScroll`), added Global `⌘K` `CommandPalette.tsx`, `ChapterRail.tsx` scroll-spy + reading progress bar, 3-tab Executive Case Study Architecture modal, `.hx-spotlight` cursor lighting, and `cv-export.ts` (`vCard` + `Copy ATS`) on `/cv`.
 - **2026-12-11 (`02ffaf0`):** Infused `.hx-glass*` frosted glassmorphism + fixed ambient olive/violet orbs, strengthened dual-layer SVG `feTurbulence` background grain (`.hx-bg-grain` + `.hx-grain-overlay`), expanded olive accents across all portfolio sections & `/cv`, and perfected `/cv` A4 WYSIWYG print preview (`PDF: Match Screen` / `White Paper` + enforced 2-column A4 print grid).
 - **2026-12-10 (`b9d24dc`):** Added **Light**, **Gray**, and **Dark** primary surface modes + secondary **System** auto-follow mode (`src/lib/surface-mode.ts`), tactile SVG `feTurbulence` grainy texture overlay (`hx-grain-overlay` in `globals.css`/`layout.tsx`), semantic tokens across all portfolio sections, `/cv`, Header, Theme Studio, and CMS default surface setting.

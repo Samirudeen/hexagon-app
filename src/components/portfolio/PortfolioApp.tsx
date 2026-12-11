@@ -2,17 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import type {
-  PortfolioData,
-  ThemePreset,
-  VisitorEdgeContext,
-} from "@/types/portfolio";
+import type { PortfolioData, ThemePreset } from "@/types/portfolio";
 import {
   THEME_STORAGE_KEY,
   VALID_THEMES,
   useSurfaceMode,
 } from "@/lib/surface-mode";
-import { trackInsight, usePersonalization } from "@/lib/personalization";
 import { CursorTrail } from "./CursorTrail";
 import { ScrollTopButton } from "./ScrollTopButton";
 import { LeftSettingsBar } from "./LeftSettingsBar";
@@ -20,8 +15,6 @@ import { Header } from "./Header";
 import { ChapterRail } from "./ChapterRail";
 import { CommandPalette } from "./CommandPalette";
 import { FloatingDock } from "./FloatingDock";
-import { WelcomeConcierge } from "./WelcomeConcierge";
-import { AiConciergeDrawer } from "./AiConciergeDrawer";
 import { HeroSection } from "./HeroSection";
 import { SelectedWorksSection } from "./SelectedWorksSection";
 import { FeaturedSection } from "./FeaturedSection";
@@ -37,47 +30,18 @@ import { FaqSection } from "./FaqSection";
 import { ContactSection } from "./ContactSection";
 import { Footer } from "./Footer";
 
-const DEFAULT_EDGE_CONTEXT: VisitorEdgeContext = {
-  city: "",
-  country: "",
-  timezone: "",
-};
-
-export function PortfolioApp({
-  initialData,
-  edgeContext = DEFAULT_EDGE_CONTEXT,
-}: {
-  initialData: PortfolioData;
-  edgeContext?: VisitorEdgeContext;
-}) {
+export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
   const [theme, setTheme] = useState<ThemePreset>(
     initialData.profile.themePreset || "lilac"
   );
   const [trailEnabled, setTrailEnabled] = useState(true);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
-  const [personalizeOpen, setPersonalizeOpen] = useState(false);
-  const [aiOpen, setAiOpen] = useState(false);
   const [externalWorkId, setExternalWorkId] = useState<number | null>(null);
-  const [draftDetails, setDraftDetails] = useState("");
   const [toastText, setToastText] = useState<string | null>(null);
 
   const { surfaceMode, resolvedSurface, systemPref, setSurfaceMode } =
     useSurfaceMode(initialData.profile.surfaceMode || "dark");
-
-  const {
-    visitor,
-    hydrated,
-    greeting,
-    overlap,
-    personaConfig,
-    setVisitorName,
-    setPersona,
-    recordWorkView,
-    recordCategoryInterest,
-    dismissWelcome,
-    resetVisitor,
-  } = usePersonalization(edgeContext, initialData.profile.timezone || "Africa/Lagos");
 
   useEffect(() => {
     try {
@@ -108,19 +72,6 @@ export function PortfolioApp({
     return () => window.removeEventListener("pointermove", onPointerMove);
   }, []);
 
-  // Log one anonymous page_view insight per browser session after hydration
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      if (!sessionStorage.getItem("hx_pv_sent")) {
-        sessionStorage.setItem("hx_pv_sent", "1");
-        trackInsight("page_view", visitor.name ? "named_visit" : "visit", visitor.persona);
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, [hydrated, visitor.name, visitor.persona]);
-
   const handleThemeChange = useCallback((nextTheme: ThemePreset) => {
     setTheme(nextTheme);
     try {
@@ -136,10 +87,6 @@ export function PortfolioApp({
       setToastText((curr) => (curr === message ? null : curr));
     }, 2800);
   }, []);
-
-  const lastWorkTitle = visitor.lastWorkId
-    ? initialData.works.find((w) => w.id === visitor.lastWorkId)?.title
-    : undefined;
 
   const v = initialData.sectionVisibility;
 
@@ -188,35 +135,7 @@ export function PortfolioApp({
         onSurfaceModeChange={setSurfaceMode}
         onOpenCommandPalette={() => setCmdOpen(true)}
         onOpenThemeStudio={() => setStudioOpen(true)}
-        onOpenPersonalize={() => setPersonalizeOpen(true)}
-        onOpenAi={() => setAiOpen(true)}
-        visitorName={visitor.name}
-        persona={visitor.persona}
         availabilityEnabled={initialData.profile.availabilityEnabled}
-      />
-
-      <WelcomeConcierge
-        hydrated={hydrated}
-        visitor={visitor}
-        greeting={greeting}
-        edgeContext={edgeContext}
-        overlap={overlap}
-        modalOpen={personalizeOpen}
-        onModalOpenChange={setPersonalizeOpen}
-        onSaveName={setVisitorName}
-        onSelectPersona={setPersona}
-        onDismissPrompt={dismissWelcome}
-        onReset={resetVisitor}
-        onNotify={showNotice}
-      />
-
-      <AiConciergeDrawer
-        open={aiOpen}
-        onOpenChange={setAiOpen}
-        visitor={visitor}
-        greeting={greeting}
-        fullName={initialData.profile.fullName}
-        onDraftInquiry={(text) => setDraftDetails(text)}
       />
 
       <CommandPalette
@@ -230,8 +149,6 @@ export function PortfolioApp({
         trailEnabled={trailEnabled}
         onToggleTrail={() => setTrailEnabled((prev) => !prev)}
         onOpenWork={(id) => setExternalWorkId(id)}
-        onOpenAi={() => setAiOpen(true)}
-        onOpenPersonalize={() => setPersonalizeOpen(true)}
         onNotify={showNotice}
       />
 
@@ -253,35 +170,13 @@ export function PortfolioApp({
       )}
 
       <main className="relative z-10">
-        <HeroSection
-          profile={initialData.profile}
-          resolvedSurface={resolvedSurface}
-          visitor={visitor}
-          greeting={greeting}
-          edgeContext={edgeContext}
-          overlap={overlap}
-          lastWorkTitle={lastWorkTitle}
-          onOpenPersonalize={() => setPersonalizeOpen(true)}
-          onResumeWork={
-            visitor.lastWorkId
-              ? () => {
-                  setExternalWorkId(visitor.lastWorkId);
-                  document
-                    .getElementById("workScroll")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }
-              : undefined
-          }
-          onOpenAi={() => setAiOpen(true)}
-        />
+        <HeroSection profile={initialData.profile} resolvedSurface={resolvedSurface} />
 
         {v.works && (
           <SelectedWorksSection
             works={initialData.works}
             externalWorkId={externalWorkId}
             onExternalWorkHandled={() => setExternalWorkId(null)}
-            persona={visitor.persona}
-            onWorkOpened={recordWorkView}
           />
         )}
         {v.featured && <FeaturedSection items={initialData.featured} />}
@@ -295,13 +190,7 @@ export function PortfolioApp({
             certifications={initialData.certifications}
           />
         )}
-        {v.techStack && (
-          <TechStackSection
-            tech={initialData.tech}
-            persona={visitor.persona}
-            onCategoryTrack={recordCategoryInterest}
-          />
-        )}
+        {v.techStack && <TechStackSection tech={initialData.tech} />}
         {v.brands && <BrandsSection brands={initialData.brands} />}
         {v.awards && (
           <AwardsSection meta={initialData.awardsMeta} awards={initialData.awards} />
@@ -318,10 +207,6 @@ export function PortfolioApp({
           <ContactSection
             profile={initialData.profile}
             options={initialData.contactOptions}
-            prefillName={visitor.name}
-            prefillInterest={personaConfig.recommendedInterest}
-            prefillDetails={draftDetails}
-            onNameCaptured={setVisitorName}
           />
         )}
       </main>

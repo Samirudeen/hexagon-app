@@ -7,7 +7,6 @@ import {
   Award,
   Briefcase,
   CheckCircle2,
-  Copy,
   Download,
   ExternalLink,
   Eye,
@@ -21,7 +20,6 @@ import {
   LogOut,
   Mail,
   MessageSquareQuote,
-  RefreshCw,
   RotateCcw,
   Save,
   Settings,
@@ -31,7 +29,6 @@ import {
   Trash2,
   Upload,
   User,
-  Users,
   Wrench,
 } from "lucide-react";
 import type {
@@ -41,8 +38,6 @@ import type {
   SectionVisibility,
   SurfaceMode,
   ThemePreset,
-  VisitorInsightSummary,
-  VisitorPersona,
 } from "@/types/portfolio";
 import { CollectionManager, type FieldSchema } from "./CollectionManager";
 import { ImageUploader } from "./ImageUploader";
@@ -65,7 +60,6 @@ type NavId =
   | "faqs"
   | "contact"
   | "inbox"
-  | "intelligence"
   | "security";
 
 const COLLECTION_SCHEMAS: Record<
@@ -352,32 +346,11 @@ export function AdminDashboard({
   const [savingSettings, setSavingSettings] = useState(false);
   const [savingMediaKey, setSavingMediaKey] = useState<string | null>(null);
 
-  // Security & Intelligence state
+  // Security state
   const [currentEmail, setCurrentEmail] = useState(adminEmail);
   const [secEmail, setSecEmail] = useState(adminEmail);
   const [secCurrentPw, setSecCurrentPw] = useState("");
   const [secNewPw, setSecNewPw] = useState("");
-  const [vipName, setVipName] = useState("");
-  const [vipPersona, setVipPersona] = useState<VisitorPersona>("recruiter");
-  const [insights, setInsights] = useState<VisitorInsightSummary | null>(null);
-  const [loadingInsights, setLoadingInsights] = useState(false);
-
-  const loadInsights = async () => {
-    setLoadingInsights(true);
-    try {
-      const res = await fetch("/api/insights", { cache: "no-store" });
-      if (res.ok) {
-        const json = (await res.json()) as VisitorInsightSummary;
-        setInsights(json);
-      } else {
-        showToast("Failed to load visitor insights.", true);
-      }
-    } catch {
-      showToast("Network error loading visitor insights.", true);
-    } finally {
-      setLoadingInsights(false);
-    }
-  };
 
   const showToast = (text: string, isError = false) => {
     setToast({ text, isError });
@@ -587,11 +560,6 @@ export function AdminDashboard({
       icon: <Inbox className="h-4 w-4" />,
       badge: unreadCount,
     },
-    {
-      id: "intelligence",
-      label: "Visitor Intelligence & VIP",
-      icon: <Users className="h-4 w-4" />,
-    },
     { id: "security", label: "Security & Backup", icon: <ShieldCheck className="h-4 w-4" /> },
   ];
 
@@ -684,12 +652,7 @@ export function AdminDashboard({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => {
-                    setActiveNav(item.id);
-                    if (item.id === "intelligence" && !insights) {
-                      void loadInsights();
-                    }
-                  }}
+                  onClick={() => setActiveNav(item.id)}
                   className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-sm transition ${
                     active
                       ? "bg-gradient-to-r from-[#7C3AED]/30 to-[#C084FC]/15 font-medium text-white border border-[#C084FC]/40"
@@ -1939,227 +1902,6 @@ export function AdminDashboard({
                   ))
                 )}
               </div>
-            </div>
-          )}
-
-          {activeNav === "intelligence" && (
-            <div className="space-y-8">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h2 className="font-display text-2xl font-bold text-white">
-                    Visitor Intelligence &amp; VIP Links
-                  </h2>
-                  <p className="mt-1 text-sm text-white/60">
-                    Create custom personalized greeting links and inspect privacy-safe
-                    visitor engagement across lenses, case studies, and AI queries.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void loadInsights()}
-                  disabled={loadingInsights}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#C084FC]/40 bg-[#7C3AED]/20 px-4 py-2 font-mono-tech text-xs text-[#E9D5FF] hover:bg-[#7C3AED]/35 disabled:opacity-60"
-                >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 ${loadingInsights ? "animate-spin" : ""}`}
-                  />
-                  {loadingInsights ? "REFRESHING..." : "REFRESH INSIGHTS"}
-                </button>
-              </div>
-
-              {/* VIP Invite Link Builder */}
-              <div className="rounded-2xl border border-[#C084FC]/30 bg-[#120E20] p-6">
-                <h3 className="font-display text-lg font-semibold text-white">
-                  VIP Personalized Invite Link Builder
-                </h3>
-                <p className="mt-1 text-xs text-white/60">
-                  Send recruiters, clients, or partners a tailored URL that welcomes them
-                  by name and pre-selects their viewing lens.
-                </p>
-
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
-                      Recipient Name
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={32}
-                      value={vipName}
-                      onChange={(e) => setVipName(e.target.value)}
-                      placeholder="e.g. Sarah"
-                      className="w-full rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1.5 block font-mono-tech text-[11px] uppercase text-white/60">
-                      Target Persona Lens
-                    </label>
-                    <select
-                      value={vipPersona}
-                      onChange={(e) => setVipPersona(e.target.value as VisitorPersona)}
-                      className="w-full rounded-xl border border-white/15 bg-[#0B0914] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]"
-                    >
-                      <option value="recruiter">Hiring / Recruiter</option>
-                      <option value="govtech">GovTech &amp; Enterprise</option>
-                      <option value="founder">Startup &amp; Product</option>
-                      <option value="security">ISO 27001 &amp; QA Lead</option>
-                      <option value="general">General Overview</option>
-                    </select>
-                  </div>
-                </div>
-
-                {(() => {
-                  const params = new URLSearchParams();
-                  if (vipName.trim()) params.set("name", vipName.trim());
-                  if (vipPersona !== "general") params.set("for", vipPersona);
-                  const origin =
-                    typeof window !== "undefined"
-                      ? window.location.origin
-                      : "https://samir.hexagon.com.ng";
-                  const generatedUrl = `${origin}/${params.toString() ? `?${params.toString()}` : ""}`;
-                  return (
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0B0914] px-4 py-3">
-                      <code className="break-all font-mono-tech text-xs text-[#E9D5FF]">
-                        {generatedUrl}
-                      </code>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void navigator.clipboard?.writeText(generatedUrl);
-                          showToast("VIP personalized link copied to clipboard.");
-                        }}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#7C3AED] px-4 py-1.5 font-mono-tech text-xs font-semibold text-white hover:brightness-110"
-                      >
-                        <Copy className="h-3.5 w-3.5" />
-                        COPY VIP LINK
-                      </button>
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* Aggregated Analytics from Neon Postgres */}
-              {insights ? (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div className="rounded-2xl border border-white/10 bg-[#120E20] p-5">
-                      <p className="font-mono-tech text-xs uppercase text-white/50">
-                        Total Interactions
-                      </p>
-                      <p className="mt-2 font-display text-4xl font-bold text-[#C084FC]">
-                        {insights.totalEvents}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-[#120E20] p-5">
-                      <p className="font-mono-tech text-xs uppercase text-white/50">
-                        Unique Sessions
-                      </p>
-                      <p className="mt-2 font-display text-4xl font-bold text-[#9ab366]">
-                        {insights.uniqueSessions}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-[#120E20] p-5">
-                      <p className="font-mono-tech text-xs uppercase text-white/50">
-                        Top Lens
-                      </p>
-                      <p className="mt-2 font-display text-2xl font-bold uppercase text-white">
-                        {insights.topPersonas[0]?.label || "general"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    <div className="rounded-2xl border border-white/10 bg-[#110D1F] p-5">
-                      <h3 className="font-mono-tech text-xs uppercase tracking-wider text-white/60">
-                        Most Opened Case Studies
-                      </h3>
-                      <div className="mt-4 space-y-2.5">
-                        {insights.topWorks.length === 0 ? (
-                          <p className="text-xs text-white/45">No work clicks logged yet.</p>
-                        ) : (
-                          insights.topWorks.map((w) => (
-                            <div
-                              key={w.label}
-                              className="flex items-center justify-between text-sm"
-                            >
-                              <span className="text-white/85">{w.label}</span>
-                              <span className="font-mono-tech text-xs text-[#9ab366]">
-                                {w.count} views
-                              </span>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-white/10 bg-[#110D1F] p-5">
-                      <h3 className="font-mono-tech text-xs uppercase tracking-wider text-white/60">
-                        Engagement Event Breakdown
-                      </h3>
-                      <div className="mt-4 space-y-2.5">
-                        {insights.topEvents.length === 0 ? (
-                          <p className="text-xs text-white/45">No events recorded yet.</p>
-                        ) : (
-                          insights.topEvents.map((ev) => (
-                            <div
-                              key={ev.eventType}
-                              className="flex items-center justify-between text-sm"
-                            >
-                              <span className="font-mono-tech text-xs text-white/80">
-                                {ev.eventType}
-                              </span>
-                              <span className="font-mono-tech text-xs text-[#C084FC]">
-                                {ev.count}
-                              </span>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-white/10 bg-[#110D1F] p-5">
-                    <h3 className="font-mono-tech text-xs uppercase tracking-wider text-white/60">
-                      Recent Anonymous Activity
-                    </h3>
-                    <div className="mt-4 space-y-2">
-                      {insights.recentEvents.length === 0 ? (
-                        <p className="text-xs text-white/45">
-                          No telemetry events recorded yet.
-                        </p>
-                      ) : (
-                        insights.recentEvents.map((ev) => (
-                          <div
-                            key={ev.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/5 bg-[#0B0914] px-3.5 py-2 text-xs"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <span className="rounded-full bg-[#7C3AED]/25 px-2.5 py-0.5 font-mono-tech text-[10px] text-[#E9D5FF]">
-                                {ev.eventType}
-                              </span>
-                              <span className="text-white/85">
-                                {ev.label || "—"}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-3 font-mono-tech text-[10px] text-white/50">
-                              <span>lens: {ev.persona}</span>
-                              {ev.city && <span>{ev.city}</span>}
-                              <span>{ev.createdAt.slice(0, 16).replace("T", " ")}</span>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-white/10 bg-[#110D1F] p-6 text-center font-mono-tech text-xs text-white/55">
-                  {loadingInsights
-                    ? "Loading visitor intelligence..."
-                    : "Click REFRESH INSIGHTS to load anonymized engagement telemetry."}
-                </div>
-              )}
             </div>
           )}
 

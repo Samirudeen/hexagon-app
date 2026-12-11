@@ -1,23 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 import type { ContactOptions, SiteProfile } from "@/types/portfolio";
 
 export function ContactSection({
   profile,
   options,
-  prefillName = "",
-  prefillInterest = "",
-  prefillDetails = "",
-  onNameCaptured,
 }: {
   profile: SiteProfile;
   options: ContactOptions;
-  prefillName?: string;
-  prefillInterest?: string;
-  prefillDetails?: string;
-  onNameCaptured?: (name: string) => void;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -30,23 +22,6 @@ export function ContactSection({
     text: string;
   } | null>(null);
 
-  useEffect(() => {
-    if (prefillDetails) {
-      queueMicrotask(() => setDetails(prefillDetails));
-    }
-  }, [prefillDetails]);
-
-  const matchedInterest = useMemo(() => {
-    if (!prefillInterest) return "";
-    const kw = prefillInterest.toLowerCase();
-    return (
-      options.interests.find((opt) => opt.toLowerCase().includes(kw)) || ""
-    );
-  }, [options.interests, prefillInterest]);
-
-  const effectiveName = name || prefillName;
-  const effectiveInterest = interest || matchedInterest;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -56,13 +31,7 @@ export function ContactSection({
       const res = await fetch("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: effectiveName,
-          email,
-          interest: effectiveInterest,
-          budget,
-          details,
-        }),
+        body: JSON.stringify({ name, email, interest, budget, details }),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) {
@@ -71,9 +40,6 @@ export function ContactSection({
           text: json.error || "Could not send message. Please check your details.",
         });
       } else {
-        if (effectiveName.trim()) {
-          onNameCaptured?.(effectiveName.trim());
-        }
         setStatus({
           type: "success",
           text: "Message received. I will get back to you shortly.",
@@ -156,7 +122,7 @@ export function ContactSection({
                 type="text"
                 required
                 placeholder=" "
-                value={effectiveName}
+                value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="hx-input"
               />
@@ -182,7 +148,7 @@ export function ContactSection({
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <select
-              value={effectiveInterest}
+              value={interest}
               onChange={(e) => setInterest(e.target.value)}
               className="h-[54px] w-full rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-primary)]"
             >
