@@ -1,13 +1,23 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
-import { getDb, hashPassword } from "./db";
+import { getDb, hashPassword, scryptAsync, SCRYPT_PARAMS } from "./db";
+import { isValidEmail } from "./security";
 
 export const SESSION_COOKIE_NAME = "hx_admin_session";
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const SESSION_TTL_SECONDS = 24 * 60 * 60; // 24 hours
+const SESSION_TTL_MS = SESSION_TTL_SECONDS * 1000;
+
+export const MIN_PASSWORD_LENGTH = 12;
+export const MAX_PASSWORD_LENGTH = 128;
+
+// Precomputed dummy salt/hash used to equalize timing when a login email does not exist
+const DUMMY_SALT = "00112233445566778899aabbccddeeff";
+const DUMMY_KEY_HEX = "00".repeat(64);
 
 export interface AdminSession {
   userId: number;
   email: string;
+  tv: number;
   exp: number;
 }
 
@@ -38,13 +48,45 @@ async function getAuthSecret(): Promise<string> {
   return reread.rows[0]?.value ?? secret;
 }
 
-export function verifyPassword(password: string, storedHash: string): boolean {
+export async function verifyPassword(
+  password: string,
+  storedHash: string
+): Promise<boolean> {
+  if (typeof password !== "string" || password.length === 0 || password.length > MAX_PASSWORD_LENGTH) {
+    return false;
+  }
+
+  // Modern format: scrypt$N$r$p$salt$derivedHex
+  if (storedHash.startsWith("scrypt$")) {
+    const parts = storedHash.split("$");
+    if (parts.length !== 6) return false;
+    const [, nStr, rStr, pStr, salt, keyHex] = parts;
+    const N = Number(nStr);
+    const r = Number(rStr);
+    const p = Number(pStr);
+    if (!salt || !keyHex || !Number.isFinite(N) || !Number.isFinite(r) || !Number.isFinite(p)) {
+      return false;
+    }
+    const keyBuf = Buffer.from(keyHex, "hex");
+    if (keyBuf.length === 0) return false;
+    const derivedBuf = await scryptAsync(password, salt, keyBuf.length, {
+      N,
+      r,
+      p,
+      maxmem: Math.max(SCRYPT_PARAMS.maxmem, 256 * N * r),
+    });
+    if (keyBuf.length !== derivedBuf.length) return false;
+    return crypto.timingSafeEqual(keyBuf, derivedBuf);
+  }
+
+  // Legacy format: salt:keyHex (Node default N=16384, r=8, p=1)
   const parts = storedHash.split(":");
   if (parts.length !== 2) return false;
   const [salt, keyHex] = parts;
   if (!salt || !keyHex) return false;
   const keyBuf = Buffer.from(keyHex, "hex");
-  const derivedBuf = crypto.scryptSync(password, salt, 64);
+  if (keyBuf.length === 0) return false;
+  const derivedBuf = await scryptAsync(password, salt, keyBuf.length);
   if (keyBuf.length !== derivedBuf.length) return false;
   return crypto.timingSafeEqual(keyBuf, derivedBuf);
 }
@@ -92,14 +134,37 @@ export async function verifySessionToken(
   try {
     const parsed = JSON.parse(
       Buffer.from(encoded, "base64url").toString("utf8")
-    ) as AdminSession;
-    if (!parsed || typeof parsed.userId !== "number" || typeof parsed.exp !== "number") {
+    ) as Partial<AdminSession>;
+    if (
+      !parsed ||
+      typeof parsed.userId !== "number" ||
+      typeof parsed.exp !== "number" ||
+      typeof parsed.tv !== "number" ||
+      typeof parsed.email !== "string"
+    ) {
       return null;
     }
     if (parsed.exp < Date.now()) {
       return null;
     }
-    return parsed;
+
+    // Verify server-side token_version so logout & password changes revoke prior tokens
+    const db = await getDb();
+    const userRes = await db.query<{ email: string; token_version: number }>(
+      "SELECT email, token_version FROM users WHERE id = $1",
+      [parsed.userId]
+    );
+    const user = userRes.rows[0];
+    if (!user || Number(user.token_version) !== parsed.tv) {
+      return null;
+    }
+
+    return {
+      userId: parsed.userId,
+      email: user.email,
+      tv: Number(user.token_version),
+      exp: parsed.exp,
+    };
   } catch {
     return null;
   }
@@ -119,18 +184,62 @@ export async function requireAdmin(): Promise<AdminSession> {
   return session;
 }
 
-export async function authenticateUser(email: string, password: string) {
+export async function revokeUserSessions(userId: number): Promise<void> {
   const db = await getDb();
-  const res = await db.query<{ id: number; email: string; password_hash: string }>(
-    "SELECT id, email, password_hash FROM users WHERE LOWER(email) = LOWER($1)",
+  await db.query(
+    "UPDATE users SET token_version = token_version + 1 WHERE id = $1",
+    [userId]
+  );
+}
+
+export async function authenticateUser(email: string, password: string) {
+  if (
+    typeof email !== "string" ||
+    typeof password !== "string" ||
+    password.length === 0 ||
+    password.length > MAX_PASSWORD_LENGTH
+  ) {
+    return null;
+  }
+
+  const db = await getDb();
+  const res = await db.query<{
+    id: number;
+    email: string;
+    password_hash: string;
+    token_version: number;
+  }>(
+    "SELECT id, email, password_hash, token_version FROM users WHERE LOWER(email) = LOWER($1)",
     [email.trim()]
   );
   const user = res.rows[0];
-  if (!user) return null;
-  if (!verifyPassword(password, user.password_hash)) {
+  if (!user) {
+    // Equalize timing to prevent email enumeration side-channel
+    await verifyPassword(
+      password,
+      `scrypt$${SCRYPT_PARAMS.N}$${SCRYPT_PARAMS.r}$${SCRYPT_PARAMS.p}$${DUMMY_SALT}$${DUMMY_KEY_HEX}`
+    ).catch(() => false);
     return null;
   }
-  return { id: user.id, email: user.email };
+
+  const valid = await verifyPassword(password, user.password_hash);
+  if (!valid) {
+    return null;
+  }
+
+  // Transparently upgrade legacy hashes to strengthened scrypt parameters
+  if (!user.password_hash.startsWith("scrypt$")) {
+    const upgraded = await hashPassword(password);
+    await db
+      .query("UPDATE users SET password_hash = $1 WHERE id = $2", [upgraded, user.id])
+      .catch(() => undefined);
+  }
+
+  return {
+    id: user.id,
+    email: user.email,
+    tokenVersion: Number(user.token_version ?? 1),
+  };
 }
 
 export async function updateAdminCredentials(
@@ -138,35 +247,62 @@ export async function updateAdminCredentials(
   currentPassword: string,
   newEmail?: string,
   newPassword?: string
-): Promise<{ ok: boolean; error?: string; email?: string }> {
+): Promise<{ ok: boolean; error?: string; email?: string; tokenVersion?: number }> {
+  if (typeof currentPassword !== "string" || currentPassword.length > MAX_PASSWORD_LENGTH) {
+    return { ok: false, error: "Invalid current password." };
+  }
+
   const db = await getDb();
-  const res = await db.query<{ id: number; email: string; password_hash: string }>(
-    "SELECT id, email, password_hash FROM users WHERE id = $1",
+  const res = await db.query<{
+    id: number;
+    email: string;
+    password_hash: string;
+    token_version: number;
+  }>(
+    "SELECT id, email, password_hash, token_version FROM users WHERE id = $1",
     [userId]
   );
   const user = res.rows[0];
   if (!user) {
     return { ok: false, error: "User account not found." };
   }
-  if (!verifyPassword(currentPassword, user.password_hash)) {
+  if (!(await verifyPassword(currentPassword, user.password_hash))) {
     return { ok: false, error: "Current password is incorrect." };
   }
 
-  const targetEmail = newEmail?.trim() ? newEmail.trim() : user.email;
-  const targetHash =
-    newPassword && newPassword.length >= 6
-      ? hashPassword(newPassword)
-      : user.password_hash;
-
-  if (newPassword && newPassword.length > 0 && newPassword.length < 6) {
-    return { ok: false, error: "New password must be at least 6 characters." };
+  let targetEmail = user.email;
+  if (typeof newEmail === "string" && newEmail.trim().length > 0) {
+    if (!isValidEmail(newEmail)) {
+      return { ok: false, error: "Please enter a valid email address." };
+    }
+    targetEmail = newEmail.trim();
   }
 
-  await db.query("UPDATE users SET email = $1, password_hash = $2 WHERE id = $3", [
-    targetEmail,
-    targetHash,
-    userId,
-  ]);
+  let targetHash = user.password_hash;
+  if (typeof newPassword === "string" && newPassword.length > 0) {
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      return {
+        ok: false,
+        error: `New password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+      };
+    }
+    if (newPassword.length > MAX_PASSWORD_LENGTH) {
+      return {
+        ok: false,
+        error: `New password must be ${MAX_PASSWORD_LENGTH} characters or fewer.`,
+      };
+    }
+    targetHash = await hashPassword(newPassword);
+  }
 
-  return { ok: true, email: targetEmail };
+  const updateRes = await db.query<{ token_version: number }>(
+    `UPDATE users
+     SET email = $1, password_hash = $2, token_version = token_version + 1
+     WHERE id = $3
+     RETURNING token_version`,
+    [targetEmail, targetHash, userId]
+  );
+
+  const nextTokenVersion = Number(updateRes.rows[0]?.token_version ?? user.token_version + 1);
+  return { ok: true, email: targetEmail, tokenVersion: nextTokenVersion };
 }

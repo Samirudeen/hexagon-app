@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { sanitizeHttpUrl } from "@/lib/security";
 import {
   ArrowLeft,
   Award,
@@ -260,9 +261,9 @@ export function CvDocument({ data }: { data: PortfolioData }) {
                 {socials.map((s) => (
                   <a
                     key={s.id}
-                    href={s.url}
+                    href={sanitizeHttpUrl(s.url, "#")}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3 py-1 font-mono-tech text-[11px] text-[var(--accent-olive-soft)]"
                   >
                     {s.platform}

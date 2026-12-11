@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { safeMailtoHref } from "@/lib/security";
 import {
   Award,
   Briefcase,
@@ -614,6 +615,7 @@ export function AdminDashboard({
             <Link
               href="/"
               target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 font-mono-tech text-xs text-white/85 transition hover:border-[#C084FC]"
             >
               LIVE SITE
@@ -622,6 +624,7 @@ export function AdminDashboard({
             <Link
               href="/cv"
               target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-4 py-2 font-mono-tech text-xs text-white/85 transition hover:border-[#C084FC]"
             >
               <FileText className="h-3.5 w-3.5 text-[#C084FC]" />
@@ -1861,7 +1864,7 @@ export function AdminDashboard({
                               {msg.name}
                             </h3>
                             <a
-                              href={`mailto:${msg.email}`}
+                              href={safeMailtoHref(msg.email)}
                               className="font-mono-tech text-xs text-[#C084FC] hover:underline"
                             >
                               {msg.email}

@@ -42,6 +42,9 @@ export function LeftSettingsBar({
   onSurfaceModeChange,
   trailEnabled,
   onToggleTrail,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   theme: ThemePreset;
   onThemeChange: (t: ThemePreset) => void;
@@ -51,21 +54,34 @@ export function LeftSettingsBar({
   onSurfaceModeChange: (m: SurfaceMode) => void;
   trailEnabled: boolean;
   onToggleTrail: () => void;
+  open?: boolean;
+  onOpenChange?: (next: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setOpen = (next: boolean) => {
+    if (onOpenChange) {
+      onOpenChange(next);
+    } else {
+      setInternalOpen(next);
+    }
+  };
 
   return (
     <>
-      <div className="fixed left-5 top-1/2 z-40 hidden -translate-y-1/2 md:block">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open theme and studio settings"
-          className="hx-glass-strong group flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-olive)] text-[var(--accent-olive-soft)] shadow-[0_0_20px_var(--accent-olive-glow)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)]"
-        >
-          <Settings className="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" />
-        </button>
-      </div>
+      {!hideTrigger && (
+        <div className="fixed left-5 top-1/2 z-40 hidden -translate-y-1/2 md:block">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open theme and studio settings"
+            className="hx-glass-strong group flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-olive)] text-[var(--accent-olive-soft)] shadow-[0_0_20px_var(--accent-olive-glow)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)]"
+          >
+            <Settings className="h-4 w-4 transition-transform duration-500 group-hover:rotate-90" />
+          </button>
+        </div>
+      )}
 
       {open && (
         <div className="fixed inset-0 z-50 flex">

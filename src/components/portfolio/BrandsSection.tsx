@@ -1,6 +1,7 @@
 "use client";
 
 import type { BrandItem } from "@/types/portfolio";
+import { sanitizeHttpUrl } from "@/lib/security";
 
 export function BrandsSection({ brands }: { brands: BrandItem[] }) {
   if (brands.length === 0) return null;
@@ -15,12 +16,14 @@ export function BrandsSection({ brands }: { brands: BrandItem[] }) {
         </div>
 
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {brands.map((b) => (
+          {brands.map((b) => {
+            const safeLink = sanitizeHttpUrl(b.linkUrl, "#");
+            return (
             <a
               key={b.id}
-              href={b.linkUrl || "#"}
-              target={b.linkUrl && b.linkUrl !== "#" ? "_blank" : undefined}
-              rel="noreferrer"
+              href={safeLink}
+              target={safeLink !== "#" ? "_blank" : undefined}
+              rel="noopener noreferrer"
               className="hx-glass hx-spotlight group flex h-24 items-center justify-center rounded-2xl border border-[var(--line-subtle)] px-6 transition duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-olive)]"
             >
               {b.logoUrl ? (
@@ -38,7 +41,8 @@ export function BrandsSection({ brands }: { brands: BrandItem[] }) {
                 </span>
               )}
             </a>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

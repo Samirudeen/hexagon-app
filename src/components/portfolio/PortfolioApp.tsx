@@ -14,6 +14,7 @@ import { LeftSettingsBar } from "./LeftSettingsBar";
 import { Header } from "./Header";
 import { ChapterRail } from "./ChapterRail";
 import { CommandPalette } from "./CommandPalette";
+import { FloatingDock } from "./FloatingDock";
 import { HeroSection } from "./HeroSection";
 import { SelectedWorksSection } from "./SelectedWorksSection";
 import { FeaturedSection } from "./FeaturedSection";
@@ -35,6 +36,7 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
   );
   const [trailEnabled, setTrailEnabled] = useState(true);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
   const [externalWorkId, setExternalWorkId] = useState<number | null>(null);
   const [toastText, setToastText] = useState<string | null>(null);
 
@@ -121,6 +123,19 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
         onSurfaceModeChange={setSurfaceMode}
         trailEnabled={trailEnabled}
         onToggleTrail={() => setTrailEnabled((prev) => !prev)}
+        open={studioOpen}
+        onOpenChange={setStudioOpen}
+        hideTrigger
+      />
+
+      <FloatingDock
+        surfaceMode={surfaceMode}
+        resolvedSurface={resolvedSurface}
+        systemPref={systemPref}
+        onSurfaceModeChange={setSurfaceMode}
+        onOpenCommandPalette={() => setCmdOpen(true)}
+        onOpenThemeStudio={() => setStudioOpen(true)}
+        availabilityEnabled={initialData.profile.availabilityEnabled}
       />
 
       <CommandPalette
@@ -142,14 +157,13 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
         visibility={v}
         socials={initialData.socials}
         surfaceMode={surfaceMode}
-        resolvedSurface={resolvedSurface}
         systemPref={systemPref}
         onSurfaceModeChange={setSurfaceMode}
         onOpenCommandPalette={() => setCmdOpen(true)}
       />
 
       {toastText && (
-        <div className="no-print hx-glass-strong fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--border-olive)] px-4 py-2 font-mono-tech text-xs text-[var(--accent-olive-soft)] shadow-xl">
+        <div className="no-print hx-glass-strong fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--border-olive)] px-4 py-2 font-mono-tech text-xs text-[var(--accent-olive-soft)] shadow-xl">
           <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
           <span>{toastText}</span>
         </div>

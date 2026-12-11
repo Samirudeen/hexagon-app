@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Lock, Sparkles } from "lucide-react";
 
 export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
-  const [email, setEmail] = useState("admin@hexagon.studio");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -70,6 +70,8 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@yourdomain.com"
+              autoComplete="username"
               className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-3 text-sm text-white outline-none focus:border-[#C084FC]"
             />
           </div>
@@ -84,6 +86,7 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password"
+              autoComplete="current-password"
               className="w-full rounded-xl border border-white/15 bg-[#120E20] px-4 py-3 text-sm text-white outline-none focus:border-[#C084FC]"
             />
           </div>
@@ -103,16 +106,6 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
             {loading ? "SIGNING IN..." : "SIGN IN TO STUDIO"}
           </button>
         </form>
-
-        <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-3.5 text-xs text-white/55">
-          <p className="font-mono-tech text-[10px] uppercase tracking-widest text-[#C084FC]">
-            Default Demo Credentials
-          </p>
-          <p className="mt-1">
-            Email: <span className="text-white/85">admin@hexagon.studio</span> · Password:{" "}
-            <span className="text-white/85">admin1234</span>
-          </p>
-        </div>
       </div>
     </div>
   );

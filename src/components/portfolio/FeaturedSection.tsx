@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { FeaturedItem } from "@/types/portfolio";
+import { sanitizeHttpUrl } from "@/lib/security";
 
 function FeaturedCard({ item }: { item: FeaturedItem }) {
   const [cursor, setCursor] = useState({ x: 0, y: 0, inside: false });
 
   return (
     <a
-      href={item.linkUrl || "#workScroll"}
+      href={sanitizeHttpUrl(item.linkUrl, "#workScroll")}
       onMouseMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         setCursor({

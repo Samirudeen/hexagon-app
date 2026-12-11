@@ -33,7 +33,7 @@ export function AdminPortalShell() {
       const portData = (await portRes.json()) as PortfolioData;
       const msgData = (await msgRes.json()) as { messages: ContactMessage[] };
 
-      setAdminEmail(me.email || "admin@hexagon.studio");
+      setAdminEmail(me.email || "");
       setData(portData);
       setMessages(msgData.messages || []);
       setStatus("ready");

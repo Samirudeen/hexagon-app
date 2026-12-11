@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { deleteMessage, setMessageReadStatus } from "@/lib/portfolio-repo";
+import { verifyOrigin } from "@/lib/security";
 
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!verifyOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
+
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -17,18 +22,30 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid message id" }, { status: 400 });
   }
 
-  const body = (await req.json()) as { isRead?: boolean };
-  const ok = await setMessageReadStatus(numId, Boolean(body.isRead));
-  if (!ok) {
-    return NextResponse.json({ error: "Message not found" }, { status: 404 });
+  try {
+    const body = (await req.json()) as { isRead?: unknown };
+    const ok = await setMessageReadStatus(numId, Boolean(body.isRead));
+    if (!ok) {
+      return NextResponse.json({ error: "Message not found" }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error(`PATCH /api/messages/${id} error:`, err);
+    return NextResponse.json(
+      { error: "Failed to update message." },
+      { status: 500 }
+    );
   }
-  return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!verifyOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
+
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -40,9 +57,17 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid message id" }, { status: 400 });
   }
 
-  const ok = await deleteMessage(numId);
-  if (!ok) {
-    return NextResponse.json({ error: "Message not found" }, { status: 404 });
+  try {
+    const ok = await deleteMessage(numId);
+    if (!ok) {
+      return NextResponse.json({ error: "Message not found" }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error(`DELETE /api/messages/${id} error:`, err);
+    return NextResponse.json(
+      { error: "Failed to delete message." },
+      { status: 500 }
+    );
   }
-  return NextResponse.json({ ok: true });
 }

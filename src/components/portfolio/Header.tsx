@@ -10,6 +10,7 @@ import type {
   SocialLink,
   SurfaceMode,
 } from "@/types/portfolio";
+import { sanitizeHttpUrl } from "@/lib/security";
 
 const QUICK_SURFACES: {
   id: ResolvedSurface;
@@ -26,7 +27,6 @@ export function Header({
   visibility,
   socials,
   surfaceMode,
-  resolvedSurface,
   systemPref,
   onSurfaceModeChange,
   onOpenCommandPalette,
@@ -35,7 +35,6 @@ export function Header({
   visibility: SectionVisibility;
   socials: SocialLink[];
   surfaceMode: SurfaceMode;
-  resolvedSurface: ResolvedSurface;
   systemPref: "light" | "dark";
   onSurfaceModeChange: (m: SurfaceMode) => void;
   onOpenCommandPalette?: () => void;
@@ -73,12 +72,12 @@ export function Header({
   }, []);
 
   const navItems = [
-    { num: "01 /", label: "HOME", href: "#topScroll", show: true },
-    { num: "02 /", label: "WORKS", href: "#workScroll", show: visibility.works },
-    { num: "03 /", label: "SERVICES", href: "#serviceScroll", show: visibility.services },
-    { num: "04 /", label: "ABOUT", href: "#aboutScroll", show: visibility.aboutCv },
-    { num: "05 /", label: "CV", href: "/cv", show: true, isRoute: true },
-    { num: "06 /", label: "CONTACT", href: "#contactScroll", show: visibility.contact },
+    { label: "HOME", href: "#topScroll", show: true },
+    { label: "WORKS", href: "#workScroll", show: visibility.works },
+    { label: "SERVICES", href: "#serviceScroll", show: visibility.services },
+    { label: "ABOUT", href: "#aboutScroll", show: visibility.aboutCv },
+    { label: "CV", href: "/cv", show: true, isRoute: true },
+    { label: "CONTACT", href: "#contactScroll", show: visibility.contact },
   ].filter((item) => item.show);
 
   return (
@@ -119,87 +118,33 @@ export function Header({
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-7 lg:flex">
+          <nav className="hidden items-center gap-8 lg:flex">
             {navItems.map((item) =>
               item.isRoute ? (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="font-mono-tech text-xs tracking-[0.14em] text-[var(--text-secondary)] transition hover:text-[var(--accent-primary)]"
+                  className="font-mono-tech text-xs tracking-[0.16em] text-[var(--text-secondary)] transition hover:text-[var(--accent-olive)]"
                 >
-                  <span className="mr-1 text-[var(--accent-primary)]">{item.num}</span>
                   {item.label}
                 </Link>
               ) : (
                 <a
                   key={item.label}
                   href={item.href}
-                  className="font-mono-tech text-xs tracking-[0.14em] text-[var(--text-secondary)] transition hover:text-[var(--accent-primary)]"
+                  className="font-mono-tech text-xs tracking-[0.16em] text-[var(--text-secondary)] transition hover:text-[var(--accent-olive)]"
                 >
-                  <span className="mr-1 text-[var(--accent-primary)]">{item.num}</span>
                   {item.label}
                 </a>
               )
             )}
           </nav>
 
-          <div className="flex items-center gap-3.5 sm:gap-4">
-            <div className="hidden text-right md:block">
-              <a
-                href={`mailto:${profile.email}`}
-                className="block font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[var(--text-secondary)] transition hover:text-[var(--accent-primary)]"
-              >
-                {profile.email}
-              </a>
-              <p className="inline-flex items-center justify-end gap-1.5 font-mono-tech text-[11px] tracking-[0.12em] text-[var(--text-muted)]">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-olive)]" />
-                {profile.timezone || "UTC"}{" "}
-                <span className="text-[var(--accent-olive-soft)]">{clock}</span>
-              </p>
-            </div>
-
-            {/* Quick Command Palette Trigger */}
-            {onOpenCommandPalette && (
-              <button
-                type="button"
-                onClick={onOpenCommandPalette}
-                title="Open Command Palette (Ctrl+K / ⌘K)"
-                aria-label="Open Command Palette"
-                className="hx-glass-pill hidden items-center gap-2 rounded-full border border-[var(--line-subtle)] px-3 py-1.5 font-mono-tech text-[11px] text-[var(--text-muted)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)] md:inline-flex"
-              >
-                <Search className="h-3 w-3 text-[var(--accent-olive)]" />
-                <span className="tracking-wider">⌘K</span>
-              </button>
-            )}
-
-            {/* Compact Primary Surface Switcher (Light / Gray / Dark) */}
-            <div
-              role="group"
-              aria-label="Surface mode"
-              className="hx-glass-pill hidden items-center gap-0.5 rounded-full border border-[var(--line-subtle)] p-1 sm:flex"
-            >
-              {QUICK_SURFACES.map(({ id, label, Icon }) => {
-                const isExplicit = surfaceMode === id;
-                const isResolved = resolvedSurface === id && surfaceMode === "system";
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onSurfaceModeChange(id)}
-                    title={`${label} mode`}
-                    aria-label={`${label} mode`}
-                    className={`relative flex h-7 w-7 items-center justify-center rounded-full transition ${
-                      isExplicit
-                        ? "bg-[var(--accent-secondary)] text-white shadow-sm"
-                        : isResolved
-                          ? "ring-1 ring-[var(--accent-olive)] text-[var(--accent-olive)]"
-                          : "text-[var(--text-muted)] hover:bg-[var(--bg-chip-hover)] hover:text-[var(--text-primary)]"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </button>
-                );
-              })}
+          <div className="flex items-center gap-3">
+            <div className="hx-glass-pill hidden items-center gap-2 rounded-full border border-[var(--line-subtle)] px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.12em] text-[var(--text-muted)] md:inline-flex">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-olive)]" />
+              <span>{profile.timezone || "UTC"}</span>
+              <span className="text-[var(--accent-olive-soft)]">{clock}</span>
             </div>
 
             <button
@@ -363,9 +308,9 @@ export function Header({
               {socials.map((s) => (
                 <a
                   key={s.id}
-                  href={s.url}
+                  href={sanitizeHttpUrl(s.url, "#")}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="font-mono-tech text-xs uppercase tracking-wider text-[var(--text-muted)] transition hover:text-[var(--accent-primary)]"
                 >
                   {s.platform}

@@ -1,34 +1,36 @@
 import type { PortfolioData, SiteProfile, SocialLink } from "@/types/portfolio";
+import { escapeVCardValue, sanitizeHttpUrl } from "@/lib/security";
 
 export function buildVCard(profile: SiteProfile, socials: SocialLink[]): string {
   const parts = profile.fullName.trim().split(/\s+/);
-  const first = parts[0] || profile.fullName;
-  const last = parts.slice(1).join(" ");
+  const first = escapeVCardValue(parts[0] || profile.fullName);
+  const last = escapeVCardValue(parts.slice(1).join(" "));
   const lines = [
     "BEGIN:VCARD",
     "VERSION:3.0",
     `N:${last};${first};;;`,
-    `FN:${profile.fullName}`,
-    `ORG:${profile.displayName || "HEXAGON"}`,
-    `TITLE:${profile.title}`,
-    `EMAIL;TYPE=INTERNET:${profile.email}`,
+    `FN:${escapeVCardValue(profile.fullName)}`,
+    `ORG:${escapeVCardValue(profile.displayName || "HEXAGON")}`,
+    `TITLE:${escapeVCardValue(profile.title)}`,
+    `EMAIL;TYPE=INTERNET:${escapeVCardValue(profile.email)}`,
   ];
   if (profile.phone) {
     const primaryPhone = profile.phone.split("/")[0]?.trim();
     if (primaryPhone) {
-      lines.push(`TEL;TYPE=CELL:${primaryPhone}`);
+      lines.push(`TEL;TYPE=CELL:${escapeVCardValue(primaryPhone)}`);
     }
   }
   if (profile.location) {
-    lines.push(`ADR;TYPE=WORK:;;${profile.location};;;;`);
+    lines.push(`ADR;TYPE=WORK:;;${escapeVCardValue(profile.location)};;;;`);
   }
   for (const s of socials) {
-    if (s.url) {
-      lines.push(`URL:${s.url}`);
+    const safeUrl = sanitizeHttpUrl(s.url);
+    if (safeUrl && safeUrl.startsWith("http")) {
+      lines.push(`URL:${escapeVCardValue(safeUrl)}`);
     }
   }
   if (profile.heroBio) {
-    lines.push(`NOTE:${profile.heroBio.replace(/\r?\n/g, " ")}`);
+    lines.push(`NOTE:${escapeVCardValue(profile.heroBio)}`);
   }
   lines.push("END:VCARD");
   return lines.join("\r\n");

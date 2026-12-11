@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { SiteProfile, SocialLink } from "@/types/portfolio";
+import { sanitizeHttpUrl } from "@/lib/security";
 
 export function Footer({
   profile,
@@ -12,7 +13,7 @@ export function Footer({
   socials: SocialLink[];
 }) {
   return (
-    <footer className="relative z-10 border-t border-[var(--line-subtle)] bg-transparent pb-10 pt-16">
+    <footer className="relative z-10 border-t border-[var(--line-subtle)] bg-transparent pb-24 pt-16">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
@@ -81,9 +82,9 @@ export function Footer({
               {socials.map((s) => (
                 <li key={s.id}>
                   <a
-                    href={s.url}
+                    href={sanitizeHttpUrl(s.url, "#")}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 font-display text-xl text-[var(--text-secondary)] transition hover:text-[var(--accent-primary)]"
                   >
                     {s.platform}

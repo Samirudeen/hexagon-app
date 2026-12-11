@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { WorkItem } from "@/types/portfolio";
+import { sanitizeHttpUrl } from "@/lib/security";
 
 type ModalTab = "overview" | "scope" | "governance";
 
@@ -408,22 +409,22 @@ export function SelectedWorksSection({
             )}
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              {modalWork.liveUrl && (
+              {modalWork.liveUrl && sanitizeHttpUrl(modalWork.liveUrl) && (
                 <a
-                  href={modalWork.liveUrl}
+                  href={sanitizeHttpUrl(modalWork.liveUrl)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-secondary)] px-5 py-2.5 font-mono-tech text-xs font-medium text-white transition hover:brightness-110"
                 >
                   LIVE PREVIEW
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
-              {modalWork.repoUrl && (
+              {modalWork.repoUrl && sanitizeHttpUrl(modalWork.repoUrl) && (
                 <a
-                  href={modalWork.repoUrl}
+                  href={sanitizeHttpUrl(modalWork.repoUrl)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border border-[var(--line-subtle)] px-5 py-2.5 font-mono-tech text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
                 >
                   REPOSITORY

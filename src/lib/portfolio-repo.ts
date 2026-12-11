@@ -5,6 +5,12 @@ import {
   type QueryExecutor,
 } from "./db";
 import {
+  isValidEmail,
+  isValidTimezone,
+  sanitizeHttpUrl,
+  sanitizeImageUrl,
+} from "./security";
+import {
   DEFAULT_AWARDS_META,
   DEFAULT_CONTACT_OPTIONS,
   DEFAULT_PROFILE,
@@ -346,7 +352,120 @@ const COLLECTION_TABLE_MAP: Record<CollectionName, string> = {
 };
 
 export function isValidCollection(name: string): name is CollectionName {
-  return name in COLLECTION_TABLE_MAP;
+  return Object.hasOwn(COLLECTION_TABLE_MAP, name);
+}
+
+const VALID_THEMES = new Set(["lilac", "amethyst", "orchid", "ultraviolet", "olive"]);
+const VALID_SURFACES = new Set(["light", "gray", "dark", "system"]);
+export const MAX_COLLECTION_BATCH_SIZE = 500;
+
+function sanitizeStringArray(raw: unknown, maxItems = 50, maxLen = 200): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((v): v is string => typeof v === "string")
+    .map((v) => v.trim().slice(0, maxLen))
+    .filter(Boolean)
+    .slice(0, maxItems);
+}
+
+export function sanitizeSettingValue(
+  key: "profile" | "sectionVisibility" | "awardsMeta" | "contactOptions",
+  existing: Record<string, unknown>,
+  incoming: Record<string, unknown>
+): Record<string, unknown> {
+  switch (key) {
+    case "profile": {
+      const merged = { ...existing } as Record<string, unknown>;
+      const strFields: Array<[string, number]> = [
+        ["displayName", 120],
+        ["monogram", 16],
+        ["fullName", 160],
+        ["title", 200],
+        ["availabilityText", 160],
+        ["copyrightYear", 16],
+        ["phone", 120],
+        ["location", 160],
+        ["heroBio", 2000],
+        ["aboutBio", 4000],
+        ["cvSummary", 4000],
+      ];
+      for (const [field, maxLen] of strFields) {
+        if (typeof incoming[field] === "string") {
+          merged[field] = incoming[field].trim().slice(0, maxLen);
+        }
+      }
+      if (typeof incoming.availabilityEnabled === "boolean") {
+        merged.availabilityEnabled = incoming.availabilityEnabled;
+      }
+      if (typeof incoming.email === "string" && isValidEmail(incoming.email)) {
+        merged.email = incoming.email.trim();
+      }
+      if (typeof incoming.timezone === "string" && isValidTimezone(incoming.timezone)) {
+        merged.timezone = incoming.timezone.trim();
+      }
+      if (typeof incoming.heroMediaUrl === "string") {
+        merged.heroMediaUrl = sanitizeImageUrl(incoming.heroMediaUrl);
+      }
+      if (typeof incoming.portraitUrl === "string") {
+        merged.portraitUrl = sanitizeImageUrl(incoming.portraitUrl);
+      }
+      if (Array.isArray(incoming.roles)) {
+        merged.roles = sanitizeStringArray(incoming.roles, 16, 120);
+      }
+      if (Array.isArray(incoming.languages)) {
+        merged.languages = sanitizeStringArray(incoming.languages, 20, 80);
+      }
+      if (typeof incoming.themePreset === "string" && VALID_THEMES.has(incoming.themePreset)) {
+        merged.themePreset = incoming.themePreset;
+      }
+      if (typeof incoming.surfaceMode === "string" && VALID_SURFACES.has(incoming.surfaceMode)) {
+        merged.surfaceMode = incoming.surfaceMode;
+      }
+      return merged;
+    }
+    case "sectionVisibility": {
+      const allowed = [
+        "works",
+        "featured",
+        "services",
+        "process",
+        "aboutCv",
+        "techStack",
+        "brands",
+        "awards",
+        "testimonials",
+        "pricing",
+        "faq",
+        "contact",
+      ];
+      const merged = { ...existing } as Record<string, unknown>;
+      for (const field of allowed) {
+        if (typeof incoming[field] === "boolean") {
+          merged[field] = incoming[field];
+        }
+      }
+      return merged;
+    }
+    case "awardsMeta": {
+      const merged = { ...existing } as Record<string, unknown>;
+      for (const field of ["statement", "summaryLine1", "summaryLine2"]) {
+        if (typeof incoming[field] === "string") {
+          merged[field] = incoming[field].trim().slice(0, 1000);
+        }
+      }
+      return merged;
+    }
+    case "contactOptions": {
+      const merged = { ...existing } as Record<string, unknown>;
+      if (Array.isArray(incoming.interests)) {
+        merged.interests = sanitizeStringArray(incoming.interests, 30, 120);
+      }
+      if (Array.isArray(incoming.budgets)) {
+        merged.budgets = sanitizeStringArray(incoming.budgets, 30, 120);
+      }
+      return merged;
+    }
+  }
 }
 
 export async function getCollectionItems(collection: CollectionName) {
@@ -382,12 +501,12 @@ export async function createCollectionItem(
           String(payload.title ?? "Untitled Project"),
           String(payload.year ?? "2026"),
           String(payload.category ?? "Design"),
-          JSON.stringify(Array.isArray(payload.tags) ? payload.tags : []),
-          String(payload.imageUrl ?? ""),
-          String(payload.summary ?? ""),
-          String(payload.caseStudy ?? ""),
-          String(payload.liveUrl ?? ""),
-          String(payload.repoUrl ?? ""),
+          JSON.stringify(sanitizeStringArray(payload.tags, 30, 60)),
+          sanitizeImageUrl(payload.imageUrl),
+          String(payload.summary ?? "").slice(0, 2000),
+          String(payload.caseStudy ?? "").slice(0, 20000),
+          sanitizeHttpUrl(payload.liveUrl),
+          sanitizeHttpUrl(payload.repoUrl),
           payload.featured ? 1 : 0,
           sortOrder,
         ]
@@ -401,9 +520,9 @@ export async function createCollectionItem(
         [
           String(payload.tag ?? "Highlight"),
           String(payload.title ?? "New Item"),
-          String(payload.priceOrBadge ?? ""),
-          String(payload.imageUrl ?? ""),
-          String(payload.linkUrl ?? ""),
+          String(payload.priceOrBadge ?? "").slice(0, 120),
+          sanitizeImageUrl(payload.imageUrl),
+          sanitizeHttpUrl(payload.linkUrl),
           sortOrder,
         ]
       );
@@ -416,10 +535,10 @@ export async function createCollectionItem(
         [
           String(payload.title ?? "New Service"),
           String(payload.description ?? ""),
-          JSON.stringify(Array.isArray(payload.deliverables) ? payload.deliverables : []),
-          String(payload.imageUrl ?? ""),
-          String(payload.bgImageUrl ?? ""),
-          String(payload.miniImageUrl ?? ""),
+          JSON.stringify(sanitizeStringArray(payload.deliverables, 30, 200)),
+          sanitizeImageUrl(payload.imageUrl),
+          sanitizeImageUrl(payload.bgImageUrl),
+          sanitizeImageUrl(payload.miniImageUrl),
           sortOrder,
         ]
       );
@@ -432,8 +551,8 @@ export async function createCollectionItem(
         [
           String(payload.code ?? "S1"),
           String(payload.title ?? "New Step"),
-          String(payload.description ?? ""),
-          String(payload.iconUrl ?? ""),
+          String(payload.description ?? "").slice(0, 2000),
+          sanitizeImageUrl(payload.iconUrl),
           sortOrder,
         ]
       );
@@ -478,7 +597,7 @@ export async function createCollectionItem(
           String(payload.name ?? "Certification"),
           String(payload.issuer ?? "Issuer"),
           String(payload.year ?? "2026"),
-          String(payload.credentialUrl ?? ""),
+          sanitizeHttpUrl(payload.credentialUrl),
           sortOrder,
         ]
       );
@@ -492,7 +611,7 @@ export async function createCollectionItem(
           String(payload.name ?? "Technology"),
           Math.max(0, Math.min(100, Number(payload.proficiency ?? 90))),
           String(payload.category ?? "General"),
-          String(payload.iconUrl ?? ""),
+          sanitizeImageUrl(payload.iconUrl),
           sortOrder,
         ]
       );
@@ -504,8 +623,8 @@ export async function createCollectionItem(
          VALUES ($1, $2, $3, $4) RETURNING id`,
         [
           String(payload.name ?? "Brand"),
-          String(payload.logoUrl ?? ""),
-          String(payload.linkUrl ?? "#"),
+          sanitizeImageUrl(payload.logoUrl),
+          sanitizeHttpUrl(payload.linkUrl, "#"),
           sortOrder,
         ]
       );
@@ -518,7 +637,7 @@ export async function createCollectionItem(
         [
           String(payload.platform ?? "Award"),
           String(payload.countLabel ?? "x1"),
-          String(payload.imageUrl ?? ""),
+          sanitizeImageUrl(payload.imageUrl),
           String(payload.year ?? "2026"),
           sortOrder,
         ]
@@ -532,8 +651,8 @@ export async function createCollectionItem(
         [
           String(payload.authorName ?? "Client Name"),
           String(payload.authorTitle ?? "Title"),
-          String(payload.quote ?? ""),
-          String(payload.avatarUrl ?? ""),
+          String(payload.quote ?? "").slice(0, 2000),
+          sanitizeImageUrl(payload.avatarUrl),
           sortOrder,
         ]
       );
@@ -583,7 +702,7 @@ export async function createCollectionItem(
       const res = await db.query<{ id: number }>(
         `INSERT INTO socials (platform, url, sort_order)
          VALUES ($1, $2, $3) RETURNING id`,
-        [String(payload.platform ?? "Social"), String(payload.url ?? "#"), sortOrder]
+        [String(payload.platform ?? "Social"), sanitizeHttpUrl(payload.url, "#"), sortOrder]
       );
       return Number(res.rows[0].id);
     }
@@ -605,12 +724,12 @@ export async function updateCollectionItem(
           String(payload.title ?? ""),
           String(payload.year ?? ""),
           String(payload.category ?? ""),
-          JSON.stringify(Array.isArray(payload.tags) ? payload.tags : []),
-          String(payload.imageUrl ?? ""),
-          String(payload.summary ?? ""),
-          String(payload.caseStudy ?? ""),
-          String(payload.liveUrl ?? ""),
-          String(payload.repoUrl ?? ""),
+          JSON.stringify(sanitizeStringArray(payload.tags, 30, 60)),
+          sanitizeImageUrl(payload.imageUrl),
+          String(payload.summary ?? "").slice(0, 2000),
+          String(payload.caseStudy ?? "").slice(0, 20000),
+          sanitizeHttpUrl(payload.liveUrl),
+          sanitizeHttpUrl(payload.repoUrl),
           payload.featured ? 1 : 0,
           id,
         ]
@@ -623,9 +742,9 @@ export async function updateCollectionItem(
         [
           String(payload.tag ?? ""),
           String(payload.title ?? ""),
-          String(payload.priceOrBadge ?? ""),
-          String(payload.imageUrl ?? ""),
-          String(payload.linkUrl ?? ""),
+          String(payload.priceOrBadge ?? "").slice(0, 120),
+          sanitizeImageUrl(payload.imageUrl),
+          sanitizeHttpUrl(payload.linkUrl),
           id,
         ]
       );
@@ -637,10 +756,10 @@ export async function updateCollectionItem(
         [
           String(payload.title ?? ""),
           String(payload.description ?? ""),
-          JSON.stringify(Array.isArray(payload.deliverables) ? payload.deliverables : []),
-          String(payload.imageUrl ?? ""),
-          String(payload.bgImageUrl ?? ""),
-          String(payload.miniImageUrl ?? ""),
+          JSON.stringify(sanitizeStringArray(payload.deliverables, 30, 200)),
+          sanitizeImageUrl(payload.imageUrl),
+          sanitizeImageUrl(payload.bgImageUrl),
+          sanitizeImageUrl(payload.miniImageUrl),
           id,
         ]
       );
@@ -652,8 +771,8 @@ export async function updateCollectionItem(
         [
           String(payload.code ?? ""),
           String(payload.title ?? ""),
-          String(payload.description ?? ""),
-          String(payload.iconUrl ?? ""),
+          String(payload.description ?? "").slice(0, 2000),
+          sanitizeImageUrl(payload.iconUrl),
           id,
         ]
       );
@@ -695,7 +814,7 @@ export async function updateCollectionItem(
           String(payload.name ?? ""),
           String(payload.issuer ?? ""),
           String(payload.year ?? ""),
-          String(payload.credentialUrl ?? ""),
+          sanitizeHttpUrl(payload.credentialUrl),
           id,
         ]
       );
@@ -708,7 +827,7 @@ export async function updateCollectionItem(
           String(payload.name ?? ""),
           Math.max(0, Math.min(100, Number(payload.proficiency ?? 90))),
           String(payload.category ?? ""),
-          String(payload.iconUrl ?? ""),
+          sanitizeImageUrl(payload.iconUrl),
           id,
         ]
       );
@@ -719,8 +838,8 @@ export async function updateCollectionItem(
         `UPDATE brands SET name=$1, logo_url=$2, link_url=$3 WHERE id=$4`,
         [
           String(payload.name ?? ""),
-          String(payload.logoUrl ?? ""),
-          String(payload.linkUrl ?? ""),
+          sanitizeImageUrl(payload.logoUrl),
+          sanitizeHttpUrl(payload.linkUrl, "#"),
           id,
         ]
       );
@@ -732,7 +851,7 @@ export async function updateCollectionItem(
         [
           String(payload.platform ?? ""),
           String(payload.countLabel ?? ""),
-          String(payload.imageUrl ?? ""),
+          sanitizeImageUrl(payload.imageUrl),
           String(payload.year ?? ""),
           id,
         ]
@@ -745,8 +864,8 @@ export async function updateCollectionItem(
         [
           String(payload.authorName ?? ""),
           String(payload.authorTitle ?? ""),
-          String(payload.quote ?? ""),
-          String(payload.avatarUrl ?? ""),
+          String(payload.quote ?? "").slice(0, 2000),
+          sanitizeImageUrl(payload.avatarUrl),
           id,
         ]
       );
@@ -792,7 +911,7 @@ export async function updateCollectionItem(
     case "socials": {
       const res = await db.query(
         `UPDATE socials SET platform=$1, url=$2 WHERE id=$3`,
-        [String(payload.platform ?? ""), String(payload.url ?? ""), id]
+        [String(payload.platform ?? ""), sanitizeHttpUrl(payload.url, "#"), id]
       );
       return (res.rowCount ?? 0) > 0;
     }
@@ -814,11 +933,12 @@ export async function reorderCollection(
   orderedIds: number[]
 ): Promise<void> {
   const table = COLLECTION_TABLE_MAP[collection];
+  const boundedIds = orderedIds.slice(0, MAX_COLLECTION_BATCH_SIZE);
   await withTransaction(async (client) => {
-    for (let index = 0; index < orderedIds.length; index++) {
+    for (let index = 0; index < boundedIds.length; index++) {
       await client.query(`UPDATE ${table} SET sort_order = $1 WHERE id = $2`, [
         index,
-        orderedIds[index],
+        boundedIds[index],
       ]);
     }
   });
@@ -851,10 +971,16 @@ export async function createMessage(input: {
   };
 }
 
-export async function getMessages(): Promise<ContactMessage[]> {
+export async function getMessages(options?: {
+  limit?: number;
+  offset?: number;
+}): Promise<ContactMessage[]> {
   const db = await getDb();
+  const limit = Math.max(1, Math.min(200, Math.floor(options?.limit ?? 200)));
+  const offset = Math.max(0, Math.floor(options?.offset ?? 0));
   const res = await db.query<Record<string, unknown>>(
-    "SELECT * FROM messages ORDER BY id DESC"
+    "SELECT * FROM messages ORDER BY id DESC LIMIT $1 OFFSET $2",
+    [limit, offset]
   );
   return res.rows.map((row) => ({
     id: Number(row.id),
@@ -897,35 +1023,37 @@ export async function importPortfolioSnapshot(
   snapshot: Partial<PortfolioData>
 ): Promise<PortfolioData> {
   await withTransaction(async (client) => {
-    if (snapshot.profile) {
-      await setSetting("profile", { ...DEFAULT_PROFILE, ...snapshot.profile }, client);
+    if (snapshot.profile && typeof snapshot.profile === "object") {
+      const safeProfile = sanitizeSettingValue(
+        "profile",
+        DEFAULT_PROFILE as unknown as Record<string, unknown>,
+        snapshot.profile as unknown as Record<string, unknown>
+      );
+      await setSetting("profile", safeProfile, client);
     }
-    if (snapshot.sectionVisibility) {
-      await setSetting(
+    if (snapshot.sectionVisibility && typeof snapshot.sectionVisibility === "object") {
+      const safeVisibility = sanitizeSettingValue(
         "sectionVisibility",
-        {
-          ...DEFAULT_SECTION_VISIBILITY,
-          ...snapshot.sectionVisibility,
-        },
-        client
+        DEFAULT_SECTION_VISIBILITY as unknown as Record<string, unknown>,
+        snapshot.sectionVisibility as unknown as Record<string, unknown>
       );
+      await setSetting("sectionVisibility", safeVisibility, client);
     }
-    if (snapshot.awardsMeta) {
-      await setSetting(
+    if (snapshot.awardsMeta && typeof snapshot.awardsMeta === "object") {
+      const safeAwardsMeta = sanitizeSettingValue(
         "awardsMeta",
-        { ...DEFAULT_AWARDS_META, ...snapshot.awardsMeta },
-        client
+        DEFAULT_AWARDS_META as unknown as Record<string, unknown>,
+        snapshot.awardsMeta as unknown as Record<string, unknown>
       );
+      await setSetting("awardsMeta", safeAwardsMeta, client);
     }
-    if (snapshot.contactOptions) {
-      await setSetting(
+    if (snapshot.contactOptions && typeof snapshot.contactOptions === "object") {
+      const safeContactOptions = sanitizeSettingValue(
         "contactOptions",
-        {
-          ...DEFAULT_CONTACT_OPTIONS,
-          ...snapshot.contactOptions,
-        },
-        client
+        DEFAULT_CONTACT_OPTIONS as unknown as Record<string, unknown>,
+        snapshot.contactOptions as unknown as Record<string, unknown>
       );
+      await setSetting("contactOptions", safeContactOptions, client);
     }
 
     const collectionKeys: CollectionName[] = [
@@ -951,11 +1079,14 @@ export async function importPortfolioSnapshot(
       if (Array.isArray(items)) {
         const table = COLLECTION_TABLE_MAP[key];
         await client.query(`DELETE FROM ${table}`);
-        for (let idx = 0; idx < items.length; idx++) {
+        const boundedItems = items.slice(0, MAX_COLLECTION_BATCH_SIZE);
+        for (let idx = 0; idx < boundedItems.length; idx++) {
+          const item = boundedItems[idx];
+          if (!item || typeof item !== "object" || Array.isArray(item)) continue;
           await createCollectionItem(
             key,
             {
-              ...(items[idx] as unknown as Record<string, unknown>),
+              ...(item as unknown as Record<string, unknown>),
               sortOrder: idx,
             },
             client

@@ -10,6 +10,7 @@ import type {
   SiteProfile,
 } from "@/types/portfolio";
 import { ScrollRevealText } from "./ScrollRevealText";
+import { sanitizeHttpUrl } from "@/lib/security";
 
 type CvTab = "experience" | "education" | "certifications";
 
@@ -251,11 +252,11 @@ export function AboutCvSection({
                       <span className="font-mono-tech text-xs text-[var(--accent-olive)]">
                         {cert.year}
                       </span>
-                      {cert.credentialUrl && (
+                      {cert.credentialUrl && sanitizeHttpUrl(cert.credentialUrl) && (
                         <a
-                          href={cert.credentialUrl}
+                          href={sanitizeHttpUrl(cert.credentialUrl)}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="rounded-full border border-[var(--line-subtle)] px-3 py-1 font-mono-tech text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
                         >
                           VERIFY

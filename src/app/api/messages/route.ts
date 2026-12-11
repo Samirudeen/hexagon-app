@@ -1,30 +1,101 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
+import { getDb } from "@/lib/db";
 import { createMessage, getMessages } from "@/lib/portfolio-repo";
+import {
+  auditLog,
+  checkRateLimit,
+  getClientIp,
+  isValidEmail,
+  verifyOrigin,
+} from "@/lib/security";
 
-export async function GET() {
+const MESSAGE_RATE_LIMIT_MAX = 5;
+const MESSAGE_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+const MAX_MESSAGE_BODY_BYTES = 16 * 1024; // 16 KB
+
+export async function GET(req: Request) {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ messages: await getMessages() });
+
+  try {
+    const url = new URL(req.url);
+    const limitParam = Number(url.searchParams.get("limit") ?? 200);
+    const offsetParam = Number(url.searchParams.get("offset") ?? 0);
+    const messages = await getMessages({
+      limit: Number.isFinite(limitParam) ? limitParam : 200,
+      offset: Number.isFinite(offsetParam) ? offsetParam : 0,
+    });
+    return NextResponse.json(
+      { messages },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    console.error("GET /api/messages error:", err);
+    return NextResponse.json(
+      { error: "Failed to load messages." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: Request) {
-  try {
-    const body = (await req.json()) as {
-      name?: string;
-      email?: string;
-      interest?: string;
-      budget?: string;
-      details?: string;
-    };
+  if (!verifyOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
 
-    const name = body.name?.trim() ?? "";
-    const email = body.email?.trim() ?? "";
-    const interest = body.interest?.trim() ?? "";
-    const budget = body.budget?.trim() ?? "";
-    const details = body.details?.trim() ?? "";
+  const ip = getClientIp(req);
+
+  try {
+    const db = await getDb();
+    const limit = await checkRateLimit(
+      db,
+      `msg:ip:${ip}`,
+      MESSAGE_RATE_LIMIT_MAX,
+      MESSAGE_RATE_LIMIT_WINDOW_MS
+    );
+    if (!limit.allowed) {
+      auditLog("CONTACT_RATE_LIMITED", { ip });
+      return NextResponse.json(
+        { error: "Too many inquiries submitted. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(limit.retryAfterSec) },
+        }
+      );
+    }
+
+    const rawText = await req.text();
+    if (Buffer.byteLength(rawText, "utf8") > MAX_MESSAGE_BODY_BYTES) {
+      return NextResponse.json(
+        { error: "Message payload is too large." },
+        { status: 413 }
+      );
+    }
+
+    let body: {
+      name?: unknown;
+      email?: unknown;
+      interest?: unknown;
+      budget?: unknown;
+      details?: unknown;
+    };
+    try {
+      body = JSON.parse(rawText) as typeof body;
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON payload." },
+        { status: 400 }
+      );
+    }
+
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const email = typeof body.email === "string" ? body.email.trim() : "";
+    const interest = typeof body.interest === "string" ? body.interest.trim() : "";
+    const budget = typeof body.budget === "string" ? body.budget.trim() : "";
+    const details = typeof body.details === "string" ? body.details.trim() : "";
 
     if (!name || name.length < 2) {
       return NextResponse.json(
@@ -33,7 +104,7 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isValidEmail(email)) {
       return NextResponse.json(
         { error: "Please enter a valid email address." },
         { status: 400 }

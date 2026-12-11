@@ -40,10 +40,35 @@ const globalForDb = globalThis as unknown as {
   __hexagonDbInitPromise?: Promise<void>;
 };
 
-export function hashPassword(password: string): string {
+export const SCRYPT_PARAMS = {
+  N: 32768,
+  r: 8,
+  p: 1,
+  keylen: 64,
+  maxmem: 64 * 1024 * 1024,
+} as const;
+
+export function scryptAsync(
+  password: string,
+  salt: string,
+  keylen: number,
+  options?: crypto.ScryptOptions
+): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(password, salt, keylen, options ?? {}, (err, derivedKey) => {
+      if (err) reject(err);
+      else resolve(derivedKey);
+    });
+  });
+}
+
+export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${derived}`;
+  const { N, r, p, keylen, maxmem } = SCRYPT_PARAMS;
+  const derived = (
+    await scryptAsync(password, salt, keylen, { N, r, p, maxmem })
+  ).toString("hex");
+  return `scrypt$${N}$${r}$${p}$${salt}$${derived}`;
 }
 
 function resolveConnectionString(): string {
@@ -76,7 +101,7 @@ function getPool(): Pool {
     const pool = new Pool({
       connectionString,
       max: 10,
-      ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
+      ...(isLocal ? {} : { ssl: { rejectUnauthorized: true } }),
     });
     attachDatabasePool(pool);
     globalForDb.__hexagonPgPool = pool;
@@ -109,7 +134,16 @@ async function createSchema(client: PoolClient): Promise<void> {
       id SERIAL PRIMARY KEY,
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
+      token_version INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL
+    );
+
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 1;
+
+    CREATE TABLE IF NOT EXISTS rate_limits (
+      key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL DEFAULT 0,
+      reset_at BIGINT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS site_settings (
@@ -511,10 +545,19 @@ async function initializeDatabase(pool: Pool): Promise<void> {
     );
     const userCount = Number(userCountRes.rows[0]?.count ?? 0);
     if (userCount === 0) {
-      await client.query(
-        "INSERT INTO users (email, password_hash, created_at) VALUES ($1, $2, $3)",
-        ["admin@hexagon.studio", hashPassword("admin1234"), new Date().toISOString()]
-      );
+      const initEmail = process.env.ADMIN_INITIAL_EMAIL?.trim();
+      const initPassword = process.env.ADMIN_INITIAL_PASSWORD;
+      if (initEmail && initPassword && initPassword.length >= 12) {
+        const hashed = await hashPassword(initPassword);
+        await client.query(
+          "INSERT INTO users (email, password_hash, token_version, created_at) VALUES ($1, $2, 1, $3)",
+          [initEmail, hashed, new Date().toISOString()]
+        );
+      } else {
+        console.warn(
+          "[SECURITY] No admin user exists. Set ADMIN_INITIAL_EMAIL and ADMIN_INITIAL_PASSWORD (>= 12 chars) in environment variables to bootstrap the initial admin account."
+        );
+      }
     }
 
     const profileRes = await client.query<{ value: string }>(

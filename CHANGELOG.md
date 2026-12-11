@@ -4,7 +4,39 @@ Append-only chronological audit trail of architectural, UI, database, media, and
 
 ---
 
-## 2026-12-11 — Tech Stack Bento Matrix, `⌘K` Command Palette & Executive Sophistication Suite
+## 2026-12-11 — Decluttered Header & Translucent Sticky Glassmorphic Bottom Dock (`FloatingDock`)
+- **Scope:** Header Navigation UX, Bottom Control Dock, Theme Studio Wiring
+- **Summary:**
+  - Decluttered `Header.tsx` by removing `01 /`–`06 /` numeric prefixes from navigation shortcuts, removing the top-bar `⌘K` button, surface switcher, and stacked email line, and condensing the clock into a single live timezone glass pill beside `MENU`.
+  - Created `src/components/portfolio/FloatingDock.tsx` as a translucent sticky glassmorphic bottom dock (`hx-glass-strong hx-spotlight`) housing the `⌘K` Command Palette launcher, `Light` / `Gray` / `Dark` + secondary `System` switcher, live-tinted Theme Studio drawer trigger, quick `/cv` link, and availability-aware `LET'S TALK` CTA.
+  - Updated `LeftSettingsBar.tsx` with controlled `open` / `onOpenChange` / `hideTrigger` props so `PortfolioApp.tsx` opens the Theme Studio directly from `FloatingDock`, lifted toast notices above the dock (`bottom-20`), increased `Footer.tsx` bottom clearance (`pb-24`), and adjusted `ScrollTopButton.tsx` mobile offset (`bottom-20`).
+- **Files Touched:**
+  - Added: `src/components/portfolio/FloatingDock.tsx`
+  - Modified: `src/components/portfolio/Header.tsx`, `src/components/portfolio/LeftSettingsBar.tsx`, `src/components/portfolio/PortfolioApp.tsx`, `src/components/portfolio/Footer.tsx`, `src/components/portfolio/ScrollTopButton.tsx`, `CODEBASE_MAP.md`, `CHANGELOG.md`
+- **DB / Env Impact:** None.
+- **Verification:** `npm run map:check`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, and live production check on `https://samir.hexagon.com.ng`.
+
+---
+
+## 2026-12-11 — Comprehensive Security Audit Remediations (OWASP Top 10 / ASVS Hardening)
+- **Scope:** Auth & Session Security, PostgreSQL TLS, API Validation & CSRF, Media Upload Security, Frontend XSS/Injection Defense, HTTP Security Headers, Supply Chain
+- **Summary:**
+  - Added `src/lib/security.ts` providing strict URL/image/email/IANA-timezone sanitizers, `verifyOrigin()` CSRF protection, Postgres-backed `checkRateLimit()`, raster image magic-byte verification (`detectImageMagicBytes()`), RFC 6350 `escapeVCardValue()`, and structured JSON `auditLog()`.
+  - Removed hardcoded `admin@hexagon.studio` / `admin1234` credentials from `src/lib/db.ts`, `AdminLogin.tsx`, and `AdminPortalShell.tsx`; gated first-run admin seeding on `ADMIN_INITIAL_EMAIL` + `ADMIN_INITIAL_PASSWORD` (>= 12 chars) and documented them in `.env.example`.
+  - Enabled strict PostgreSQL TLS certificate verification (`rejectUnauthorized: true`) in `src/lib/db.ts` and added `users.token_version` + `rate_limits` tables.
+  - Hardened `src/lib/auth.ts` and `/api/auth/*`: async `scrypt` (`N=32768`, transparent legacy hash upgrade), 12–128 char password policy, constant-time dummy verification against email-enumeration timing side-channels, `token_version` server-side revocation on logout and credential updates, 24h TTL, `SameSite=Strict` cookies, `Cache-Control: no-store`, and rate limiting (5 attempts / 15 min) on `/api/auth/login`.
+  - Hardened `src/lib/portfolio-repo.ts`, `/api/cms/*`, and `/api/messages/*`: fixed `Object.hasOwn` prototype-key bypass in `isValidCollection()`, added allowlisted settings sanitization (`sanitizeSettingValue()`), URL sanitization on all CMS/backup writes, 500-item batch caps, 2MB backup & 16KB message payload limits, contact-form rate limiting (5/hr/IP), paginated `GET /api/messages`, CSRF `Origin` checks, and full `try/catch` error handling.
+  - Hardened `/api/upload` and `/api/uploads/[filename]`: disallowed unsanitized SVG uploads, enforced magic-byte verification (PNG/JPEG/WEBP/GIF), collision-free UUID filenames, async `fs.promises`, canonical path checks, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: default-src 'none'; sandbox`.
+  - Hardened frontend links (`CvDocument`, `AboutCvSection`, `BrandsSection`, `FeaturedSection`, `Footer`, `Header`, `SelectedWorksSection`, `AdminDashboard`, `ImageUploader`), escaped all vCard fields in `src/lib/cv-export.ts`, added `robots: { index: false, follow: false }` on `/admin`, added CSP/HSTS/XFO/nosniff/Referrer-Policy/Permissions-Policy + `poweredByHeader: false` in `next.config.ts`, and resolved 4 high-severity transitive `zod` advisories via `package.json` `overrides`.
+- **Files Touched:**
+  - Added: `src/lib/security.ts`
+  - Modified: `src/lib/db.ts`, `src/lib/auth.ts`, `src/lib/portfolio-repo.ts`, `src/lib/cv-export.ts`, `src/app/api/auth/login/route.ts`, `src/app/api/auth/logout/route.ts`, `src/app/api/auth/me/route.ts`, `src/app/api/auth/password/route.ts`, `src/app/api/cms/settings/route.ts`, `src/app/api/cms/[collection]/route.ts`, `src/app/api/cms/[collection]/[id]/route.ts`, `src/app/api/cms/backup/route.ts`, `src/app/api/messages/route.ts`, `src/app/api/messages/[id]/route.ts`, `src/app/api/upload/route.ts`, `src/app/api/uploads/[filename]/route.ts`, `src/app/admin/page.tsx`, `src/components/admin/AdminLogin.tsx`, `src/components/admin/AdminPortalShell.tsx`, `src/components/admin/AdminDashboard.tsx`, `src/components/admin/ImageUploader.tsx`, `src/components/cv/CvDocument.tsx`, `src/components/portfolio/AboutCvSection.tsx`, `src/components/portfolio/BrandsSection.tsx`, `src/components/portfolio/FeaturedSection.tsx`, `src/components/portfolio/Footer.tsx`, `src/components/portfolio/Header.tsx`, `src/components/portfolio/SelectedWorksSection.tsx`, `next.config.ts`, `package.json`, `package-lock.json`, `.env.example`, `CODEBASE_MAP.md`, `CHANGELOG.md`
+- **DB / Env Impact:** Auto-migrates `users.token_version` and creates `rate_limits` table on startup. Optional `ADMIN_INITIAL_EMAIL` / `ADMIN_INITIAL_PASSWORD` env vars for fresh DB bootstrap.
+- **Verification:** `npm audit` (0 vulnerabilities), `npm run map:check`, `npx tsc --noEmit`, `npm run lint`, and `npm run build`.
+
+---
+
+## 2026-12-11 (`f53108f`) — Tech Stack Bento Matrix, `⌘K` Command Palette & Executive Sophistication Suite
 - **Scope:** Capability Matrix Redesign, Navigation UX, Glass Lighting, Case Studies, `/cv` Recruiter Kit
 - **Summary:**
   - Redesigned `TechStackSection.tsx` (`#stackScroll`) as an Interactive Bento Capability Matrix with category pill filters, telemetry summary header (`Capabilities`, `Avg Mastery`, `Lens`), SVG circular mastery rings, and maturity tiers (`Principal` / `Advanced` / `Proficient`).

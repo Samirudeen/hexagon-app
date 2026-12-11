@@ -1,21 +1,31 @@
-import fs from "node:fs";
+import crypto from "node:crypto";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { UPLOADS_DIR } from "@/lib/db";
+import {
+  auditLog,
+  detectImageMagicBytes,
+  getClientIp,
+  verifyOrigin,
+} from "@/lib/security";
 
-const MIME_TO_EXT: Record<string, string> = {
-  "image/png": ".png",
-  "image/jpeg": ".jpg",
-  "image/webp": ".webp",
-  "image/gif": ".gif",
-  "image/svg+xml": ".svg",
-};
+const ALLOWED_MIMES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+]);
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 export async function POST(req: Request) {
+  if (!verifyOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
+
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -29,17 +39,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "No file provided." }, { status: 400 });
     }
 
-    const ext = MIME_TO_EXT[file.type];
-    if (!ext) {
+    if (!ALLOWED_MIMES.has(file.type)) {
       return NextResponse.json(
-        { error: "Unsupported image format. Use PNG, JPG, WEBP, GIF, or SVG." },
+        { error: "Unsupported image format. Use PNG, JPG, WEBP, or GIF." },
         { status: 400 }
       );
     }
 
-    if (file.size > MAX_FILE_BYTES) {
+    if (file.size === 0 || file.size > MAX_FILE_BYTES) {
       return NextResponse.json(
-        { error: "Image must be 5MB or smaller." },
+        { error: "Image must be between 1 byte and 5MB." },
+        { status: 400 }
+      );
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const detected = detectImageMagicBytes(buffer);
+    if (!detected) {
+      return NextResponse.json(
+        { error: "File contents do not match a valid PNG, JPG, WEBP, or GIF image." },
         { status: 400 }
       );
     }
@@ -50,16 +68,24 @@ export async function POST(req: Request) {
         .toLowerCase()
         .replace(/[^a-z0-9_-]/g, "-")
         .replace(/-+/g, "-")
-        .slice(0, 40) || "media";
+        .slice(0, 32) || "media";
 
-    const safeFileName = `${Date.now()}-${baseName}${ext}`;
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const uniqueId = crypto.randomUUID().slice(0, 8);
+    const safeFileName = `${Date.now()}-${uniqueId}-${baseName}${detected.ext}`;
 
     if (process.env.BLOB_READ_WRITE_TOKEN) {
       const blob = await put(`uploads/${safeFileName}`, buffer, {
         access: "public",
-        contentType: file.type,
+        contentType: detected.mime,
         addRandomSuffix: false,
+      });
+
+      auditLog("CMS_MEDIA_UPLOADED", {
+        ip: getClientIp(req),
+        userId: session.userId,
+        storage: "blob",
+        mime: detected.mime,
+        bytes: buffer.length,
       });
 
       return NextResponse.json({
@@ -76,12 +102,17 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!fs.existsSync(UPLOADS_DIR)) {
-      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-    }
-
+    await fs.mkdir(UPLOADS_DIR, { recursive: true });
     const fullPath = path.join(UPLOADS_DIR, safeFileName);
-    fs.writeFileSync(fullPath, buffer);
+    await fs.writeFile(fullPath, buffer);
+
+    auditLog("CMS_MEDIA_UPLOADED", {
+      ip: getClientIp(req),
+      userId: session.userId,
+      storage: "local",
+      mime: detected.mime,
+      bytes: buffer.length,
+    });
 
     return NextResponse.json({
       ok: true,

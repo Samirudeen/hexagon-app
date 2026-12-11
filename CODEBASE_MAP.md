@@ -7,7 +7,7 @@
 - **Stack:** Next.js `16.5.1` (App Router, Turbopack), React `19`, TypeScript `5`, Tailwind CSS `4`.
 - **Database:** Neon PostgreSQL (`pg.Pool` + `@vercel/functions` `attachDatabasePool`) in `src/lib/db.ts`; all content/auth/CV queries go through `src/lib/portfolio-repo.ts` and `src/lib/auth.ts`.
 - **Media Storage:** Vercel Blob (`@vercel/blob`) via `src/app/api/upload/route.ts` (local disk fallback `data/uploads/` when `BLOB_READ_WRITE_TOKEN` is absent).
-- **Auth:** HMAC-SHA256 signed `hx_admin_session` HTTP-only cookie (`AUTH_SECRET` env or DB-persisted `auth_secret`), scrypt password hashes in `users`.
+- **Auth:** HMAC-SHA256 signed `hx_admin_session` HTTP-only (`SameSite=Strict`) cookie (`AUTH_SECRET` env or DB-persisted `auth_secret`) with server-side `token_version` revocation, async scrypt password hashes in `users`, and Postgres-backed rate limiting.
 - **Hosting & Repo:** GitHub `Samirudeen/hexagon-app` (`main`) → Vercel `hexagon9/hexagon-app` (`https://samir.hexagon.com.ng`).
 
 ## File Index
@@ -45,16 +45,18 @@
 | `src/types/portfolio.ts` | TypeScript interfaces for `ThemePreset`, `SurfaceMode`, `ResolvedSurface`, `PortfolioData`, `CollectionName`, domain models |
 | `src/lib/surface-mode.ts` | Client hook `useSurfaceMode()` resolving `light`/`gray`/`dark` + secondary `system` OS listener & `localStorage` |
 | `src/lib/cv-export.ts` | Executive RFC 6350 `.vcf` vCard builder/downloader and ATS-friendly plain-text CV formatter |
-| `src/lib/db.ts` | Lazy `pg.Pool` + SSL normalization, `withTransaction`, advisory-locked schema init & auto-seeding |
-| `src/lib/auth.ts` | Scrypt password verification, HMAC token sign/verify, `getAdminSession`, credential updates |
+| `src/lib/db.ts` | Lazy `pg.Pool` + strict TLS verification, `withTransaction`, advisory-locked schema init & env-gated admin bootstrap |
+| `src/lib/auth.ts` | Async scrypt verification/upgrade, HMAC token sign/verify with `token_version` revocation, timing-safe auth, 12-char password policy |
+| `src/lib/security.ts` | URL/email/timezone sanitizers, CSRF `Origin` validator, Postgres rate limiter, raster image magic-byte verifier, vCard escaper, JSON audit logger |
 | `src/lib/portfolio-repo.ts` | Async PostgreSQL CRUD repository (`getPortfolioData`, collections, messages, backup import/reset) |
 | `src/lib/seed-data.ts` | Canonical portfolio, CV, Vercel Blob media URLs, and brand/work seed dataset |
 
 ### Portfolio UI Components (`src/components/portfolio/`)
 | Path | Responsibility |
 |---|---|
-| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme`, `data-surface`, ambient orbs, `.hx-spotlight` tracking, `CommandPalette`, and `ChapterRail` |
-| `src/components/portfolio/Header.tsx` | Fixed glass nav, `⌘K` palette button, quick surface switcher, monogram, live IANA clock with olive dot, full-screen menu |
+| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme`, `data-surface`, ambient orbs, `.hx-spotlight`, `CommandPalette`, `FloatingDock`, and `ChapterRail` |
+| `src/components/portfolio/Header.tsx` | Clean unnumbered glass top nav, monogram, compact IANA clock pill, and offcanvas menu |
+| `src/components/portfolio/FloatingDock.tsx` | Translucent sticky glass bottom dock housing `⌘K` search, `Light`/`Gray`/`Dark`/secondary `Sys`, Theme Studio, CV & CTA |
 | `src/components/portfolio/CommandPalette.tsx` | Global `⌘K` / `Ctrl+K` launcher for section jumps, case studies, surfaces/themes, email copy, and vCard download |
 | `src/components/portfolio/ChapterRail.tsx` | Top reading progress hairline and right-edge IntersectionObserver scroll-spy chapter navigation rail |
 | `src/components/portfolio/HeroSection.tsx` | Adaptive corridor canvas/media backdrop, roles, olive availability indicator, `START A PROJECT` & `VIEW CV` CTAs |
@@ -70,11 +72,11 @@
 | `src/components/portfolio/PricingSection.tsx` | Optional monthly/annual engagement tiers |
 | `src/components/portfolio/FaqSection.tsx` | Expandable FAQ accordion |
 | `src/components/portfolio/ContactSection.tsx` | Crosshair monogram + floating-label inquiry form posting to `/api/messages` |
-| `src/components/portfolio/Footer.tsx` | Location/status footer, sitemap, social links, display watermark |
-| `src/components/portfolio/LeftSettingsBar.tsx` | Slide-out Theme Studio (`Light`/`Gray`/`Dark` + secondary `System`), 5 accent palettes & trail toggle |
+| `src/components/portfolio/Footer.tsx` | Location/status footer, sitemap, social links, display watermark, extra bottom clearance for `FloatingDock` |
+| `src/components/portfolio/LeftSettingsBar.tsx` | Slide-out Theme Studio (`Light`/`Gray`/`Dark` + secondary `System`), 5 accent palettes & trail toggle (dock-controllable) |
 | `src/components/portfolio/CursorTrail.tsx` | Desktop canvas cursor aura dynamically colored per active `ThemePreset` & `ResolvedSurface` |
 | `src/components/portfolio/ScrollRevealText.tsx` | Scroll-progress character opacity reveal synced to `--text-primary` / `--text-reveal-dim` |
-| `src/components/portfolio/ScrollTopButton.tsx` | Floating scroll-to-top button after `420px` |
+| `src/components/portfolio/ScrollTopButton.tsx` | Floating scroll-to-top button above `FloatingDock` after `260px` |
 
 ### Admin CMS & CV Components
 | Path | Responsibility |
@@ -93,15 +95,15 @@
 | `AGENTS.md` | Next.js rules + mandatory Codebase Map & Audit Log maintenance protocol |
 | `CODEBASE_MAP.md` | This compact architecture & file reference |
 | `CHANGELOG.md` | Append-only chronological audit trail of repository, DB, and deployment changes |
-| `next.config.ts` | Next.js config (`images.unoptimized: true`, Turbopack `@tailwindcss/turbopack` CSS loader) |
+| `next.config.ts` | Next.js config (`poweredByHeader: false`, CSP/HSTS/XFO/nosniff security headers, `images.unoptimized: true`, Turbopack CSS loader) |
 | `package.json` | Dependencies (`next`, `pg`, `@vercel/blob`, `@vercel/functions`, `lucide-react`) & npm scripts |
 | `tsconfig.json` | TypeScript strict config & `@/*` -> `src/*` alias |
 | `eslint.config.mjs` | Flat ESLint config extending `eslint-config-next/core-web-vitals` & `typescript` |
 
 ## PostgreSQL Schema (`hexagon-db`)
 
-18 tables auto-initialized via advisory lock `724910384` in `src/lib/db.ts`:
-- **Auth & Settings:** `users`, `site_settings` (`profile`, `sectionVisibility`, `awardsMeta`, `contactOptions`, `auth_secret`)
+19 tables auto-initialized via advisory lock `724910384` in `src/lib/db.ts`:
+- **Auth, Security & Settings:** `users` (with `token_version`), `rate_limits`, `site_settings` (`profile`, `sectionVisibility`, `awardsMeta`, `contactOptions`, `auth_secret`)
 - **15 Collections:** `works`, `featured_items`, `services`, `process_steps`, `experiences`, `education`, `certifications`, `tech_stack`, `brands`, `awards`, `testimonials`, `metrics`, `pricing_plans`, `faqs`, `socials`
 - **Inbox:** `messages`
 
@@ -115,7 +117,9 @@
 
 ## Recent Changes (Last 10)
 
-- **2026-12-11 (`pending`):** Redesigned `TechStackSection.tsx` as an Interactive Bento Capability Matrix (`#stackScroll`), added Global `⌘K` `CommandPalette.tsx`, `ChapterRail.tsx` scroll-spy + reading progress bar, 3-tab Executive Case Study Architecture modal, `.hx-spotlight` cursor lighting, and `cv-export.ts` (`vCard` + `Copy ATS`) on `/cv`.
+- **2026-12-11 (`pending`):** Decluttered `Header.tsx` (removed `01 /`–`06 /` link numbers, stacked email, and top utility clutter) and introduced sticky translucent glassmorphic `FloatingDock.tsx` housing `⌘K` search, `Light`/`Gray`/`Dark`/secondary `Sys` modes, Theme Studio trigger (`LeftSettingsBar.tsx`), `/cv`, and Contact CTA; adjusted `Footer.tsx` and `ScrollTopButton.tsx` clearance.
+- **2026-12-11 (`pending`):** Implemented all 19 security audit remediations: added `src/lib/security.ts` (URL/email/timezone sanitization, CSRF `Origin` checks, Postgres rate limiting, magic-byte image checks, vCard escaping, audit logging), removed hardcoded default admin credentials, enforced strict PostgreSQL TLS (`rejectUnauthorized: true`), added `token_version` session revocation + async scrypt + 12-char password policy, blocked SVG uploads, added CSP/HSTS/XFO headers in `next.config.ts`, `/admin` `noindex`, and patched `zod >= 4.6.6`.
+- **2026-12-11 (`f53108f`):** Redesigned `TechStackSection.tsx` as an Interactive Bento Capability Matrix (`#stackScroll`), added Global `⌘K` `CommandPalette.tsx`, `ChapterRail.tsx` scroll-spy + reading progress bar, 3-tab Executive Case Study Architecture modal, `.hx-spotlight` cursor lighting, and `cv-export.ts` (`vCard` + `Copy ATS`) on `/cv`.
 - **2026-12-11 (`02ffaf0`):** Infused `.hx-glass*` frosted glassmorphism + fixed ambient olive/violet orbs, strengthened dual-layer SVG `feTurbulence` background grain (`.hx-bg-grain` + `.hx-grain-overlay`), expanded olive accents across all portfolio sections & `/cv`, and perfected `/cv` A4 WYSIWYG print preview (`PDF: Match Screen` / `White Paper` + enforced 2-column A4 print grid).
 - **2026-12-10 (`b9d24dc`):** Added **Light**, **Gray**, and **Dark** primary surface modes + secondary **System** auto-follow mode (`src/lib/surface-mode.ts`), tactile SVG `feTurbulence` grainy texture overlay (`hx-grain-overlay` in `globals.css`/`layout.tsx`), semantic tokens across all portfolio sections, `/cv`, Header, Theme Studio, and CMS default surface setting.
 - **2026-12-10 (`bafd322`):** Propagated active theme + olive accents to `CvDocument.tsx` & `CursorTrail.tsx`, persisted visitor `hx_theme` in `localStorage`, replaced remaining hardcoded purple shadows/text with CSS tokens, and hardened `scripts/check-codebase-map.mjs` (`<=250`-line budget, `CHANGELOG.md`, and `AGENTS.md` checks).
@@ -123,5 +127,3 @@
 - **2026-12-10 (`79aa785`):** Removed background from Samir's portrait (`samir-portrait.png`), optimized 9 organization logos (incl. 24MB `payzamfara` & `.avif` `sustyvibes`), created 4 branded work covers, updated `BrandsSection.tsx`/`AboutCvSection.tsx`/`AdminDashboard.tsx`, synced Neon Postgres, deployed to `https://samir.hexagon.com.ng`.
 - **2026-12-10 (`b9861ef`):** Generated & uploaded 10 dark obsidian/violet backgrounds to Vercel Blob, added `Media & Backgrounds` tab in `AdminDashboard.tsx`, set `timezone: "Africa/Lagos"`, synced Neon Postgres.
 - **2026-12-10 (`4ae1233`):** Populated Samirudeen Abdulateef's 2-page CV into Neon Postgres & `src/lib/seed-data.ts`; updated `src/app/layout.tsx` metadata; connected custom domain `samir.hexagon.com.ng`.
-- **2026-12-10 (`862ed18`):** Migrated persistence from `node:sqlite` + local disk to PostgreSQL (`pg`) + `@vercel/blob`; provisioned Vercel project `hexagon-app`, Neon DB `hexagon-db`, and Blob store `hexagon-media`.
-- **2026-12-10 (`fb192c6`):** Built HEXAGON portfolio, printable `/cv`, `/admin` CMS studio, and initial SQLite API; pushed to GitHub `Samirudeen/hexagon-app`.
