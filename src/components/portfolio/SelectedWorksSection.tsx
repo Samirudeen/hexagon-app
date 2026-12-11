@@ -1,18 +1,57 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowLeft, ArrowRight, Code2, ExternalLink, Sparkles, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Code2,
+  ExternalLink,
+  Layers,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from "lucide-react";
 import type { WorkItem } from "@/types/portfolio";
 
-export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
+type ModalTab = "overview" | "scope" | "governance";
+
+export function SelectedWorksSection({
+  works,
+  externalWorkId,
+  onExternalWorkHandled,
+}: {
+  works: WorkItem[];
+  externalWorkId?: number | null;
+  onExternalWorkHandled?: () => void;
+}) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [modalWork, setModalWork] = useState<WorkItem | null>(null);
+  const [modalTab, setModalTab] = useState<ModalTab>("overview");
+
+  useEffect(() => {
+    if (!externalWorkId) return;
+    const foundIdx = works.findIndex((w) => w.id === externalWorkId);
+    if (foundIdx >= 0) {
+      queueMicrotask(() => {
+        setActiveIndex(foundIdx);
+        setModalWork(works[foundIdx]);
+        setModalTab("overview");
+      });
+    }
+    onExternalWorkHandled?.();
+  }, [externalWorkId, works, onExternalWorkHandled]);
 
   if (works.length === 0) return null;
 
   const activeWork = works[activeIndex % works.length];
   const yearPrefix = activeWork.year.slice(0, 2) || "20";
   const yearSuffix = activeWork.year.slice(2) || "26";
+
+  const openModal = (work: WorkItem) => {
+    setModalWork(work);
+    setModalTab("overview");
+  };
 
   const prev = () =>
     setActiveIndex((i) => (i - 1 + works.length) % works.length);
@@ -96,13 +135,13 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
           {/* Right: Showcase Image (keeps dark caption scrim inside image frame for readability) */}
           <div className="lg:col-span-7">
             <div
-              onClick={() => setModalWork(activeWork)}
+              onClick={() => openModal(activeWork)}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") setModalWork(activeWork);
+                if (e.key === "Enter" || e.key === " ") openModal(activeWork);
               }}
-              className="group relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[#0E0B18] shadow-[0_24px_80px_var(--accent-glow)]"
+              className="hx-spotlight group relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[#0E0B18] shadow-[0_24px_80px_var(--accent-glow)]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -173,17 +212,17 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
         </div>
       </div>
 
-      {/* Case Study Modal */}
+      {/* Executive Case Study Architecture Modal */}
       {modalWork && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           <div
             className="fixed inset-0 bg-black/75 backdrop-blur-md"
             onClick={() => setModalWork(null)}
           />
-          <div className="hx-glass-strong relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[var(--border-strong)] p-6 shadow-2xl sm:p-9">
+          <div className="hx-glass-strong hx-spotlight relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[var(--border-strong)] p-6 shadow-2xl sm:p-9">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+                <p className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[var(--accent-olive)]">
                   {modalWork.category} — {modalWork.year}
                 </p>
                 <h3 className="mt-1 font-display text-3xl font-bold text-[var(--text-primary)]">
@@ -194,42 +233,179 @@ export function SelectedWorksSection({ works }: { works: WorkItem[] }) {
                 type="button"
                 onClick={() => setModalWork(null)}
                 aria-label="Close case study"
-                className="rounded-full border border-[var(--line-subtle)] p-2 text-[var(--text-muted)] transition hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+                className="rounded-full border border-[var(--line-subtle)] p-2 text-[var(--text-muted)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-6 aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--line-subtle)] bg-[#0E0B18]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={modalWork.imageUrl || "/images/work-1.svg"}
-                alt={modalWork.title}
-                className="h-full w-full object-cover"
-              />
+            {/* Architecture View Tabs */}
+            <div className="mt-5 flex flex-wrap gap-2 border-b border-[var(--line-subtle)] pb-4">
+              <button
+                type="button"
+                onClick={() => setModalTab("overview")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-mono-tech text-xs transition ${
+                  modalTab === "overview"
+                    ? "bg-[var(--accent-secondary)] text-white"
+                    : "hx-glass-pill border border-[var(--line-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Overview &amp; Narrative
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalTab("scope")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-mono-tech text-xs transition ${
+                  modalTab === "scope"
+                    ? "bg-[var(--accent-secondary)] text-white"
+                    : "hx-glass-pill border border-[var(--line-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Layers className="h-3.5 w-3.5" />
+                BA &amp; Delivery Scope
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalTab("governance")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-mono-tech text-xs transition ${
+                  modalTab === "governance"
+                    ? "bg-[var(--accent-olive-deep)] text-white"
+                    : "hx-glass-pill border border-[var(--line-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Governance &amp; QA
+              </button>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {modalWork.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-deep)]/15 px-3 py-1 font-mono-tech text-[11px] text-[var(--accent-olive-soft)]"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-6 space-y-4">
-              <p className="text-base leading-relaxed text-[var(--text-primary)]">
-                {modalWork.summary}
-              </p>
-              {modalWork.caseStudy && (
-                <div className="rounded-2xl border border-[var(--line-subtle)] bg-[var(--bg-chip)] p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {modalWork.caseStudy}
+            {modalTab === "overview" && (
+              <>
+                <div className="mt-6 aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--line-subtle)] bg-[#0E0B18]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={modalWork.imageUrl || "/images/work-1.svg"}
+                    alt={modalWork.title}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
-              )}
-            </div>
+
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {modalWork.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3 py-1 font-mono-tech text-[11px] text-[var(--accent-olive-soft)]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-6 space-y-4">
+                  <p className="text-base leading-relaxed text-[var(--text-primary)]">
+                    {modalWork.summary}
+                  </p>
+                  {modalWork.caseStudy && (
+                    <div className="rounded-2xl border border-[var(--line-subtle)] bg-[var(--bg-chip)] p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {modalWork.caseStudy}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {modalTab === "scope" && (
+              <div className="mt-6 space-y-5">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="hx-glass rounded-2xl border border-[var(--border-olive)] p-4">
+                    <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-faint)]">
+                      Product Domain
+                    </p>
+                    <p className="mt-1.5 font-display text-base font-semibold text-[var(--text-primary)]">
+                      {modalWork.category}
+                    </p>
+                  </div>
+                  <div className="hx-glass rounded-2xl border border-[var(--line-subtle)] p-4">
+                    <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-faint)]">
+                      Delivery Timeline
+                    </p>
+                    <p className="mt-1.5 font-display text-base font-semibold text-[var(--accent-olive)]">
+                      {modalWork.year} Release Cycle
+                    </p>
+                  </div>
+                  <div className="hx-glass rounded-2xl border border-[var(--line-subtle)] p-4">
+                    <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-faint)]">
+                      Focus Pillars
+                    </p>
+                    <p className="mt-1.5 font-mono-tech text-xs text-[var(--accent-soft)]">
+                      {modalWork.tags.join(" · ") || "Product & BA"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="hx-glass rounded-2xl border border-[var(--line-subtle)] p-5">
+                  <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[var(--accent-olive)]">
+                    {"//"} Core Business Analysis &amp; Product Artifacts
+                  </p>
+                  <ul className="mt-4 space-y-2.5 text-sm text-[var(--text-secondary)]">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-olive)]" />
+                      <span>
+                        Stakeholder elicitation, Business Requirements Documents (BRD), and
+                        Product Requirements (PRD) aligned with measurable KPIs.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-olive)]" />
+                      <span>
+                        As-Is / To-Be workflow modeling, sprint backlog prioritization, and
+                        cross-functional engineering coordination.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-olive)]" />
+                      <span>
+                        Structured User Acceptance Testing (UAT), training facilitation,
+                        and rollout adoption tracking.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {modalTab === "governance" && (
+              <div className="mt-6 space-y-5">
+                <div className="hx-glass rounded-2xl border border-[var(--border-olive)] p-5">
+                  <p className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[var(--accent-olive)]">
+                    {"//"} Quality Assurance &amp; ISO 27001 Alignment
+                  </p>
+                  <ul className="mt-4 space-y-3 text-sm text-[var(--text-secondary)]">
+                    <li className="flex items-start gap-2.5">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-olive)]" />
+                      <span>
+                        Risk assessment, change management controls, and least-privilege
+                        access validation embedded prior to production release.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-olive)]" />
+                      <span>
+                        Functional, integration, API validation, and regression testing cycles
+                        logged with traceable defect resolution.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-olive)]" />
+                      <span>
+                        Audit-ready documentation &amp; post-release operational monitoring
+                        for {modalWork.title}.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            )}
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               {modalWork.liveUrl && (

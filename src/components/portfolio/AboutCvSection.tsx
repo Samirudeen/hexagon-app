@@ -155,7 +155,7 @@ export function AboutCvSection({
             </div>
 
             {/* Tab Body */}
-            <div className="hx-glass mt-6 divide-y divide-[var(--line-subtle)] rounded-3xl border px-5 py-2 sm:px-7">
+            <div className="hx-glass hx-spotlight mt-6 divide-y divide-[var(--line-subtle)] rounded-3xl border px-5 py-2 sm:px-7">
               {tab === "experience" &&
                 experiences.map((exp) => {
                   const isOpen = expandedId === exp.id;

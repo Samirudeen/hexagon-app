@@ -19,7 +19,7 @@
 | `src/app/page.tsx` | Dynamic SSR home portfolio page; loads `getPortfolioData()` and renders `PortfolioApp` |
 | `src/app/cv/page.tsx` | Dynamic SSR printable CV/PDF page; loads `getPortfolioData()` and renders `CvDocument` |
 | `src/app/admin/page.tsx` | Dynamic SSR entry for CMS portal; renders `AdminPortalShell` |
-| `src/app/globals.css` | Tailwind v4, Light/Gray/Dark + olive tokens, `.hx-glass*` utilities, dual SVG `feTurbulence` grain, WYSIWYG A4 print CSS |
+| `src/app/globals.css` | Tailwind v4, Light/Gray/Dark + olive tokens, `.hx-glass*` + `.hx-spotlight` sheen, dual `feTurbulence` grain, WYSIWYG A4 print CSS |
 | `src/app/favicon.ico` | Browser site icon |
 
 ### API Routes
@@ -44,6 +44,7 @@
 |---|---|
 | `src/types/portfolio.ts` | TypeScript interfaces for `ThemePreset`, `SurfaceMode`, `ResolvedSurface`, `PortfolioData`, `CollectionName`, domain models |
 | `src/lib/surface-mode.ts` | Client hook `useSurfaceMode()` resolving `light`/`gray`/`dark` + secondary `system` OS listener & `localStorage` |
+| `src/lib/cv-export.ts` | Executive RFC 6350 `.vcf` vCard builder/downloader and ATS-friendly plain-text CV formatter |
 | `src/lib/db.ts` | Lazy `pg.Pool` + SSL normalization, `withTransaction`, advisory-locked schema init & auto-seeding |
 | `src/lib/auth.ts` | Scrypt password verification, HMAC token sign/verify, `getAdminSession`, credential updates |
 | `src/lib/portfolio-repo.ts` | Async PostgreSQL CRUD repository (`getPortfolioData`, collections, messages, backup import/reset) |
@@ -52,15 +53,17 @@
 ### Portfolio UI Components (`src/components/portfolio/`)
 | Path | Responsibility |
 |---|---|
-| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme`, `data-surface`, ambient olive/violet glass backdrop orbs, trail, and visibility |
-| `src/components/portfolio/Header.tsx` | Fixed glass nav, quick surface switcher, hexagon monogram, live IANA clock with olive dot, full-screen menu |
+| `src/components/portfolio/PortfolioApp.tsx` | Client shell managing `data-theme`, `data-surface`, ambient orbs, `.hx-spotlight` tracking, `CommandPalette`, and `ChapterRail` |
+| `src/components/portfolio/Header.tsx` | Fixed glass nav, `⌘K` palette button, quick surface switcher, monogram, live IANA clock with olive dot, full-screen menu |
+| `src/components/portfolio/CommandPalette.tsx` | Global `⌘K` / `Ctrl+K` launcher for section jumps, case studies, surfaces/themes, email copy, and vCard download |
+| `src/components/portfolio/ChapterRail.tsx` | Top reading progress hairline and right-edge IntersectionObserver scroll-spy chapter navigation rail |
 | `src/components/portfolio/HeroSection.tsx` | Adaptive corridor canvas/media backdrop, roles, olive availability indicator, `START A PROJECT` & `VIEW CV` CTAs |
-| `src/components/portfolio/SelectedWorksSection.tsx` | Interactive project wheel, 16:10 cover showcase, olive tag pills, case study modal |
+| `src/components/portfolio/SelectedWorksSection.tsx` | Interactive project wheel, 16:10 showcase, olive tags, and 3-tab Executive Case Study Architecture modal |
 | `src/components/portfolio/FeaturedSection.tsx` | Paginated 2-col featured highlights grid with mouse-follower arrow & olive badges |
 | `src/components/portfolio/ServicesSection.tsx` | Interactive service tabs, crossfading backdrop, deliverables list, mini preview |
 | `src/components/portfolio/ProcessSection.tsx` | 3-column `S1`–`S3` workflow cards |
 | `src/components/portfolio/AboutCvSection.tsx` | Transparent portrait cutout (`object-top`), spinning seal, scroll-reveal bio, Exp/Edu/Certs tabs |
-| `src/components/portfolio/TechStackSection.tsx` | Interactive skills & tools rows with hover infinite marquee |
+| `src/components/portfolio/TechStackSection.tsx` | Interactive Bento Capability Matrix with category filters, telemetry header, SVG radial mastery rings, and maturity tiers |
 | `src/components/portfolio/BrandsSection.tsx` | Partner/product grid rendering official logos in frosted badges or text fallbacks |
 | `src/components/portfolio/AwardsSection.tsx` | Auto-advancing impact milestone ticker, scroll-reveal statement, 6 showcase cards |
 | `src/components/portfolio/TestimonialsSection.tsx` | Optional client quote carousel + animated IntersectionObserver impact metric counters |
@@ -81,7 +84,7 @@
 | `src/components/admin/AdminDashboard.tsx` | Full CMS studio: overview, profile/theme/surface mode, `Media & Backgrounds`, visibility, CRUD, inbox, backup |
 | `src/components/admin/CollectionManager.tsx` | Schema-driven CRUD + drag/button reorder modal for all 15 CMS collections |
 | `src/components/admin/ImageUploader.tsx` | URL input + file upload widget calling `/api/upload` |
-| `src/components/cv/CvDocument.tsx` | Printable A4 CV with `Light`/`Gray`/`Dark`/secondary `Sys`, `PDF: Match Screen`/`White Paper` toggle, and WYSIWYG print layout |
+| `src/components/cv/CvDocument.tsx` | Printable A4 CV with `Light`/`Gray`/`Dark`/secondary `Sys`, `PDF: Match Screen`/`White Paper`, `vCard`, & `Copy ATS` kit |
 
 ### Scripts & Root Config
 | Path | Responsibility |
@@ -112,7 +115,8 @@
 
 ## Recent Changes (Last 10)
 
-- **2026-12-11 (`pending`):** Infused `.hx-glass*` frosted glassmorphism + fixed ambient olive/violet orbs, strengthened dual-layer SVG `feTurbulence` background grain (`.hx-bg-grain` + `.hx-grain-overlay`), expanded olive accents across all portfolio sections & `/cv`, and perfected `/cv` A4 WYSIWYG print preview (`PDF: Match Screen` / `White Paper` + enforced 2-column A4 print grid).
+- **2026-12-11 (`pending`):** Redesigned `TechStackSection.tsx` as an Interactive Bento Capability Matrix (`#stackScroll`), added Global `⌘K` `CommandPalette.tsx`, `ChapterRail.tsx` scroll-spy + reading progress bar, 3-tab Executive Case Study Architecture modal, `.hx-spotlight` cursor lighting, and `cv-export.ts` (`vCard` + `Copy ATS`) on `/cv`.
+- **2026-12-11 (`02ffaf0`):** Infused `.hx-glass*` frosted glassmorphism + fixed ambient olive/violet orbs, strengthened dual-layer SVG `feTurbulence` background grain (`.hx-bg-grain` + `.hx-grain-overlay`), expanded olive accents across all portfolio sections & `/cv`, and perfected `/cv` A4 WYSIWYG print preview (`PDF: Match Screen` / `White Paper` + enforced 2-column A4 print grid).
 - **2026-12-10 (`b9d24dc`):** Added **Light**, **Gray**, and **Dark** primary surface modes + secondary **System** auto-follow mode (`src/lib/surface-mode.ts`), tactile SVG `feTurbulence` grainy texture overlay (`hx-grain-overlay` in `globals.css`/`layout.tsx`), semantic tokens across all portfolio sections, `/cv`, Header, Theme Studio, and CMS default surface setting.
 - **2026-12-10 (`bafd322`):** Propagated active theme + olive accents to `CvDocument.tsx` & `CursorTrail.tsx`, persisted visitor `hx_theme` in `localStorage`, replaced remaining hardcoded purple shadows/text with CSS tokens, and hardened `scripts/check-codebase-map.mjs` (`<=250`-line budget, `CHANGELOG.md`, and `AGENTS.md` checks).
 - **2026-12-10 (`46daacc`):** Infused Option A olive green dual-accents (`--accent-olive*`) + `olive` (`Olive Obsidian`) theme preset across CSS tokens, Theme Studio, `/admin`, and 8 portfolio components; added `CODEBASE_MAP.md`, `CHANGELOG.md`, `AGENTS.md` protocol, and `npm run map:check`.
@@ -121,4 +125,3 @@
 - **2026-12-10 (`4ae1233`):** Populated Samirudeen Abdulateef's 2-page CV into Neon Postgres & `src/lib/seed-data.ts`; updated `src/app/layout.tsx` metadata; connected custom domain `samir.hexagon.com.ng`.
 - **2026-12-10 (`862ed18`):** Migrated persistence from `node:sqlite` + local disk to PostgreSQL (`pg`) + `@vercel/blob`; provisioned Vercel project `hexagon-app`, Neon DB `hexagon-db`, and Blob store `hexagon-media`.
 - **2026-12-10 (`fb192c6`):** Built HEXAGON portfolio, printable `/cv`, `/admin` CMS studio, and initial SQLite API; pushed to GitHub `Samirudeen/hexagon-app`.
-- **2026-12-10 (`680b52f`):** Initialized Next.js 16.5.1 App Router repository.

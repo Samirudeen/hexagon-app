@@ -178,7 +178,7 @@ export function HeroSection({
           </div>
 
           {/* Right Column: Glassmorphic Availability, Bio & CTAs */}
-          <div className="hx-glass relative flex flex-col justify-between gap-7 overflow-hidden rounded-3xl border p-6 sm:p-7 lg:col-span-4">
+          <div className="hx-glass hx-spotlight relative flex flex-col justify-between gap-7 overflow-hidden rounded-3xl border p-6 sm:p-7 lg:col-span-4">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[var(--accent-olive)] via-[var(--accent-primary)] to-transparent opacity-75" />
 
             <div className="flex items-center justify-between border-b border-[var(--line-subtle)] pb-4 font-mono-tech text-xs tracking-[0.16em]">

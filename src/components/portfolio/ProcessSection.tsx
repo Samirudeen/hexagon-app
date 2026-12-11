@@ -6,7 +6,10 @@ export function ProcessSection({ steps }: { steps: ProcessStep[] }) {
   if (steps.length === 0) return null;
 
   return (
-    <section className="relative border-t border-[var(--line-subtle)] bg-transparent py-24 sm:py-28">
+    <section
+      id="processScroll"
+      className="relative border-t border-[var(--line-subtle)] bg-transparent py-24 sm:py-28"
+    >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <span className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent-olive-soft)]">
           {"//"} DELIVERY WORKFLOW
@@ -19,7 +22,7 @@ export function ProcessSection({ steps }: { steps: ProcessStep[] }) {
           {steps.map((step) => (
             <div
               key={step.id}
-              className="hx-glass group relative flex flex-col justify-between overflow-hidden rounded-3xl border p-8 transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-olive)]"
+              className="hx-glass hx-spotlight group relative flex flex-col justify-between overflow-hidden rounded-3xl border p-8 transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-olive)]"
             >
               <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[var(--accent-olive-wash)] blur-2xl transition group-hover:bg-[var(--accent-olive-glow)]" />
 

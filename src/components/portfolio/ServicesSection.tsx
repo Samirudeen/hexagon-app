@@ -102,7 +102,7 @@ export function ServicesSection({ services }: { services: ServiceItem[] }) {
           </div>
 
           {/* Center Details */}
-          <div className="hx-glass rounded-3xl border p-6 sm:p-8 lg:col-span-5">
+          <div className="hx-glass hx-spotlight rounded-3xl border p-6 sm:p-8 lg:col-span-5">
             <h3 className="font-display text-3xl font-semibold text-[var(--text-primary)] sm:text-4xl">
               {current.title}
             </h3>

@@ -24,7 +24,10 @@ export function AwardsSection({
   if (awards.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-section-alt)] py-24 sm:py-32">
+    <section
+      id="awardsScroll"
+      className="relative overflow-hidden border-t border-[var(--line-subtle)] bg-[var(--bg-section-alt)] py-24 sm:py-32"
+    >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left: Summary & Vertical Ticker */}
@@ -84,7 +87,7 @@ export function AwardsSection({
               <div
                 key={award.id}
                 onMouseEnter={() => setTickerIdx(idx)}
-                className={`hx-glass group relative overflow-hidden rounded-2xl border p-3 transition duration-300 ${
+                className={`hx-glass hx-spotlight group relative overflow-hidden rounded-2xl border p-3 transition duration-300 ${
                   highlighted
                     ? "-translate-y-2 border-[var(--accent-olive)] shadow-[0_18px_45px_var(--accent-olive-glow)]"
                     : "border-[var(--line-subtle)] hover:-translate-y-1 hover:border-[var(--border-strong)]"

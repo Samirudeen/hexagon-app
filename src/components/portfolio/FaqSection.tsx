@@ -29,7 +29,7 @@ export function FaqSection({ faqs }: { faqs: FaqItem[] }) {
             return (
               <div
                 key={item.id}
-                className={`hx-glass rounded-2xl border px-5 py-5 transition sm:px-6 ${
+                className={`hx-glass hx-spotlight rounded-2xl border px-5 py-5 transition sm:px-6 ${
                   isOpen
                     ? "border-[var(--border-olive)]"
                     : "border-[var(--line-subtle)] hover:border-[var(--border-strong)]"

@@ -21,7 +21,7 @@ export function BrandsSection({ brands }: { brands: BrandItem[] }) {
               href={b.linkUrl || "#"}
               target={b.linkUrl && b.linkUrl !== "#" ? "_blank" : undefined}
               rel="noreferrer"
-              className="hx-glass group flex h-24 items-center justify-center rounded-2xl border border-[var(--line-subtle)] px-6 transition duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-olive)]"
+              className="hx-glass hx-spotlight group flex h-24 items-center justify-center rounded-2xl border border-[var(--line-subtle)] px-6 transition duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-olive)]"
             >
               {b.logoUrl ? (
                 <div className="flex h-14 max-w-full items-center justify-center rounded-xl border border-black/5 bg-white/[0.95] px-4 py-2 shadow-sm transition group-hover:bg-white">

@@ -19,7 +19,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
         });
       }}
       onMouseLeave={() => setCursor((c) => ({ ...c, inside: false }))}
-      className="hx-glass group relative block overflow-hidden rounded-3xl border border-[var(--border-subtle)] p-4 transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-olive)]"
+      className="hx-glass hx-spotlight group relative block overflow-hidden rounded-3xl border border-[var(--border-subtle)] p-4 transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-olive)]"
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[var(--bg-section-alt)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}

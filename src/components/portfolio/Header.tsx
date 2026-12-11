@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Contrast, FileText, Lock, Menu, Monitor, Moon, Sun, X } from "lucide-react";
+import { Contrast, FileText, Lock, Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
 import type {
   ResolvedSurface,
   SectionVisibility,
@@ -29,6 +29,7 @@ export function Header({
   resolvedSurface,
   systemPref,
   onSurfaceModeChange,
+  onOpenCommandPalette,
 }: {
   profile: SiteProfile;
   visibility: SectionVisibility;
@@ -37,6 +38,7 @@ export function Header({
   resolvedSurface: ResolvedSurface;
   systemPref: "light" | "dark";
   onSurfaceModeChange: (m: SurfaceMode) => void;
+  onOpenCommandPalette?: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [clock, setClock] = useState("--:--:--");
@@ -155,6 +157,20 @@ export function Header({
                 <span className="text-[var(--accent-olive-soft)]">{clock}</span>
               </p>
             </div>
+
+            {/* Quick Command Palette Trigger */}
+            {onOpenCommandPalette && (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                title="Open Command Palette (Ctrl+K / ⌘K)"
+                aria-label="Open Command Palette"
+                className="hx-glass-pill hidden items-center gap-2 rounded-full border border-[var(--line-subtle)] px-3 py-1.5 font-mono-tech text-[11px] text-[var(--text-muted)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)] md:inline-flex"
+              >
+                <Search className="h-3 w-3 text-[var(--accent-olive)]" />
+                <span className="tracking-wider">⌘K</span>
+              </button>
+            )}
 
             {/* Compact Primary Surface Switcher (Light / Gray / Dark) */}
             <div
@@ -310,6 +326,20 @@ export function Header({
                   Auto
                 </button>
               </div>
+
+              {onOpenCommandPalette && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenCommandPalette();
+                  }}
+                  className="hx-glass-pill inline-flex items-center gap-2 rounded-full border border-[var(--border-olive)] bg-[var(--accent-olive-wash)] px-4 py-2 font-mono-tech text-xs text-[var(--accent-olive-soft)] hover:border-[var(--accent-olive)]"
+                >
+                  <Search className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
+                  SEARCH ⌘K
+                </button>
+              )}
 
               <Link
                 href="/cv"

@@ -6,7 +6,9 @@ import {
   ArrowLeft,
   Award,
   Briefcase,
+  Check,
   Contrast,
+  Copy,
   ExternalLink,
   FileCheck2,
   GraduationCap,
@@ -18,6 +20,7 @@ import {
   Phone,
   Printer,
   Sun,
+  UserPlus,
 } from "lucide-react";
 import type { PortfolioData, ResolvedSurface, ThemePreset } from "@/types/portfolio";
 import {
@@ -25,6 +28,7 @@ import {
   VALID_THEMES,
   useSurfaceMode,
 } from "@/lib/surface-mode";
+import { buildAtsPlainText, downloadVCard } from "@/lib/cv-export";
 
 const CV_SURFACES: {
   id: ResolvedSurface;
@@ -43,8 +47,19 @@ export function CvDocument({ data }: { data: PortfolioData }) {
     profile.themePreset || "lilac"
   );
   const [printStyle, setPrintStyle] = useState<"match" | "paper">("match");
+  const [atsCopied, setAtsCopied] = useState(false);
   const { surfaceMode, resolvedSurface, systemPref, setSurfaceMode } =
     useSurfaceMode(profile.surfaceMode || "dark");
+
+  const handleCopyAts = async () => {
+    try {
+      await navigator.clipboard?.writeText(buildAtsPlainText(data));
+      setAtsCopied(true);
+      window.setTimeout(() => setAtsCopied(false), 2400);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   useEffect(() => {
     try {
@@ -157,6 +172,32 @@ export function CvDocument({ data }: { data: PortfolioData }) {
             >
               <FileCheck2 className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
               <span>{printStyle === "match" ? "PDF: MATCH SCREEN" : "PDF: WHITE PAPER"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => downloadVCard(profile, socials)}
+              title="Download executive contact card (.vcf)"
+              className="hx-glass-pill inline-flex items-center gap-1.5 rounded-full border border-[var(--line-subtle)] px-3.5 py-2 font-mono-tech text-[11px] text-[var(--text-secondary)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)]"
+            >
+              <UserPlus className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
+              <span className="hidden md:inline">VCARD</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopyAts}
+              title="Copy ATS-ready plain-text CV"
+              className="hx-glass-pill inline-flex items-center gap-1.5 rounded-full border border-[var(--line-subtle)] px-3.5 py-2 font-mono-tech text-[11px] text-[var(--text-secondary)] transition hover:border-[var(--accent-olive)] hover:text-[var(--text-primary)]"
+            >
+              {atsCopied ? (
+                <Check className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
+              )}
+              <span className="hidden md:inline">
+                {atsCopied ? "ATS COPIED" : "COPY ATS"}
+              </span>
             </button>
 
             <button

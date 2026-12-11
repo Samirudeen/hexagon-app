@@ -4,7 +4,23 @@ Append-only chronological audit trail of architectural, UI, database, media, and
 
 ---
 
-## 2026-12-11 — Glassmorphism Layer, Deeper Dual Grain, Olive Expansion & WYSIWYG CV Print Preview
+## 2026-12-11 — Tech Stack Bento Matrix, `⌘K` Command Palette & Executive Sophistication Suite
+- **Scope:** Capability Matrix Redesign, Navigation UX, Glass Lighting, Case Studies, `/cv` Recruiter Kit
+- **Summary:**
+  - Redesigned `TechStackSection.tsx` (`#stackScroll`) as an Interactive Bento Capability Matrix with category pill filters, telemetry summary header (`Capabilities`, `Avg Mastery`, `Lens`), SVG circular mastery rings, and maturity tiers (`Principal` / `Advanced` / `Proficient`).
+  - Added global `⌘K` / `Ctrl+K` `CommandPalette.tsx` for instant section jumps, direct case study launches, Light/Gray/Dark/System surface & accent switching, email copy, and vCard `.vcf` download, paired with desktop `⌘K` triggers in `Header.tsx`.
+  - Added `ChapterRail.tsx` featuring a top viewport gradient reading hairline and right-edge IntersectionObserver scroll-spy rail across `#topScroll`–`#contactScroll`.
+  - Upgraded `SelectedWorksSection.tsx` into a 3-tab Executive Case Study Architecture modal (*Overview & Narrative*, *BA & Delivery Scope*, *Governance & QA*) and added cursor-tracked `.hx-spotlight` specular glass lighting across glass cards.
+  - Added `src/lib/cv-export.ts` (`buildVCard`, `downloadVCard`, `buildAtsPlainText`) and wired `VCARD` + `COPY ATS` quick-share buttons into `CvDocument.tsx`.
+- **Files Touched:**
+  - Added: `src/lib/cv-export.ts`, `src/components/portfolio/CommandPalette.tsx`, `src/components/portfolio/ChapterRail.tsx`
+  - Modified: `src/app/globals.css`, `src/components/portfolio/TechStackSection.tsx`, `src/components/portfolio/SelectedWorksSection.tsx`, `src/components/portfolio/PortfolioApp.tsx`, `src/components/portfolio/Header.tsx`, `src/components/portfolio/HeroSection.tsx`, `src/components/portfolio/FeaturedSection.tsx`, `src/components/portfolio/ServicesSection.tsx`, `src/components/portfolio/ProcessSection.tsx`, `src/components/portfolio/AboutCvSection.tsx`, `src/components/portfolio/BrandsSection.tsx`, `src/components/portfolio/AwardsSection.tsx`, `src/components/portfolio/FaqSection.tsx`, `src/components/portfolio/ContactSection.tsx`, `src/components/cv/CvDocument.tsx`, `CODEBASE_MAP.md`, `CHANGELOG.md`
+- **DB / Env Impact:** None.
+- **Verification:** `npm run map:check`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, and live checks on `https://samir.hexagon.com.ng/` and `/cv`.
+
+---
+
+## 2026-12-11 (`02ffaf0`) — Glassmorphism Layer, Deeper Dual Grain, Olive Expansion & WYSIWYG CV Print Preview
 - **Scope:** Design System (`globals.css`), Portfolio Sections, `/cv` Print Layout
 - **Summary:**
   - Added frosted glassmorphism tokens and reusable `.hx-glass`, `.hx-glass-strong`, and `.hx-glass-pill` utilities with specular inset highlights across Dark, Gray, and Light surfaces, paired with ambient violet + olive backdrop orbs in `PortfolioApp.tsx` and `CvDocument.tsx`.

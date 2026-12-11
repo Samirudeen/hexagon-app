@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import type { PortfolioData, ThemePreset } from "@/types/portfolio";
 import {
   THEME_STORAGE_KEY,
@@ -11,6 +12,8 @@ import { CursorTrail } from "./CursorTrail";
 import { ScrollTopButton } from "./ScrollTopButton";
 import { LeftSettingsBar } from "./LeftSettingsBar";
 import { Header } from "./Header";
+import { ChapterRail } from "./ChapterRail";
+import { CommandPalette } from "./CommandPalette";
 import { HeroSection } from "./HeroSection";
 import { SelectedWorksSection } from "./SelectedWorksSection";
 import { FeaturedSection } from "./FeaturedSection";
@@ -31,6 +34,10 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
     initialData.profile.themePreset || "lilac"
   );
   const [trailEnabled, setTrailEnabled] = useState(true);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [externalWorkId, setExternalWorkId] = useState<number | null>(null);
+  const [toastText, setToastText] = useState<string | null>(null);
+
   const { surfaceMode, resolvedSurface, systemPref, setSurfaceMode } =
     useSurfaceMode(initialData.profile.surfaceMode || "dark");
 
@@ -49,14 +56,35 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  const handleThemeChange = (nextTheme: ThemePreset) => {
+  // Delegated cursor-tracked specular lighting for all .hx-spotlight glass panels
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      if (!(e.target instanceof Element)) return;
+      const card = e.target.closest(".hx-spotlight");
+      if (!(card instanceof HTMLElement)) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onPointerMove);
+  }, []);
+
+  const handleThemeChange = useCallback((nextTheme: ThemePreset) => {
     setTheme(nextTheme);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch {
       // ignore storage access errors
     }
-  };
+  }, []);
+
+  const showNotice = useCallback((message: string) => {
+    setToastText(message);
+    window.setTimeout(() => {
+      setToastText((curr) => (curr === message ? null : curr));
+    }, 2800);
+  }, []);
 
   const v = initialData.sectionVisibility;
 
@@ -83,6 +111,7 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
 
       <CursorTrail enabled={trailEnabled} theme={theme} surface={resolvedSurface} />
       <ScrollTopButton />
+      <ChapterRail visibility={v} />
       <LeftSettingsBar
         theme={theme}
         onThemeChange={handleThemeChange}
@@ -94,6 +123,20 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
         onToggleTrail={() => setTrailEnabled((prev) => !prev)}
       />
 
+      <CommandPalette
+        open={cmdOpen}
+        onOpenChange={setCmdOpen}
+        data={initialData}
+        theme={theme}
+        onThemeChange={handleThemeChange}
+        surfaceMode={surfaceMode}
+        onSurfaceModeChange={setSurfaceMode}
+        trailEnabled={trailEnabled}
+        onToggleTrail={() => setTrailEnabled((prev) => !prev)}
+        onOpenWork={(id) => setExternalWorkId(id)}
+        onNotify={showNotice}
+      />
+
       <Header
         profile={initialData.profile}
         visibility={v}
@@ -102,12 +145,26 @@ export function PortfolioApp({ initialData }: { initialData: PortfolioData }) {
         resolvedSurface={resolvedSurface}
         systemPref={systemPref}
         onSurfaceModeChange={setSurfaceMode}
+        onOpenCommandPalette={() => setCmdOpen(true)}
       />
+
+      {toastText && (
+        <div className="no-print hx-glass-strong fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--border-olive)] px-4 py-2 font-mono-tech text-xs text-[var(--accent-olive-soft)] shadow-xl">
+          <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-olive)]" />
+          <span>{toastText}</span>
+        </div>
+      )}
 
       <main className="relative z-10">
         <HeroSection profile={initialData.profile} resolvedSurface={resolvedSurface} />
 
-        {v.works && <SelectedWorksSection works={initialData.works} />}
+        {v.works && (
+          <SelectedWorksSection
+            works={initialData.works}
+            externalWorkId={externalWorkId}
+            onExternalWorkHandled={() => setExternalWorkId(null)}
+          />
+        )}
         {v.featured && <FeaturedSection items={initialData.featured} />}
         {v.services && <ServicesSection services={initialData.services} />}
         {v.process && <ProcessSection steps={initialData.process} />}

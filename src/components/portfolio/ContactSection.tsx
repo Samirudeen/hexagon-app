@@ -115,7 +115,7 @@ export function ContactSection({
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="hx-glass mt-12 space-y-5 rounded-3xl border p-6 sm:p-9">
+        <form onSubmit={handleSubmit} className="hx-glass hx-spotlight mt-12 space-y-5 rounded-3xl border p-6 sm:p-9">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="hx-field">
               <input
